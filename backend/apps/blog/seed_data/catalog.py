@@ -37,7 +37,6 @@ TAGS = {
 
 POSTS = [*_DINH_HUONG_BI_KIP, *_LUONG_CHUYEN_NGANH, *_HANH_TRANG_THI_TRUONG]
 
-# Bài ghim ở khối "Tài liệu hỗ trợ tìm việc" (sidebar bài viết), theo thứ tự.
 PINNED_SLUGS = [
     'cach-viet-cv-xin-viec-chuan',
     'cau-hoi-phong-van-thuong-gap',

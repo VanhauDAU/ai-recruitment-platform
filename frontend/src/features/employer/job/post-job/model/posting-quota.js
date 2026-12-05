@@ -1,17 +1,12 @@
 import { employerReadinessAction } from '@/entities/account/employer-profile'
 import { m } from '@/shared/config/i18n'
 
-// Mã `publish_blockers` của posting context → hành động khắc phục.
 const BLOCKER_ACTIONS = {
   verification_required: 'open_verification',
   dpa_outdated: 'accept_current_dpa',
   compliance_hold_active: 'contact_support',
 }
 
-/**
- * Hạn mức đăng tin dưới dạng một mục thông báo đầu form: `{ key, tone, title, description,
- * links }`. Bị chặn thì tone `warning` kèm cách khắc phục từng điều kiện.
- */
 export function postingQuotaNotice(postingContext) {
   if (!postingContext) return null
   const remaining = postingContext.publish_remain

@@ -34,28 +34,18 @@ function LinkedInIcon() {
   )
 }
 
-// Logo nhiều màu chính thức của từng nhà cung cấp (BrandIcon chỉ có một màu).
 const PROVIDERS = {
   google: { label: 'Google', Icon: GoogleIcon },
   facebook: { label: 'Facebook', Icon: FacebookIcon },
   linkedin: { label: 'LinkedIn', Icon: LinkedInIcon },
 }
 
-// Đang đứng ở trang auth thì sau OAuth về trang chủ theo role; còn lại quay về trang hiện tại
-// (vd. login nhúng trong modal ở trang việc làm).
 function defaultNext() {
   const { pathname, search } = window.location
   if (!/\/(login|sign-up|register)$/.test(pathname)) return pathname + search
   return getReturnUrl(new URLSearchParams(search))
 }
 
-/**
- * Cụm nút đăng nhập mạng xã hội: desktop mở popup OAuth, mobile hoặc popup bị
- * chặn thì chuyển cả trang sang backend OAuth start.
- * - `portal`: 'main' (Google/Facebook/LinkedIn) hoặc 'employer' (chỉ Google).
- * - `action`: chữ trên aria-label ("Đăng nhập" / "Đăng ký").
- * - `onSuccess(user)`: login nhúng trong modal — ở lại trang thay vì điều hướng.
- */
 export default function SocialLoginButtons({
   portal = 'main',
   providers,
@@ -69,13 +59,11 @@ export default function SocialLoginButtons({
   const { settings } = useSiteSettings()
   const popupLogin = useOAuthPopupLogin({ portal, onSuccess })
   const [activeKey, setActiveKey] = useState(null)
-  // Admin có thể tắt bớt nhà cung cấp theo cổng (oauth_providers_*); backend chặn tương tự.
   const enabled = settings[portal === 'employer' ? 'oauth_providers_employer' : 'oauth_providers_candidate']
   const supported = portal === 'employer' ? ['google'] : ['google', 'facebook', 'linkedin']
   const keys = providers || (Array.isArray(enabled) ? supported.filter((key) => enabled.includes(key)) : supported)
   if (!keys.length) return null
 
-  // Nút đầu chiếm cả hàng, các nút sau chia đôi từ màn rộng (3 nút = 1 + 2 nửa).
   return (
     <div className="auth-social" data-appearance={appearance}>
       {keys.map((key) => {

@@ -1,5 +1,3 @@
-// Deep-link chia sẻ lên mạng xã hội. Facebook/LinkedIn chỉ đọc `url` rồi tự lấy
-// tiêu đề/ảnh từ thẻ OG phía server; `title` chỉ là gợi ý caption cho X/Telegram/email.
 export function buildShareLinks({ url, title = '' }) {
   const u = encodeURIComponent(url)
   const t = encodeURIComponent(title)
@@ -16,12 +14,10 @@ export function openShareWindow(href) {
   window.open(href, '_blank', 'noopener,noreferrer,width=640,height=560')
 }
 
-/** Bảng chia sẻ của hệ điều hành (Zalo, Messenger, tin nhắn…) — chủ yếu có trên điện thoại. */
 export function canUseWebShare() {
   return typeof navigator !== 'undefined' && typeof navigator.share === 'function'
 }
 
-/** Trả về false khi trình duyệt không mở được bảng chia sẻ; người dùng tự đóng thì vẫn là true. */
 export async function shareViaWebApi(data) {
   if (!canUseWebShare()) return false
   try {

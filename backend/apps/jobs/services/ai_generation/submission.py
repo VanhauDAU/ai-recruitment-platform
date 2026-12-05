@@ -67,7 +67,6 @@ def create_job_ai_generation(*, user, validated_data):
                 _dispatch_after_commit(generation)
             return generation, created, quota_remaining
     except JobAiGenerationQuotaExceeded as error:
-        # The inner transaction (and recruiter lock) has ended before this PII-free metric write.
         _record_quota_rejection(model=error.model)
         raise
 
@@ -76,7 +75,6 @@ def _dispatch_after_commit(generation):
     generation_id, public_id = generation.pk, generation.public_id
 
     def dispatch():
-        # Imported here: tasks depend on services, not the other way round.
         from ...tasks.ai_generation import generate_job_post
 
         try:
@@ -131,7 +129,6 @@ def _create_job_ai_generation_locked(*, user, validated_data):
 
 
 def job_ai_quota_remaining(*, user, day=None):
-    # Chưa từng tạo lượt nào thì chưa có workspace AI để hiển thị hạn mức.
     if not JobAiGeneration.objects.filter(owner=user).exists():
         return 0
     used = JobAiGeneration.objects.filter(owner=user, quota_day=day or vietnam_today()).count()

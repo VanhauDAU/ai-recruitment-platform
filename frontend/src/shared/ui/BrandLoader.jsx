@@ -3,10 +3,6 @@ import { prefersReducedMotion } from '@/shared/lib/motion'
 const ANIMATED_SRC = '/images/loading/procv-loader.webp'
 const STATIC_SRC = '/images/loading/procv-loader-static.webp'
 
-// Linh vật ProCV dùng cho mọi trạng thái chờ. Bỏ `size` khi caller muốn style
-// quyết định kích thước, như indicator dùng chung của antd Spin.
-// `percent` bị antd Spin tiêm vào indicator lúc clone nên phải nhận rồi bỏ đi,
-// tránh rơi xuống thẻ img thành attribute lạ.
 export default function BrandLoader({ size, className = '', style, percent: _percent, ...rest }) {
   return (
     <img

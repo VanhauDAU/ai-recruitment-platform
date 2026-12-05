@@ -45,7 +45,6 @@ class CampaignHealthView(CampaignScopedView):
 
 
 class ExportThrottle(UserRateThrottle):
-    # Excel + PDF dùng chung 20 lượt/giờ, tách khỏi bucket "user" của ảnh bài đăng.
     scope = 'campaign_report_export'
     rate = '20/hour'
 
@@ -62,10 +61,8 @@ class CampaignReportExportView(CampaignScopedView):
     throttle_classes = [ExportThrottle]
 
     def get(self, request, public_id):
-        # Not `format`: DRF reserves that query parameter for renderer selection.
         file_format = request.query_params.get('type', 'xlsx')
         if file_format != 'xlsx':
-            # Chromium never runs inside a web worker: PDFs are queued.
             raise ValidationError({'type': _('Chọn xlsx; PDF được tạo qua hàng đợi.')})
         campaign = self.campaign()
         content, content_type = campaign_report_file(
@@ -97,7 +94,6 @@ class CampaignReportPdfView(CampaignScopedView):
     def post(self, request, public_id):
         campaign = self.campaign()
         token = request_campaign_report_pdf(campaign)
-        # Render in the requester's language, in the cv-export worker (Chromium).
         language = get_language()
         transaction.on_commit(
             lambda: render_campaign_report_pdf.delay(token, campaign.pk, language)

@@ -110,14 +110,12 @@ test('employer searches anonymous CVs with filters and invites from the list', {
   await expect(first.getByText('Cử nhân Công nghệ thông tin – Đại học Duy Tân, Đà Nẵng')).toBeVisible()
   await expectNoHorizontalOverflow(page)
 
-  // Người đã được mời không chọn được: "Chọn tất cả" lấy hai người còn lại.
   await page.getByRole('checkbox', { name: 'Chọn tất cả' }).click()
   await expect(page.getByText('Đã chọn 2')).toBeVisible()
   await page.getByRole('button', { name: 'Mời kết nối' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Mời kết nối' }).click()
   await expect.poll(() => invites.length).toBe(2)
 
-  // Từ khóa lọc ngay khi gõ; các trường khác áp dụng bằng nút "Tìm CV" (cột lọc hoặc Sheet).
   await page.getByRole('searchbox', { name: 'Từ khóa cần tìm' }).fill('Golang')
   await expect(page.getByText('Không có ứng viên nào khớp bộ lọc.')).toBeVisible()
   const filterButton = page.getByRole('button', { name: 'Bộ lọc', exact: true })

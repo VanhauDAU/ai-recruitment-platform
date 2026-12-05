@@ -198,10 +198,7 @@ test('admin blog: list is responsive, public links open a new tab and article sl
   const publicUrlLink = page.getByRole('link', { name: 'Mở URL /blog/kinh-nghiem-phong-van ở trang public' }).filter({ visible: true })
   await expect(publicUrlLink).toHaveAttribute('href', '/blog/kinh-nghiem-phong-van')
   await expect(publicUrlLink).toHaveAttribute('target', '_blank')
-  // Link URL public dùng màu chữ phụ của design system (text-fg-subtle), không màu link nổi bật.
   await expect(publicUrlLink).toHaveCSS('color', 'rgb(100, 116, 139)')
-  // Bảng (≥ 640px vùng chứa): mọi cột dữ liệu có sorter. Cột phụ (hoàn thiện, lượt xem, cập nhật)
-  // chỉ hiện khi vùng bảng rộng hơn 960px (desktop), máy tính bảng ẩn để không cuộn ngang.
   const wideTable = page.viewportSize().width >= 1100
   if (page.viewportSize().width >= 768) {
     const headings = ['Bài viết', 'Danh mục', 'Trạng thái', ...(wideTable ? ['Hoàn thiện', 'Lượt xem', 'Cập nhật'] : [])]
@@ -321,7 +318,6 @@ test('admin blog: list is responsive, public links open a new tab and article sl
   await expect(page.getByTestId('category-drag-overlay')).toBeVisible()
   await page.mouse.up()
   await expect(categoryPanel.getByRole('list', { name: 'Danh mục bài viết' }).getByRole('listitem').first()).toContainText('Định hướng nghề nghiệp')
-  // Đang lưu thứ tự thì tay nắm bị khóa; lưu xong mở lại.
   await expect(firstCategoryHandle).toBeEnabled()
   await expect(page.getByText('Đã cập nhật thứ tự danh mục.')).toBeVisible()
 

@@ -80,7 +80,6 @@ def send_recruiter_reminder_digests(*, now=None, batch_size=500):
         pending[recipient_id].add(job_public_id)
     if not pending:
         return 0
-    # Đóng dấu trước khi gửi: lỗi giữa chừng thì thà thiếu một email còn hơn gửi trùng.
     EmployerNotificationPreference.objects.bulk_create(
         [
             EmployerNotificationPreference(recipient_id=pk, reminder_digest_sent_at=now)
@@ -91,7 +90,6 @@ def send_recruiter_reminder_digests(*, now=None, batch_size=500):
         update_fields=['reminder_digest_sent_at', 'updated_at'],
     )
     jobs = _job_summaries({key for keys in pending.values() for key in keys}, now)
-    # Nhận diện và người gửi không theo ngôn ngữ: đọc một lần cho cả lượt.
     brand, sender = email_brand_context(), email_sender()
     sent = 0
     for recipient in get_user_model().objects.filter(pk__in=pending).order_by('pk'):

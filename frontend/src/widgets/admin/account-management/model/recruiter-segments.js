@@ -1,10 +1,5 @@
 import { m } from '@/shared/config/i18n'
 
-/**
- * Saved views on top of the recruiter list. Each tile is a filter and its
- * count comes from the same server rule as the filtered list, so the number
- * on the tile always equals the rows shown after clicking it.
- */
 const SEGMENT_FILTER_KEYS = ['next_action', 'company_state', 'status']
 
 export const RECRUITER_SEGMENTS = [
@@ -48,14 +43,12 @@ export const RECRUITER_SEGMENTS = [
   },
 ]
 
-/** The tile whose filters exactly match the current ones (or none). */
 export function activeRecruiterSegment(filters) {
   return RECRUITER_SEGMENTS.find((segment) => SEGMENT_FILTER_KEYS.every(
     (key) => (filters[key] || '') === (segment.filters[key] || ''),
   ))?.key || ''
 }
 
-/** Filters after clicking a tile: segment keys replaced, the rest kept. */
 export function applyRecruiterSegment(filters, segmentKey) {
   const segment = RECRUITER_SEGMENTS.find((item) => item.key === segmentKey)
   if (!segment) return filters

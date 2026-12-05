@@ -1,23 +1,4 @@
 #!/usr/bin/env bash
-# Chép ngược file từ bucket sao lưu về bucket production (riêng tư hoặc media công
-# khai). Không xóa gì ở đích: file mới tạo sau lần sao lưu vẫn giữ nguyên; file thiếu
-# được chép lại, file khác nội dung bị thay bằng bản sao lưu.
-#   scripts/deploy/restore_files.sh --dry-run                   # xem sẽ chép những gì
-#   scripts/deploy/restore_files.sh --prefix cvs/2026/11/       # chỉ một tiền tố
-#   scripts/deploy/restore_files.sh --from r2-backup-read:procv-backups-files
-#   scripts/deploy/restore_files.sh --bucket public --dry-run   # media công khai
-#
-# Tùy chọn:
-#   --bucket private|public  bucket cần khôi phục (mặc định private).
-#                         private: nguồn BACKUP_FILES_REMOTE → bucket R2_PRIVATE_BUCKET
-#                         (đích dựng từ R2_PRIVATE_*; BACKUP_FILES_SOURCE ghi đè).
-#                         public: nguồn BACKUP_PUBLIC_FILES_REMOTE → bucket R2_PUBLIC_BUCKET
-#                         (đích dựng từ R2_PUBLIC_*; BACKUP_PUBLIC_FILES_SOURCE ghi đè).
-#   --from REMOTE:BUCKET  nguồn, thay mặc định của --bucket. Dùng khi khôi phục qua một
-#                         remote khác (VPS mới, token tạm tạo trên dashboard; xem runbook).
-#   --prefix ĐƯỜNG_DẪN    chỉ khôi phục object có tiền tố này (xóa nhầm một phần).
-#   --dry-run             chỉ liệt kê, không chép.
-#   --yes                 không hỏi xác nhận.
 set -euo pipefail
 # shellcheck source=scripts/deploy/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"

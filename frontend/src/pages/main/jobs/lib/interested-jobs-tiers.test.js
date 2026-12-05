@@ -34,7 +34,6 @@ describe('buildInterestedJobTiers', () => {
 
   it('gộp tầng trùng nhau khi thiếu tiêu chí', () => {
     const tiers = buildInterestedJobTiers({ preference: null })
-    // Không chuyên môn, không địa điểm -> cả 3 tầng như nhau, chỉ còn 1.
     expect(tiers).toHaveLength(1)
     expect(tiers[0].toString()).toBe(`page_size=${SUGGESTION_LIMIT}`)
   })

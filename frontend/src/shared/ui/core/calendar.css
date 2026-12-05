@@ -1,4 +1,3 @@
-/* Lịch của react-day-picker theo token (chỉ tải cùng DatePicker). */
 .ds-calendar {
   --rdp-accent-color: var(--ds-brand-strong);
   --rdp-accent-background-color: var(--ds-brand-soft);
@@ -24,3 +23,13 @@
 .ds-calendar .rdp-weekday { color: var(--ds-fg-subtle); font-size: 12px; font-weight: 500; }
 .ds-calendar .rdp-chevron { fill: var(--ds-fg-muted); }
 .ds-calendar .rdp-months { flex-wrap: nowrap; }
+
+/* DateRangePicker: tô khoảng đã lưu và khoảng đang rê chuột (đầu/cuối đậm, giữa nhạt, dải liền). */
+.ds-calendar .ds-range-middle { background: var(--ds-brand-soft); }
+.ds-calendar .ds-range-middle .rdp-day_button { color: var(--ds-fg); }
+.ds-calendar .ds-range-start .rdp-day_button,
+.ds-calendar .ds-range-end .rdp-day_button { background: var(--ds-brand-strong); color: #ffffff; font-weight: 600; }
+.ds-calendar .ds-range-start:not(.ds-range-end) { background: linear-gradient(to right, transparent 50%, var(--ds-brand-soft) 50%); }
+.ds-calendar .ds-range-end:not(.ds-range-start) { background: linear-gradient(to left, transparent 50%, var(--ds-brand-soft) 50%); }
+.ds-calendar--picking .ds-range-middle .rdp-day_button:hover:not(:disabled) { background: transparent; }
+.ds-calendar__hint { margin: 6px 4px 0; color: var(--ds-fg-muted); font-size: 12.5px; }

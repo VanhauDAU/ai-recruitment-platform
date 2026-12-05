@@ -93,7 +93,6 @@ def redact_name(shown, full_name):
 
     def clean(text):
         lowered, parts, cursor = text.casefold(), [], 0
-        # `casefold` có thể đổi độ dài chuỗi với vài ký tự hiếm; khi đó giữ nguyên dòng.
         if len(lowered) != len(text):
             return text
         while (found := lowered.find(target, cursor)) != -1:
@@ -132,7 +131,6 @@ def search_card(shown):
     (CV tải lên: dòng đầu của khối học vấn).
     """
     jobs = [item for item in _section_items(shown, 'experience') if item['title']]
-    # Đang làm (có ngày bắt đầu, chưa có ngày kết thúc) trước, rồi theo ngày kết thúc giảm dần.
     jobs.sort(
         key=lambda item: (
             item['end'] is None and bool(item['start']),

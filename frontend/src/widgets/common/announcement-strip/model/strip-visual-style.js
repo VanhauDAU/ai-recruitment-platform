@@ -12,16 +12,11 @@ function overlayLayer(overlay) {
     return 'linear-gradient(90deg, rgb(255 255 255 / 78%), rgb(255 255 255 / 58%))'
   }
   if (overlay === ANNOUNCEMENT_BG_OVERLAYS.DARK) {
-    // Đủ tối để chữ trắng đọc được trên ảnh sáng.
     return 'linear-gradient(90deg, rgb(15 23 42 / 72%), rgb(15 23 42 / 58%))'
   }
   return null
 }
 
-/**
- * CSS variables + background layers for runtime strip (AN-V3).
- * System items without theme still resolve tokens from kind.
- */
 export function buildAnnouncementStripVisual(item = {}) {
   const theme = item.theme || {}
   const background = item.background || {}

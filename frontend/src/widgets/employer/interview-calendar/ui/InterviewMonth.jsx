@@ -18,12 +18,6 @@ function weekdayNames() {
 const dayTitle = (key) => new Intl.DateTimeFormat(getIntlLocale(), { weekday: 'long', day: '2-digit', month: '2-digit' })
   .format(new Date(`${key}T00:00:00`))
 
-/**
- * Month grid (Monday first). Each day shows up to three interviews (time + candidate,
- * colored by status); "+n" lists the whole day. Picking a day shows its agenda under the
- * grid — on phones the cells only carry a count, the agenda does the rest. From today on,
- * `onScheduleDay(key)` adds "Đặt lịch ngày này" to the agenda and a "+" on hover (desktop).
- */
 export default function InterviewMonth({ calendar, onOpen, onScheduleDay }) {
   const { monthDays, interviews, selectedDay, todayKey, tomorrowKey } = calendar
   const byDay = useMemo(() => new Map(groupByDay(interviews).map((group) => [group.key, group.items])), [interviews])
@@ -31,7 +25,6 @@ export default function InterviewMonth({ calendar, onOpen, onScheduleDay }) {
   const inMonth = monthDays.some((day) => day.key === todayKey && !day.outside)
   const agendaKey = selectedDay || (inMonth ? todayKey : '')
   const agenda = agendaKey ? byDay.get(agendaKey) || [] : []
-  // Khóa ngày dạng YYYY-MM-DD so sánh được theo chuỗi.
   const schedulable = (key) => Boolean(onScheduleDay) && key >= todayKey
 
   return (

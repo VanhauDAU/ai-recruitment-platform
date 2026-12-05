@@ -11,9 +11,6 @@ import {
 import { ConsentContext } from './consent-context'
 
 const COOKIE_CONSENT_ENABLED = import.meta.env.VITE_COOKIE_CONSENT_ENABLED !== 'false'
-// Đóng banner (nút ✕ trên điện thoại) chỉ ẩn trong phiên này, không ghi lựa
-// chọn: cookie tùy chọn vẫn tắt như khi chưa quyết định. Khóa này là cookie
-// thiết yếu vì chỉ nhớ việc đã đóng thông báo đồng ý.
 const BANNER_DISMISSED_KEY = 'procv_cookie_banner_dismissed'
 
 function readBannerDismissed() {
@@ -36,7 +33,6 @@ export default function ConsentProvider({ children }) {
     try {
       sessionStorage.setItem(BANNER_DISMISSED_KEY, '1')
     } catch {
-      // Chế độ riêng tư chặn sessionStorage: vẫn ẩn tới khi tải lại trang.
     }
   }, [])
 
@@ -61,8 +57,6 @@ export default function ConsentProvider({ children }) {
       })
       .catch(() => {
         if (!active) return
-        // Fail closed: a stale UI mirror must never enable optional storage
-        // (hasPreferenceConsent reads it) or Analytics.
         setConsent(EMPTY_CONSENT)
         clearConsentMirror()
         purgeWithdrawnStorage(EMPTY_CONSENT)

@@ -4,9 +4,6 @@ import { ACCOUNT_ROOT } from '@/entities/account/account'
 import { blogCategoryPath } from '@/entities/content/blog'
 import { m } from '@/shared/config/i18n'
 
-// Nhóm có `source` lấy mục từ dữ liệu thật (danh mục nghề, lĩnh vực, danh mục
-// mẫu CV) — xem `navigationForCapabilities`. `requiresAuth` mở popup đăng nhập
-// tại chỗ cho khách thay vì để trang đích đá về /login.
 export const HEADER_NAVIGATION = [
   {
     key: 'jobs',
@@ -34,8 +31,6 @@ export const HEADER_NAVIGATION = [
           ],
         },
       ],
-      // Gần 30 lĩnh vực xếp một cột làm menu cao quá màn hình: chia 3 cột, hiện
-      // `limit` mục đầu, phần còn lại mở bằng "Xem tất cả" ngay trong menu.
       [
         { title: 'Việc làm theo nhóm nghề', cols: 3, source: 'jobGroups' },
         { title: 'Việc làm theo lĩnh vực', cols: 3, limit: 12, source: 'industries' },
@@ -78,7 +73,6 @@ export const HEADER_NAVIGATION = [
     key: 'handbook',
     label: 'Cẩm nang nghề nghiệp',
     to: '/blog',
-    // Desktop dùng dropdown riêng (HandbookDropdown); cột này cho menu mobile.
     columns: [[
       { source: 'blogCategories' },
       { items: [{ label: 'Tất cả bài viết', to: '/blog', icon: <BookIcon /> }] },
@@ -90,7 +84,6 @@ const cvCategoryItems = (type, prefix = '') => (categories) => categories
   .filter((category) => category.category_type === type)
   .map((category) => ({ label: `${prefix}${category.name}`, to: `/mau-cv/${category.slug}` }))
 
-// Chuyển dữ liệu API thô thành mục menu cho từng `source`.
 const NAVIGATION_SOURCES = {
   jobGroups: (categories) => categories
     .filter((category) => category.parent == null)
@@ -107,10 +100,6 @@ export function flattenMenuItems(menu) {
   return menu.columns.flatMap((column) => column.flatMap((group) => group.items))
 }
 
-/**
- * Lọc mục theo năng lực backend và đổ dữ liệu cho nhóm động. `sources[key]`
- * chưa có (undefined) = đang tải → nhóm hiện skeleton; mảng rỗng → ẩn nhóm.
- */
 export function navigationForCapabilities(
   menus,
   { knowledgebaseEnabled = false, nearbyJobsEnabled = true, sources = {} } = {},

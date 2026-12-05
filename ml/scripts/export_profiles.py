@@ -23,7 +23,7 @@ def compose(*args, output=None):
 
 def export(kind, target, *extra):
     with target.open('w', encoding='utf-8') as output:
-        compose('exec', '-T', 'backend', 'python', 'manage.py', 'matching_export_dataset', kind, *extra, output=output)  # fmt: skip
+        compose('exec', '-T', 'backend', 'python', 'manage.py', 'matching_export_dataset', kind, *extra, output=output)
     print(f'{target.relative_to(REPO_ROOT)}: {sum(1 for _ in target.open(encoding="utf-8"))} dòng')
 
 
@@ -34,7 +34,6 @@ def main():
     export('cvs', PROFILES_DIR / 'cv.jsonl')
     for name, source in (('pdf_system', CV_PDF_SYSTEM_DIR), ('pdf_topcv', CV_PDF_TOPCV_DIR)):
         target_dir = f'{CONTAINER_PDF_DIR}/{name}'
-        # `docker compose cp` chép với quyền root, nên dọn bằng root.
         compose('exec', '-T', '-u', '0', 'backend', 'sh', '-c', f'rm -rf {target_dir} && mkdir -p {CONTAINER_PDF_DIR}')
         compose('cp', str(source), f'backend:{target_dir}')
         export('files', PROFILES_DIR / f'{name}.jsonl', target_dir)

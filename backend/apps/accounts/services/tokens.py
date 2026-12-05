@@ -30,7 +30,6 @@ def build_refresh_token(user):
 
 def issue_tokens(user, request=None, *, auth_method='password', oauth_provider=''):
     if user.is_admin_role:
-        # Mọi luồng phát phiên admin (đăng nhập, đổi mật khẩu...) đều qua đây.
         cf_access.require_access(request)
     expected_revision = user.auth_revision
     with transaction.atomic():
@@ -41,15 +40,11 @@ def issue_tokens(user, request=None, *, auth_method='password', oauth_provider='
             raise AuthenticationFailed(_('Thông tin xác thực đã thay đổi. Vui lòng đăng nhập lại.'))
         update_last_login(None, user)
         refresh = build_refresh_token(user)
-        # Tạo phiên thiết bị và gắn claim `sid` TRƯỚC khi serialize access/refresh.
         session = auth_sessions.start_session(
             user, refresh, request, auth_method=auth_method, oauth_provider=oauth_provider
         )
-        # Refresh JWT hết hạn cùng lúc với phiên của cổng, không theo trần chung.
         refresh['exp'] = datetime_to_epoch(session.expires_at)
         access = refresh.access_token
-        # ``access_token`` kế thừa ``iat`` của refresh. Dùng đúng mốc đó để hạn
-        # access của cổng không bị lệch một giây khi qua boundary.
         access.set_exp(
             from_time=datetime.fromtimestamp(access['iat'], tz=UTC),
             lifetime=policy_for(user.role).access_lifetime,
@@ -73,8 +68,6 @@ def refresh_session_tokens(raw_refresh, *, portal, rotate):
     try:
         refresh = RefreshToken(raw_refresh)
     except TokenError:
-        # Chữ ký còn hợp lệ và chưa hết hạn mà vẫn bị từ chối nghĩa là token
-        # đã bị blacklist khi xoay vòng — tức có người phát lại bản cũ.
         auth_sessions.revoke_reused_refresh(raw_refresh)
         raise
     user = User.objects.filter(pk=refresh.get(api_settings.USER_ID_CLAIM)).first()
@@ -94,21 +87,14 @@ def refresh_session_tokens(raw_refresh, *, portal, rotate):
             auth_revision=auth_revision,
         )
         if session is not None:
-            # The row lock serializes concurrent rotation of one refresh token.
-            # The second request observes the old jti no longer attached to a
-            # live session and is rejected instead of creating a second branch.
             data = rotate()
             if data.get('refresh'):
-                # simplejwt đặt hạn token mới = now + trần chung; kéo về đúng
-                # hạn tuyệt đối của phiên để xoay vòng không gia hạn phiên.
                 rotated = RefreshToken(data['refresh'])
                 rotated['exp'] = datetime_to_epoch(session.expires_at)
                 data['refresh'] = str(rotated)
                 auth_sessions.rotate_session(session, data['refresh'])
 
     if session is None:
-        # Thu hồi PHẢI nằm ngoài atomic ở trên, nếu không exception bên dưới
-        # sẽ rollback luôn chính việc thu hồi.
         auth_sessions.revoke_reused_refresh(raw_refresh)
         raise InvalidToken({'detail': _('Phiên đăng nhập đã hết hạn hoặc bị thu hồi.')})
 

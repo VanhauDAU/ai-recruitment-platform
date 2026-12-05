@@ -5,7 +5,7 @@ from django.db.models import Exists, F, OuterRef, Prefetch, Q
 from apps.applications.models import Application, CandidateBlock
 from apps.applications.selectors import candidate_published_history_queryset
 from apps.cvs.models import UserCv
-from apps.employers.models import RecruiterProfile
+from apps.employers.models import RecruiterProfile, recruiter_company_ids
 from apps.jobs.models import Job
 
 from ..domain import Role
@@ -15,7 +15,9 @@ MESSAGE_PAGE_MAX = 50
 
 
 def _owned(role, user):
-    return Q(candidate=user) if role == Role.CANDIDATE else Q(job__posted_by=user)
+    if role == Role.CANDIDATE:
+        return Q(candidate=user)
+    return Q(job__posted_by=user, company_id__in=recruiter_company_ids(user))
 
 
 def _base():
@@ -37,10 +39,7 @@ def _base():
 
 
 def conversations_for(user, role, *, query='', unread=False):
-    # Bấm "Nhắn tin" mà chưa gửi gì thì hội thoại chưa có hoạt động: không hiện ở danh
-    # sách hai bên (vẫn mở được theo mã để soạn tin đầu tiên).
     cleared = 'candidate_cleared_seq' if role == Role.CANDIDATE else 'recruiter_cleared_seq'
-    # Đã "xóa phía mình" thì chỉ hiện lại khi có tin mới hơn mốc xóa.
     queryset = _base().filter(
         _owned(role, user), last_message_at__isnull=False, last_seq__gt=F(cleared)
     )
@@ -128,7 +127,6 @@ def applied_jobs_for_candidate(user, limit=50):
             'company_id', flat=True
         )
     )
-    # Hồ sơ đã báo "Không phù hợp" thì hội thoại đóng: không mời bấm "Nhắn tin".
     return [
         (
             application,

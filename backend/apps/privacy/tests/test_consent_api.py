@@ -151,6 +151,5 @@ class ConsentApiTests(APITestCase):
 
         self.assertEqual(reads, [200] * 5)
         self.assertEqual(writes, [200, 200, 429])
-        # Hết lượt ghi vẫn đọc được lựa chọn đã lưu, nên banner không hiện lại.
         self.assertEqual(read_after_limit.status_code, 200)
         self.assertIsNotNone(read_after_limit.data['consent'])

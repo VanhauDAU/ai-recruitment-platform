@@ -60,7 +60,6 @@ describe('HomeHeroMascot', () => {
     expect(mascot(container)).toHaveAttribute('data-pose', 'thumbsUp')
     expect(bubble(container)).toHaveTextContent('Nhấn Enter để tìm nhé!')
 
-    // Đang được chú ý thì không tự đổi nhịp hay bỏ đi.
     act(() => vi.advanceTimersByTime(3800 * 4))
     expect(track(container)).toHaveAttribute('data-side', 'left')
   })
@@ -104,7 +103,6 @@ describe('HomeHeroMascot', () => {
     expect(link).toHaveAttribute('href', '/tai-khoan/viec-lam-phu-hop')
     expect(link).toHaveAttribute('tabindex', '-1')
 
-    // Rê chuột lên lời mời thì giữ nguyên để kịp bấm.
     fireEvent.pointerEnter(link)
     act(() => vi.advanceTimersByTime(10_000))
     expect(bubble(container)).toBeInTheDocument()

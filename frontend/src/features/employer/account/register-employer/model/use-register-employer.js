@@ -29,11 +29,6 @@ const DEFAULT_VALUES = {
 
 const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 
-/**
- * Đăng ký NTD hai bước trên một form (giá trị bước trước được giữ khi chuyển bước): kiểm tra
- * email còn trống, reCAPTCHA, lỗi máy chủ về đúng ô và đúng bước, lưu đồng ý trước khi đăng
- * ký bằng Google.
- */
 export function useRegisterEmployer() {
   const navigate = useNavigate()
   const { setCurrentUser } = useSession()
@@ -51,7 +46,7 @@ export function useRegisterEmployer() {
       form.setError('email', { type: 'taken', message: m.employer_account_register_email_taken() })
       return false
     } catch {
-      return true // Kiểm tra trước chỉ để báo sớm; máy chủ vẫn chặn email trùng khi gửi.
+      return true
     }
   }
 

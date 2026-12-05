@@ -8,19 +8,16 @@ import { DEFAULT_SECTION_KEYS } from '../model/catalog'
 
 const MAX_KEYWORDS = 30
 const nameOf = (key) => getSectionDisplayName(key, 'vi-VN')
-// Mục do vị trí quyết định (tên, liên hệ, ảnh luôn có; thông tin riêng tự thêm).
 const CONFIGURABLE = Object.values(SECTION_REGISTRY)
   .filter((definition) => !definition.personalInfoBacked && !definition.positionBacked && definition.key !== 'custom')
   .map((definition) => definition.key)
 
-// Chưa chỉnh thì hiện đúng bộ mặc định đang áp dụng, để admin thấy trạng thái thật.
 function initialRows(preset) {
   const chosen = preset.length ? preset.filter((entry) => entry.enabled !== false).map((entry) => entry.section_key) : DEFAULT_SECTION_KEYS
   const ticked = chosen.filter((key) => CONFIGURABLE.includes(key))
   return [...ticked.map((key) => ({ key, enabled: true })), ...CONFIGURABLE.filter((key) => !ticked.includes(key)).map((key) => ({ key, enabled: false }))]
 }
 
-// Mục nào xuất hiện trong CV dựng sẵn và theo thứ tự nào; kỹ năng thường gặp.
 export default function SectionPresetEditor({ profile, saving, onSave }) {
   const customized = (profile.section_preset || []).length > 0
   const [rows, setRows] = useState(() => initialRows(profile.section_preset || []))

@@ -12,10 +12,6 @@ import AuthLogo from './AuthLogo'
 import AuthResult from './AuthResult'
 import './auth.css'
 
-/**
- * Bước 1 của quên mật khẩu: nhập email để backend gửi liên kết. Backend trả cùng một
- * thông điệp dù email có tồn tại hay không nên màn này luôn hiện "đã gửi".
- */
 export default function PasswordResetRequestForm({ loginPath = '/dang-nhap' }) {
   const { executeRecaptcha } = useGoogleReCaptcha()
   const [sentTo, setSentTo] = useState('')

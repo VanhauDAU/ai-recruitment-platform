@@ -66,12 +66,9 @@ class CvAccessLog(models.Model):
         ADMIN = 'admin', 'Admin'
         SHARED_LINK = 'shared_link', 'Shared link'
         EXPORT = 'export', 'Export'
-        # Nhà tuyển dụng mở hồ sơ trích xuất ẩn danh ở Tìm CV (không mở tệp CV).
         RECRUITER_SEARCH = 'recruiter_search', 'Recruiter search'
-        # NTD mở CV ứng viên gửi trong ProCV Connect (ADR-0032).
         MESSAGE = 'message', 'Message'
 
-    # NULL for recruiter access to an application snapshot (keyed by version).
     cv = models.ForeignKey(
         UserCv,
         on_delete=models.PROTECT,
@@ -101,7 +98,6 @@ class CvAccessLog(models.Model):
     )
     ip_hash = models.CharField(max_length=64, blank=True, default='')
     user_agent_hash = models.CharField(max_length=64, blank=True, default='')
-    # Lý do admin nhập khi xem nội dung CV ứng viên (CVT-4); trống với kênh khác.
     reason = models.CharField(max_length=255, blank=True, default='')
     accessed_at = models.DateTimeField(auto_now_add=True)
 

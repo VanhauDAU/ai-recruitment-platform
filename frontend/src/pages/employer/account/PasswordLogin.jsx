@@ -8,7 +8,6 @@ import { m } from '@/shared/config/i18n'
 import { EMPLOYER_PHONE_VERIFY_URL } from '@/shared/config/portals'
 import { Panel } from '@/shared/ui/layout'
 
-// Sau khi đặt mật khẩu chỉ quay lại xác thực số điện thoại khi chính luồng đó gửi tới.
 function phoneVerificationReturnUrl(value) {
   if (!value) return undefined
   try {

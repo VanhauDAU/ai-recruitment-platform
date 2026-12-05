@@ -184,7 +184,7 @@ def decide_company_join(user, public_id, *, approve):
         raise ValidationError({'detail': _('Yêu cầu này đã được xử lý.')})
     recruiter = RecruiterProfile.objects.select_for_update().get(pk=join_request.recruiter_id)
     if approve and has_explicit_company_link(recruiter):
-        approve = False  # linked elsewhere meanwhile; the request cannot apply
+        approve = False
     join_request.status = (
         CompanyJoinRequest.Status.APPROVED if approve else CompanyJoinRequest.Status.REJECTED
     )

@@ -1,4 +1,3 @@
-/* Loaded with the settings route only (initial CSS is at its budget). */
 .ns-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 64px 64px;

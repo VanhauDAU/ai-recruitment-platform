@@ -17,7 +17,6 @@ vi.mock('@/entities/system/security-alert', async (importOriginal) => ({
   getSecurityAlertSummary: () => Promise.resolve({ active: 4 }),
 }))
 const { stub } = vi.hoisted(() => ({ stub: (...names) => Object.fromEntries(names.map((name) => [name, () => name])) }))
-// Giữ khung trang thật (SecurityCenterShell), thay nội dung từng mục bằng tên của nó.
 vi.mock('@/widgets/admin/security', async (importOriginal) => ({
   ...(await importOriginal()),
   ...stub('SecurityOverview', 'SecurityAlerts', 'SecuritySessions', 'SecurityAuditLog', 'AccessControl', 'PiiAccessLog'),

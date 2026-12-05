@@ -7,8 +7,8 @@ from common.db.public_id import generate_public_id
 
 
 class ApplicationReviewLink(models.Model):
-    """A personal, revocable bearer link for someone who scores an application without
-    attending the interview: a colleague (``recipient``) or an outsider (name, email).
+    """A personal, revocable bearer link for anyone but the job's owner who scores an
+    application or a round: colleague or outsider alike, identified by name and email.
 
     Only the SHA-256 of the token is stored. The token is derived as HMAC(SECRET_KEY,
     nonce) (12 base62 characters; older links 43), so a reminder can carry the same
@@ -34,21 +34,14 @@ class ApplicationReviewLink(models.Model):
         blank=True,
         related_name='review_links',
     )
-    # Đồng nghiệp cùng công ty nhận link (thông báo trong ProCV + email); trống: người ngoài.
-    recipient = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name='application_review_links',
-    )
     reviewer_name = models.CharField(max_length=120)
-    # Optional: the system emails the link (and one reminder) when present.
     email = models.EmailField(blank=True)
     message = models.TextField(blank=True)
     token_hash = models.CharField(max_length=64, unique=True, editable=False)
     token_nonce = models.CharField(max_length=64, blank=True, editable=False)
     emailed_at = models.DateTimeField(null=True, blank=True)
+    # Email ('invited'/'rescheduled') chờ ứng viên chốt giờ của vòng rồi mới gửi.
+    pending_email = models.CharField(max_length=20, blank=True)
     reminded_at = models.DateTimeField(null=True, blank=True)
     expires_at = models.DateTimeField()
     revoked_at = models.DateTimeField(null=True, blank=True)
@@ -72,7 +65,7 @@ class ApplicationReviewLink(models.Model):
 
 class ApplicationReview(models.Model):
     """One scorecard: through a personal link (editable until expiry), by a member in the
-    app (the recruiter for screening, the organizer and interviewers for a round), or
+    app (the job owner, for screening or a round), or
     entered by the recruiter on someone's behalf."""
 
     class Source(models.TextChoices):
@@ -104,11 +97,9 @@ class ApplicationReview(models.Model):
         blank=True,
         related_name='reviews',
     )
-    # MEMBER: the company member who scored. PROXY: the recruiter who typed it in.
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True, related_name='+'
     )
-    # PROXY only: who actually gave the feedback (link reviews use the link's name).
     reviewer_name = models.CharField(max_length=120, blank=True)
     recommendation = models.CharField(max_length=20, choices=Recommendation.choices)
     rating = models.PositiveSmallIntegerField(null=True, blank=True)
@@ -134,13 +125,11 @@ class ApplicationReview(models.Model):
                 ),
                 name='chk_application_review_source',
             ),
-            # One scorecard per member per round.
             models.UniqueConstraint(
                 fields=['interview', 'author'],
                 condition=Q(source='member'),
                 name='uniq_interview_member_review',
             ),
-            # One screening scorecard per recruiter per application.
             models.UniqueConstraint(
                 fields=['application', 'author'],
                 condition=Q(source='member', interview__isnull=True),

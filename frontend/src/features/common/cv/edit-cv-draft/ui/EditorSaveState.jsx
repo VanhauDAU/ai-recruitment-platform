@@ -2,7 +2,6 @@ import { CircleAlertIcon, CircleCheckIcon, RefreshCwIcon } from 'lucide-react'
 import { getIntlLocale } from '@/shared/config/i18n'
 import { Alert, Button } from '@/shared/ui/core'
 
-// Màu preset của Tag antd cũ (gold, processing, success, error): nền, viền, chữ.
 const TONES = {
   gold: 'border-[#ffe58f] bg-[#fffbe6] text-[#d48806]',
   processing: 'border-[#91caff] bg-[#e6f4ff] text-[#1677ff]',

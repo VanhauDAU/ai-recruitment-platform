@@ -1,9 +1,6 @@
 """Bài mẫu cho hai danh mục Định hướng nghề nghiệp và Bí kíp tìm việc."""
 
 POSTS = [
-    # ------------------------------------------------------------------
-    # Định hướng nghề nghiệp
-    # ------------------------------------------------------------------
     {
         'slug': 'cach-chon-nghe-phu-hop-voi-ban',
         'category': 'dinh-huong-nghe-nghiep',
@@ -376,9 +373,6 @@ POSTS = [
 <blockquote>Hiểu bản thân là quá trình liên tục. Hãy làm lại bài tự đánh giá mỗi năm một lần để thấy mình đã thay đổi thế nào.</blockquote>
 """,
     },
-    # ------------------------------------------------------------------
-    # Bí kíp tìm việc
-    # ------------------------------------------------------------------
     {
         'slug': 'cach-viet-cv-xin-viec-chuan',
         'category': 'bi-kip-tim-viec',

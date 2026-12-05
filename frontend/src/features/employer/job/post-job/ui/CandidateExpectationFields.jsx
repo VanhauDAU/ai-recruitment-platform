@@ -26,10 +26,6 @@ const PROFICIENCY_OPTIONS = [
 ]
 const AGE_RULES = { min: { value: 15, message: m.employer_job_form_age_range_error() }, max: { value: 100, message: m.employer_job_form_age_range_error() } }
 
-/**
- * Chọn nhiều kỹ năng: lọc không dấu trong danh mục đã tải, gõ từ 2 ký tự thì tìm thêm trên
- * máy chủ; kỹ năng chưa có thì thêm mới (tạo ở máy chủ rồi chọn theo ID).
- */
 function SkillCombobox({ value = [], onChange, skills, disabledIds = [], onCreateSkill, ...props }) {
   const [query, setQuery] = useState('')
   const search = useDebouncedValue(query.trim().replace(/\s+/g, ' '), 300)
@@ -40,7 +36,6 @@ function SkillCombobox({ value = [], onChange, skills, disabledIds = [], onCreat
   })
   const byId = new Map([...skills, ...(searchQuery.data || [])].map((item) => [item.id, item]))
   const options = [...byId.values()]
-    // Mục đã chọn luôn có trong danh sách để chip giữ đúng tên khi đang gõ lọc.
     .filter((item) => !query.trim() || value.includes(item.id) || matchesQuery(item.name, query))
     .map((item) => ({ value: item.id, label: item.name, disabled: disabledIds.includes(item.id) && !value.includes(item.id) }))
 

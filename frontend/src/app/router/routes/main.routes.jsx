@@ -60,7 +60,6 @@ import {
 } from '../lazy/main.pages.js'
 import { AuthLayout, MainLayout, OnboardingLayout } from '../lazy/layouts.js'
 
-// Trang tài khoản đã xây thật, map theo item.key trong candidate-menu.
 const ACCOUNT_PAGE_BY_KEY = {
   'saved-jobs': SavedJobsPage,
   'applied-jobs': AppliedJobsPage,
@@ -83,14 +82,11 @@ const ACCOUNT_ROUTES = ACCOUNT_LAYOUT_ITEMS.flatMap((item) => {
   return Page ? [{ item, Page }] : []
 })
 
-// Route cổng main (ứng viên + khách). Xem thêm employer.routes/admin.routes.
 export function mainRoutes() {
   return [
     <Route key="main" element={<MainLayout />}>
       <Route path="/" element={<HomePage />} />
       <Route path={COMPANY_DIRECTORY_PATH} element={<CompanyListPage />} />
-      {/* "tim-kiem" là segment tĩnh nên thắng :slug khi xếp hạng route; backend
-          cũng giữ nó làm slug dành riêng (ADR-0017). */}
       <Route path={COMPANY_SEARCH_PATH} element={<CompanySearchPage />} />
       <Route path={COMPANY_DETAIL_ROUTE} element={<CompanyDetailPage />} />
       <Route path="/viec-lam" element={<JobListPage />} />
@@ -99,14 +95,10 @@ export function mainRoutes() {
       <Route path="/so-sanh-viec-lam" element={<JobComparisonPage />} />
       <Route path="/viec-lam/:slug" element={<JobDetailPage />} />
       <Route path="/tuyen-dung/:slug" element={<CampaignLandingPage />} />
-      {/* Tin của công ty có trang thương hiệu — cùng JobDetailPage nhưng kèm
-          header thương hiệu + URL riêng /brand/... */}
       <Route path="/brand/:companySlug/tuyen-dung/:slug" element={<JobDetailPage />} />
       <Route path="/jobs" element={<JobListPage />} />
       <Route path="/jobs/:slug" element={<JobDetailPage />} />
       <Route path="/chinh-sach-cookie" element={<CookiePolicyPage />} />
-      {/* Cẩm nang nghề nghiệp (blog). "danh-muc" là segment tĩnh nên ưu tiên
-          hơn /blog/:slug, không cần lo thứ tự khai báo. */}
       <Route path="/blog" element={<BlogHomePage />} />
       <Route path="/blog/danh-muc/:categorySlug" element={<BlogCategoryPage />} />
       <Route path="/blog/:slug" element={<BlogDetailPage />} />
@@ -114,10 +106,6 @@ export function mainRoutes() {
       <Route path="/tro-giup/:categorySlug" element={<KnowledgeCategoryPage />} />
       <Route path="/tro-giup/:categorySlug/:articleSlug" element={<KnowledgeDetailPage />} />
       <Route path="/tai-khoan/xac-thuc-email" element={<VerifyEmailPage />} />
-      {/* Kho mẫu CV theo ngôn ngữ — chỉ tiếng Việt (/mau-cv) và tiếng Anh
-          (/mau-cv-tieng-anh). Kho Nhật/Trung và route locale động đã gỡ ở CVT-0.
-          Khi chọn danh mục: /mau-cv-tieng-anh/mau-it (segment sau basePath).
-          TemplateCatalog tự phân biệt category slug vs template slug qua API. */}
       <Route path="/mau-cv" element={<TemplateCatalogPage />} />
       <Route path="/mau-cv/:categorySlug" element={<TemplateCatalogPage />} />
       <Route path="/mau-cv/chi-tiet/:slug" element={<TemplateDetailPage />} />
@@ -131,8 +119,6 @@ export function mainRoutes() {
       <Route path="/cv-templates/:slug" element={<TemplateDetailPage />} />
       <Route path="/cv/chia-se/:token" element={<CvSharedViewPage />} />
 
-      {/* Cụm trang tài khoản ứng viên — layout 3 cột, chỉ candidate đã đăng
-          nhập. Chỉ item có page thật trong registry mới được tạo route. */}
       <Route element={<AuthGuard />}>
         <Route element={<RoleGuard allowedRoles={['candidate']} />}>
           <Route path="/cv/:publicId/chinh-sua" element={<CvEditorPage />} />
@@ -155,7 +141,6 @@ export function mainRoutes() {
       </Route>
     </Route>,
 
-    // ProCV Connect có layout gọn riêng (không header/footer site) và chiếm trọn màn hình.
     <Route key="candidate-connect" element={<AuthGuard />}>
       <Route element={<RoleGuard allowedRoles={['candidate']} />}>
         <Route path={CANDIDATE_CONNECT_PATH} element={<CandidateConnectPage />} />
@@ -176,7 +161,6 @@ export function mainRoutes() {
         <Route path="/dang-nhap" element={<MainLoginPage />} />
         <Route path="/dang-ky" element={<MainRegisterPage />} />
       </Route>
-      {/* Dùng chung cho cả 3 cổng: link trong email luôn trỏ về host chính. */}
       <Route path="/quen-mat-khau" element={<ForgotPasswordPage />} />
       <Route path="/dat-lai-mat-khau" element={<ResetPasswordPage />} />
     </Route>,

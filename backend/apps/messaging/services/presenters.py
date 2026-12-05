@@ -13,7 +13,7 @@ from apps.employers.models import recruiter_on_duty
 from apps.jobs.services import salary_text
 from common.storage.media import media_url_from_value
 
-from ..domain import REVIEWER_ACCESS, InterviewAccess, Role
+from ..domain import InterviewAccess, Role
 from ..models import InterviewAppointment, Message
 
 CANDIDATE_STATUS_LABELS = {
@@ -158,7 +158,6 @@ def _recruiter_actions(interview, now):
         InterviewAppointment.Status.ACCEPTED,
     )
     application = interview.application
-    # Còn vòng đã nhận diễn ra muộn hơn thì chưa chốt kết quả (mốc = vòng muộn nhất).
     last_round_over = (
         application.interview_ended_at is None or now >= application.interview_ended_at
     )
@@ -173,11 +172,6 @@ def _recruiter_actions(interview, now):
     }
 
 
-CV_READER_STATUSES = (
-    InterviewAppointment.Status.PROPOSED,
-    InterviewAppointment.Status.ACCEPTED,
-    InterviewAppointment.Status.RESCHEDULE_REQUESTED,
-)
 NO_RECRUITER_ACTIONS = dict.fromkeys(('cancel', 'reschedule', 'edit', 'decide'), False)
 ROUND_ACTIONS = ('end', 'review', 'invite_reviewers', 'proxy_review')
 
@@ -201,8 +195,7 @@ def present_calendar_interview(interview, viewer, now=None):
     """Buổi hẹn trên trang lịch NTD.
 
     Chỉ người tổ chức (người đăng tin) thấy email ứng viên, mã hồ sơ, hội thoại và các
-    thao tác với lịch. Người phỏng vấn kết thúc sớm/chấm được ngay trên khung xem nhanh;
-    owner xem cả công ty nhận bản rút gọn, chỉ đọc, kèm cờ ``organizer_unavailable`` khi
+    thao tác với lịch; HR khác xem cả công ty nhận bản rút gọn, chỉ đọc, kèm cờ ``organizer_unavailable`` khi
     người tổ chức đã rời công ty hoặc bị khóa (cần bàn giao, ADR-0043).
     """
     now = now or timezone.now()
@@ -210,11 +203,10 @@ def present_calendar_interview(interview, viewer, now=None):
     organizer = conversation.job.posted_by
     access = _calendar_access(interview, viewer)
     is_organizer = access == InterviewAccess.ORGANIZER
-    # Người phỏng vấn đọc được CV của hồ sơ khi vòng còn hiệu lực (ADR-0042).
-    reads_cv = access in REVIEWER_ACCESS and interview.status in CV_READER_STATUSES
     candidate = conversation.candidate
     return {
         **_interview_fields(interview, now),
+        'internal_note': interview.internal_note,
         'access': str(access),
         'candidate': {
             'name': candidate.full_name or _('Ứng viên'),
@@ -224,13 +216,16 @@ def present_calendar_interview(interview, viewer, now=None):
         'job': {'public_id': conversation.job.public_id, 'title': conversation.job.title},
         'organizer': _person(organizer) if organizer else None,
         'organizer_unavailable': not recruiter_on_duty(organizer, conversation.company_id),
-        'interviewers': [_person(user) for user in interview.interviewers.all()],
+        'reviewers': [
+            {
+                'name': link.reviewer_name,
+                'email': link.email if is_organizer else None,
+                'reviewed': hasattr(link, 'review'),
+            }
+            for link in interview.live_links
+        ],
         'reviews': _review_state(interview),
-        # Người tổ chức luôn mở được hồ sơ (kể cả vòng đã hủy/đã đổi giờ); người phỏng vấn chỉ
-        # khi vòng còn hiệu lực.
-        'application_public_id': interview.application.public_id
-        if is_organizer or reads_cv
-        else None,
+        'application_public_id': interview.application.public_id if is_organizer else None,
         'application_status': interview.application.status if is_organizer else None,
         'conversation_public_id': conversation.public_id if is_organizer else None,
         'actions': {
@@ -268,7 +263,6 @@ def _interview(interview, role):
         return None
     now = timezone.now()
     is_recruiter = role == Role.RECRUITER
-    # Thẻ chat phía NTD thuộc về người tổ chức (người đăng tin).
     actions = (
         {
             **_recruiter_actions(interview, now),
@@ -287,6 +281,7 @@ def _interview(interview, role):
             and interview.starts_at > now,
         },
         'application_public_id': interview.application.public_id if is_recruiter else None,
+        'internal_note': interview.internal_note if is_recruiter else None,
     }
 
 
@@ -294,7 +289,6 @@ def present_message(message, role):
     kind = message.kind
     payload = message.payload or {}
     recalled = message.recalled_at is not None
-    # Tin bị xóa theo tài khoản hoặc người gửi thu hồi: chỉ còn khung, không còn nội dung.
     erased = message.erased_at is not None or recalled
     has_file = bool(message.attachment_key) and not erased
     peer = Role.RECRUITER if role == Role.CANDIDATE else Role.CANDIDATE

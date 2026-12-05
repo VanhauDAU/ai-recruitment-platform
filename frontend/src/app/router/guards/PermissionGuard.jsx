@@ -14,7 +14,6 @@ export default function PermissionGuard({ route, children }) {
   const adminAccess = useAdminAccess(user)
   const attemptedRefresh = useRef(false)
   const allowed = canAccessAdminRoute(route, adminAccess)
-  // Quyền trong phiên có thể đã cũ: thiếu quyền thì làm mới phiên một lần rồi mới quyết định.
   const [refreshedDecision, setRefreshedDecision] = useState(null)
   const decision = allowed ? 'allow' : refreshedDecision || 'checking'
 

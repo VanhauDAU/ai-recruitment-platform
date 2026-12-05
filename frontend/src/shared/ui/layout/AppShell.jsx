@@ -15,19 +15,11 @@ function readCollapsed(key) {
   }
 }
 
-/**
- * Khung workspace (NTD, sau này admin): `brand` (logo), `brandCompact` (logo thu gọn khi sidebar
- * thu gọn và trên thanh trên mobile; mặc định là `brand`), `sidebarHeader` (dưới logo, vd. tài
- * khoản), `nav` (NavMenu), `sidebarFooter`, `topbar` (nút bên phải thanh trên), `topbarStart`,
- * `banner` (dải thông báo trên nội dung). `tone="dark"` cho sidebar và thanh trên nền tối.
- * Trạng thái thu gọn sidebar lưu theo `storageKey`; drawer trên màn hẹp tự đóng khi đổi trang.
- */
 export default function AppShell({ brand, brandCompact = brand, sidebarHeader, nav, sidebarFooter, topbar, topbarStart, banner, tone = 'light', storageKey = 'ds-shell-collapsed', children, ...props }) {
   const [collapsed, setCollapsed] = useState(() => readCollapsed(storageKey))
   const [drawer, setDrawer] = useState(false)
   const { pathname } = useLocation()
   const [drawerPath, setDrawerPath] = useState(pathname)
-  // Đổi trang thì đóng drawer (cập nhật trong render, không cần effect).
   if (drawerPath !== pathname) {
     setDrawerPath(pathname)
     if (drawer) setDrawer(false)
@@ -36,7 +28,6 @@ export default function AppShell({ brand, brandCompact = brand, sidebarHeader, n
     try {
       window.localStorage.setItem(storageKey, collapsed ? '1' : '0')
     } catch {
-      // Trình duyệt chặn lưu trữ: chỉ không nhớ được lựa chọn.
     }
   }, [collapsed, storageKey])
 

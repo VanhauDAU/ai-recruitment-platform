@@ -76,7 +76,6 @@ def _matured_stats(policy, at):
         .order_by('created_at', 'pk')
         .values('created_at')[:1]
     )
-    # Ứng viên rút hồ sơ trước khi có quyết định và trước hạn: NTD không lỡ hẹn.
     withdrawn_early = Q(withdrawn_at__isnull=False, withdrawn_at__lt=deadline) & (
         Q(first_decision_at__isnull=True) | Q(first_decision_at__gt=F('withdrawn_at'))
     )

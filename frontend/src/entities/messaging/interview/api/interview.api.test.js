@@ -2,6 +2,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   cancelInterview,
+  exportInterviews,
+  exportInterviewsPdf,
   getInterviewConflicts,
   getInterviews,
   respondToInterview,
@@ -45,9 +47,38 @@ describe('interview API', () => {
   it('reads the calendar and the busy slots with flat query params', async () => {
     await getInterviews({ date_from: '2026-12-01', date_to: '2026-12-31' })
     expect(get).toHaveBeenLastCalledWith('/employer/interviews/', { params: { date_from: '2026-12-01', date_to: '2026-12-31' } })
-    await getInterviewConflicts({ startsAt: '2026-12-03T03:30:00.000Z', duration: 60, interviewers: ['1', '2'] })
+    await getInterviewConflicts({ startsAt: '2026-12-03T03:30:00.000Z', duration: 60, reviewers: ['sep@partner.vn', 'an@partner.vn'] })
     expect(get).toHaveBeenLastCalledWith('/employer/interviews/conflicts/', {
-      params: { starts_at: '2026-12-03T03:30:00.000Z', duration_minutes: 60, interviewers: '1,2', exclude: undefined },
+      params: { starts_at: '2026-12-03T03:30:00.000Z', duration_minutes: 60, reviewers: 'sep@partner.vn,an@partner.vn', exclude: undefined },
     })
+  })
+
+  it('exports Excel directly and polls PDF until ready', async () => {
+    vi.useFakeTimers()
+    try {
+      post.mockResolvedValueOnce({ data: 'xlsx-blob' })
+      expect(await exportInterviews({ date_from: '2026-12-01', date_to: '2026-12-07' })).toBe('xlsx-blob')
+      expect(post).toHaveBeenLastCalledWith(
+        '/employer/interviews/export/',
+        { date_from: '2026-12-01', date_to: '2026-12-07' },
+        { responseType: 'blob' },
+      )
+
+      post.mockResolvedValueOnce({ data: { token: 'tok_1', status: 'pending' } })
+      get
+        .mockResolvedValueOnce({ data: { status: 'pending' } })
+        .mockResolvedValueOnce({ data: { status: 'ready' } })
+        .mockResolvedValueOnce({ data: 'pdf-blob' })
+
+      const pending = exportInterviewsPdf({ date_from: '2026-12-01', date_to: '2026-12-07', reviewer_email: 'sep@partner.vn' })
+      await vi.advanceTimersByTimeAsync(2000)
+      expect(await pending).toBe('pdf-blob')
+      expect(get).toHaveBeenLastCalledWith('/employer/interviews/export/pdf/tok_1/', {
+        params: { download: 1 },
+        responseType: 'blob',
+      })
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

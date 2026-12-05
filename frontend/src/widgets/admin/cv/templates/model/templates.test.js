@@ -5,7 +5,6 @@ import { SECTION_STATES, draftVersion, failingChecks, replaceVersion, resizableP
 describe('admin template model', () => {
   it('folds the two section flags into one choice and back', () => {
     expect(SECTION_STATES.map(({ value }) => sectionState(sectionFlags(value)))).toEqual(['required', 'on', 'off'])
-    // Bắt buộc luôn kéo theo bật sẵn.
     expect(sectionState({ is_required: true, is_default_enabled: false })).toBe('required')
   })
 

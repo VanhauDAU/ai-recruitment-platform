@@ -27,7 +27,7 @@ from agreement import labels
 from sklearn.metrics import cohen_kappa_score
 
 PASSES = LABELING_DIR / 'gold_pairs_2_passes.json'
-HEADER = ['stt', 'jd_id', 'jd_title', 'cv_id', 'label', 'confidence', 'reason', 'labeled_at', 'annotator', 'label_a', 'label_b']  # fmt: skip
+HEADER = ['stt', 'jd_id', 'jd_title', 'cv_id', 'label', 'confidence', 'reason', 'labeled_at', 'annotator', 'label_a', 'label_b']
 WIDTHS = (5, 8, 50, 8, 7, 12, 90, 12, 10, 8, 8)
 
 
@@ -74,7 +74,7 @@ def main():
     if [row['stt'] for row in first] != [row['stt'] for row in second]:
         sys.exit('Hai lượt không cùng danh sách cặp.')
     rulings = {row['stt']: row for row in data.get('adjudication', [])}
-    pending = [a['stt'] for a, b in zip(first, second, strict=True) if a['label'] != b['label'] and a['stt'] not in rulings]  # fmt: skip
+    pending = [a['stt'] for a, b in zip(first, second, strict=True) if a['label'] != b['label'] and a['stt'] not in rulings]
     if pending:
         sys.exit(f'Còn {len(pending)} cặp lệch chưa phân xử: {pending}')
 
@@ -89,7 +89,7 @@ def main():
         label = ruling['label'] if ruling else a['label']
         reason = f'Phân xử (A={a["label"]}, B={b["label"]}): {ruling["reason"]}' if ruling else a['reason']
         decided[a['stt']] = label
-        sheet.append([a['stt'], a['jd_id'], titles[a['stt']], a['cv_id'], label, 'chắc', reason, today, 'claude', a['label'], b['label']])  # fmt: skip
+        sheet.append([a['stt'], a['jd_id'], titles[a['stt']], a['cv_id'], label, 'chắc', reason, today, 'claude', a['label'], b['label']])
     for cell in sheet[1]:
         cell.font = Font(bold=True)
     for column, width in zip('ABCDEFGHIJK', WIDTHS, strict=True):

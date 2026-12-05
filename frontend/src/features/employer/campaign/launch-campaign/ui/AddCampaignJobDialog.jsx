@@ -39,11 +39,6 @@ function JobChecklist({ title, hint, jobs, badge, chosen, onToggle, targetDate }
   )
 }
 
-/**
- * Thêm tin vào chiến dịch chưa chạy: hỏi chọn tin có sẵn (tin nháp của chiến dịch đã bỏ ra, tin
- * đang hiển thị chưa thuộc chiến dịch nào còn chạy) hay tạo tin mới. Tạo tin mới mở trình đăng tin
- * gắn sẵn chiến dịch, lưu xong quay về đúng trang này.
- */
 export default function AddCampaignJobDialog({ campaign, overview, open, onClose }) {
   const navigate = useNavigate()
   const here = useCurrentUrl()

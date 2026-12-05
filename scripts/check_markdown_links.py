@@ -42,9 +42,7 @@ HTML_LINK_RE = re.compile(
     r"""<(?:a|img|source)\b[^>]*\b(?:href|src)\s*=\s*(?:"([^"]+)"|'([^']+)')""",
     re.IGNORECASE,
 )
-# Mỗi tài liệu sống trong docs/ phải có lối vào từ một chỉ mục.
 DOCS_INDEXES = ("docs/README.md", "docs/adr/README.md")
-# Thư mục tự có README riêng và không bắt buộc liệt kê từng file.
 DOCS_INDEX_EXEMPT = ("docs/archive/", "docs/01-phan-tich/mo-hinh-hoa-yeu-cau/")
 MARKDOWN_ESCAPE_RE = re.compile(r"\\([!\"#$%&'()*+,\-./:;<=>?@\[\\\]^_`{|}~ ])")
 

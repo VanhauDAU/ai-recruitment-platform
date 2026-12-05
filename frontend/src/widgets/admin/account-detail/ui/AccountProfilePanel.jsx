@@ -33,7 +33,6 @@ const CONSENT_LABELS = {
   marketing_decided_at: 'Quyết định marketing lúc',
 }
 
-// Nhãn tính lúc render để đổi ngôn ngữ không cần tải lại module.
 const candidatePersonalLabels = () => ({
   phone: m.admin_candidate_field_phone(),
   date_of_birth: m.admin_candidate_field_dob(),
@@ -47,7 +46,6 @@ const candidateCareerLabels = () => ({
   education_level: m.admin_candidate_field_education(),
 })
 const CANDIDATE_LINK_LABELS = { portfolio_url: 'Portfolio', github_url: 'GitHub', linkedin_url: 'LinkedIn' }
-// Tab "Nhu cầu tìm việc": mong muốn khai trên hồ sơ, rồi tiêu chí có cấu trúc (job_preference).
 const jobSearchLabels = () => ({
   job_search_status: m.admin_candidate_field_search_status(),
   desired_position: m.admin_candidate_field_desired_position(),
@@ -66,7 +64,6 @@ const preferenceLabels = () => ({
 })
 
 const money = (value) => (value === null || value === undefined || value === '' ? value : formatMoney(value))
-// Ngày sinh bị che trả về dạng "***-15"; chỉ định dạng khi là ngày đầy đủ.
 const dateOnly = (value) => (/^\d{4}-\d{2}-\d{2}$/.test(value || '') ? formatDate(value) : value)
 
 function RevealButton({ reveal, onToggle }) {
@@ -161,10 +158,6 @@ function EmployerProfileSection({ roleProfile, revealButton }) {
   )
 }
 
-/**
- * Một phần hồ sơ theo `section` để mỗi khối chỉ hiện ở một tab: "Tổng quan"/"Hồ sơ cá nhân" lấy
- * `profile`, "Nhu cầu tìm việc" lấy `preferences`, "Công ty" lấy `company`.
- */
 export default function AccountProfilePanel({ publicId, account, section = 'profile' }) {
   const [reveal, setReveal] = useState(false)
   const query = useQuery({

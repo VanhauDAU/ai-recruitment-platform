@@ -37,8 +37,6 @@ from paths import CV_MANIFEST, JD_INPUT, SYNTHETIC_CV_DIR, TRAIN_CV_DIR, TRAIN_C
 OLLAMA_URL = 'http://127.0.0.1:11434/api/chat'
 
 
-# Qwen đôi khi chuyển sang chữ khác giữa chừng (đã gặp tiếng Trung và tiếng Nga);
-# CV có chữ cái không thuộc hệ Latin phải sinh lại.
 def has_foreign_script(value):
     return any(
         char.isalpha() and not unicodedata.name(char, '').startswith('LATIN')
@@ -46,8 +44,6 @@ def has_foreign_script(value):
     )
 
 
-# Tên bằng mà mô hình phải ghi cho từng bậc học. Đợt sinh đầu không ràng buộc chỗ này
-# nên 53/100 CV có tên bằng lệch với bậc học script đã chọn.
 DEGREE_LABELS = {
     'vi': {
         'high_school': 'Trung học phổ thông',
@@ -72,7 +68,6 @@ _DEGREE_PATTERNS = (
     ('university', r'cử nhân|kỹ sư|bachelor|đại học'),
 )
 MAX_SHORT_FIELD_CHARS = 120
-# Tin neo cho kho huấn luyện: 4 CV khớp mạnh, 2 khớp một phần, 2 vị trí gần.
 TRAIN_LEVELS = ['strong', 'partial', 'strong', 'adjacent', 'strong', 'partial', 'strong', 'adjacent']
 
 
@@ -92,7 +87,6 @@ def has_runaway_text(data):
 
 
 TODAY_MONTH = (2026, 10)
-# Nhóm vị trí của tập vàng (khớp tab Mục tiêu trong cv_inventory.xlsx) → số CV.
 GOLD_CLUSTERS = {
     'Lập trình web (Fullstack/Backend)': (['Fullstack Developer', 'Backend Developer'], 10),
     'Lập trình Android/Mobile': (['Android Developer', 'iOS Developer', 'React Native/Flutter'], 8),
@@ -103,7 +97,6 @@ GOLD_CLUSTERS = {
     'Tuyển dụng/Nhân sự': (['Tuyển dụng', 'Hành chính văn phòng'], 5),
     'Chăm sóc khách hàng': (['Nhân viên CSKH'], 5),
 }
-# Mức khớp dự kiến so với tin gốc: tỷ lệ kỹ năng cần có được giữ lại.
 MATCH_LEVELS = {'strong': (0.8, 1.0), 'partial': (0.35, 0.6), 'adjacent': (0.0, 0.25)}
 LEVEL_PLAN = ['strong', 'partial', 'strong', 'adjacent', 'partial']
 EXPERIENCE_BANDS = {'entry': (0, 0), 'junior': (8, 24), 'mid': (30, 60), 'senior': (66, 120)}
@@ -118,7 +111,7 @@ CITIES = ['Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng', 'Hải Phòng', 'C�
 COMPANY_KINDS = [
     'công ty khởi nghiệp', 'công ty vừa và nhỏ', 'tập đoàn đa quốc gia', 'công ty gia công',
     'chuỗi bán lẻ', 'ngân hàng', 'công ty thương mại điện tử', 'công ty sản xuất', 'agency',
-]  # fmt: skip
+]
 
 RESPONSE_SCHEMA = {
     'type': 'object',
@@ -227,7 +220,6 @@ def build_plan(jobs, extra, seed):
         item['code'] = f'CV-{index + 1:03d}'
         item['level'] = LEVEL_PLAN[index % len(LEVEL_PLAN)]
         item['band'] = BAND_PLAN[index % len(BAND_PLAN)]
-        # Khoảng 30% CV viết bằng tiếng Anh.
         item['language'] = 'en' if rng.random() < 0.3 else 'vi'
     return plan
 
@@ -252,7 +244,7 @@ def build_train_plan(jobs, gold_codes, per_job, seed):
                     'language': 'en' if random.Random(f'{seed}-{job["code"]}-{index}').random() < 0.3 else 'vi',
                 }
             )
-    rng.shuffle(plan)  # sinh xen kẽ các tin: dừng giữa chừng vẫn có CV cho mọi nghề
+    rng.shuffle(plan)
     return plan
 
 
@@ -266,8 +258,6 @@ def pick_skills(item, jobs, rng):
     chosen = rng.sample(required, min(keep, len(required)))
     chosen += rng.sample(anchor['preferred'], min(len(anchor['preferred']), rng.randint(0, 2)))
     if item['level'] in ('partial', 'adjacent'):
-        # CV khớp một phần vẫn đầy đặn: bù kỹ năng của một tin khác cùng nhóm ngành.
-        # CV "vị trí gần" viết theo vị trí của tin đó thay vì vị trí của tin gốc.
         same_role = item['level'] == 'partial'
         neighbours = [
             job
@@ -371,7 +361,6 @@ def education_for(item, rng, months):
     levels = EDUCATION_BY_GROUP.get(item['anchor']['group'], DEFAULT_EDUCATION)
     level = rng.choice(levels)
     years = {'postgraduate': 2, 'university': 4, 'college': 3, 'intermediate': 2}.get(level, 3)
-    # Năm học bắt đầu tháng 9, tốt nghiệp tháng 6, trước công việc đầu tiên.
     graduated = month_add(TODAY_MONTH, -(months + rng.randint(1, 4)))
     end_year = graduated[0] if graduated[1] >= 6 else graduated[0] - 1
     return level, f'{end_year - years:04d}-09', f'{end_year:04d}-06'
@@ -390,7 +379,6 @@ def generate(item, jobs, model, seed, previous):
         prompt = prompt_for(item, skills, months, max(jobs_count, 1), rng, degree_label)
         data = call_model(model, prompt, seed + attempt)
         if not jobs_count:
-            # Chưa đi làm: phần "kinh nghiệm" mô hình viết thành dự án học tập.
             data['projects'] = [
                 {'name': job['role'], 'role': job['company'], 'highlights': job['highlights']}
                 for job in data['experience']
@@ -411,7 +399,6 @@ def generate(item, jobs, model, seed, previous):
         if not problems:
             break
     if problems == ['tên bằng lệch bậc học']:
-        # Lỗi duy nhất còn lại sửa được mà không cần mô hình: đặt đúng cụm chỉ bậc học lên đầu.
         data['education']['degree'] = f'{degree_label} {data["education"].get("degree", "")}'.strip()
     elif problems:
         raise RuntimeError(f'Sau 3 lần sinh vẫn lỗi: {", ".join(problems)}.')
@@ -429,7 +416,6 @@ def generate(item, jobs, model, seed, previous):
         'experience_months': months,
         'education_level': level,
         'max_similarity': round(similarity, 3),
-        # Tỷ lệ kỹ năng script chọn mà phần chữ có nhắc tên; cổng chất lượng dùng số này.
         'skills_in_text': round(sum(name.casefold() in body for name in skills) / max(1, len(skills)), 2),
     }
 
@@ -473,12 +459,10 @@ def main():
         if path.exists():
             continue
         started = time.perf_counter()
-        # Kho huấn luyện: seed theo mã CV, nên thứ tự sinh không đổi kết quả của từng CV.
         seed = sum(map(ord, item['code'])) * 7919 if options.train else options.seed * 1000 + number
         try:
             data, facts = generate(item, jobs, options.model, seed, previous)
         except (RuntimeError, OSError, ValueError, KeyError) as error:
-            # Một CV hỏng không dừng cả đợt chạy qua đêm; chạy lại sẽ thử lại CV này.
             failed += 1
             print(f'{item["code"]} BỎ QUA: {error}', flush=True)
             continue

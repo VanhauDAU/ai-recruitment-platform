@@ -33,7 +33,6 @@ const EXPORT_COLUMNS = [
   { label: m.admin_blog_tag_csv_status(), value: visibilityLabel },
 ]
 
-/** Chuẩn hóa thẻ bài viết: tìm, lọc hiển thị, bật/tắt, sửa, gộp thẻ trùng và xóa thẻ không còn dùng. */
 export default function BlogTagManagement() {
   const queryClient = useQueryClient()
   const { confirmationModal, requestConfirmation } = useConfirmAction()
@@ -142,7 +141,6 @@ export default function BlogTagManagement() {
       )}
       <Toolbar
         start={<SearchInput aria-label={m.admin_blog_tag_search()} placeholder="Tìm theo tên hoặc slug" value={query} onChange={filterBy(setQuery)} />}
-        // Bộ lọc giữ trong state cục bộ nên không có liên kết chia sẻ.
         end={(
           <DataActions
             rows={pageRows}

@@ -15,14 +15,11 @@ import { EmptyState, SkeletonBlock, SkeletonImage } from '@/shared/ui/core'
 
 const PAGE_SIZE = 12
 
-// Trang danh mục: khối nổi bật (4 bài mới nhất của danh mục) + 2 banner +
-// danh sách bài viết với nút "Xem thêm" nạp nối tiếp (không phân trang).
 export default function BlogCategory() {
   const { categorySlug } = useParams()
   const { settings } = useSiteSettings()
   const { data: categories = [] } = useQuery(blogQueries.categories())
   const { data: banners = [] } = useQuery(bannerQueries.public('blog_inline'))
-  // Đổi danh mục -> khóa mới, danh sách về trang đầu.
   const { posts, loading, hasMore, loadingMore, loadMore } = useBlogPostFeed({ category: categorySlug }, { pageSize: PAGE_SIZE })
 
   const pageTitle = settingText(settings.blog_page_title, 'Cẩm nang nghề nghiệp')

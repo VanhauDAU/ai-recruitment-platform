@@ -4,12 +4,10 @@ import { cx } from '@/shared/lib/cx'
 
 const VALUE_TONES = { warning: 'text-warning', critical: 'text-danger' }
 
-/** Lưới cặp nhãn/số gọn trong một Panel; `className` để thêm đường kẻ ngăn với khối phía trên. */
 export function Facts({ className, children }) {
   return <div className={cx('grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-x-4', className)}>{children}</div>
 }
 
-/** Một số liệu; có `to` thì cả ô là liên kết tới danh sách đã lọc sẵn. */
 export function Fact({ label, value, to, tone, note }) {
   const body = (
     <>

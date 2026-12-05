@@ -4,7 +4,6 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
 
-/** Lưu kế hoạch kích hoạt (`planPayload`, thêm khóa tùy ý cho `onSuccess`); kết quả là tổng quan mới. */
 export function useLaunchSelection(campaignId, { onSuccess } = {}) {
   const queryClient = useQueryClient()
   return useMutation({

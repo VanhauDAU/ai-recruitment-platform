@@ -5,7 +5,6 @@ import ActionDialog from '@/shared/ui/confirm-action/ActionDialog'
 import ReasonField from '@/shared/ui/confirm-action/ReasonField'
 import { Badge } from '@/shared/ui/core'
 
-/** Hộp xác nhận đổi trạng thái: trạng thái hiện tại → đích, danh sách bài khi đổi hàng loạt, lý do khi ẩn bài. */
 export default function PostStatusDialog({ statusAction }) {
   const { form, pending, close, submit, loading } = statusAction
   const posts = pending?.posts || []

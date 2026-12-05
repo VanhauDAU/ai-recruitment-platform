@@ -2,10 +2,6 @@ import { SendIcon } from 'lucide-react'
 import InterviewStepFields from './InterviewStepFields'
 import { Button } from '@/shared/ui/core'
 
-/**
- * Ô soạn câu trả lời. Dùng cả ở đáy hội thoại (lượt đang hỏi) lẫn ngay tại chỗ
- * khi ứng viên bấm "Sửa" một đáp án cũ — lúc đó có thêm nút "Huỷ".
- */
 export default function ChatComposer({
   busy,
   catalog,
@@ -41,8 +37,6 @@ export default function ChatComposer({
           )}
           <Button
             variant="primary"
-            // Icon chỉ trang trí: ẩn khỏi cây a11y để tên nút là "Gửi" chứ
-            // không phải "send Gửi".
             icon={<SendIcon aria-hidden="true" />}
             loading={busy}
             disabled={catalog.loading && step.needsCatalog}

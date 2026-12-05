@@ -115,7 +115,6 @@ class AnnouncementVisualThemeTests(APITestCase):
         self.assertIn('image_url', item['background'])
         self.assertEqual(item['background']['fit'], 'cover')
         self.assertEqual(item['background']['overlay'], 'dark')
-        # Public feed không lộ storage key.
         self.assertNotIn('image_storage_key', item['background'])
 
     def test_background_upload_accepts_strip_dimensions(self):

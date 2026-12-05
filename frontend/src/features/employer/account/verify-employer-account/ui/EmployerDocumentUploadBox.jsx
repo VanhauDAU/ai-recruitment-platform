@@ -67,10 +67,6 @@ function FilePreview({ preview, onClose }) {
   )
 }
 
-/**
- * Ô chọn tệp giấy tờ (lọc định dạng, tối đa 5MB) kèm danh sách tệp đã chọn và xem trước.
- * `files` là mảng `File`; `maxCount` giới hạn số tệp khi `multiple`.
- */
 export default function EmployerDocumentUploadBox({
   accept,
   className = '',

@@ -7,11 +7,6 @@ import { Button, Combobox, Field, Sheet } from '@/shared/ui/core'
 import { FilterChips } from '@/shared/ui/layout'
 import { STATUS_TILES } from '../model/application-workspace'
 
-/**
- * Bộ lọc của CV ứng tuyển trên điện thoại: một nút (kèm số điều kiện đang áp dụng) mở tấm đáy
- * gồm trạng thái, tin, chiến dịch và "Chưa phản hồi". Lọc áp dụng ngay khi chọn; đóng tấm là
- * xem kết quả. Màn rộng vẫn dùng ô trạng thái và thanh lọc đầy đủ.
- */
 export default function ApplicationFilterSheet({ workspace, counts }) {
   const [open, setOpen] = useState(false)
   const { filters, view } = workspace

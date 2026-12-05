@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { API_ROUTE } from './helpers'
 
-// Trang Cấu hình hệ thống (ADR-0026): thanh bên 3 khu, tìm kiếm, nút "?",
-// lưu chung và hỏi lại khi bật bảo trì; không cuộn ngang ở mọi kích thước.
 const row = (key, label, section, overrides = {}) => ({
   key, label, section, value: '', default_value: '', value_type: 'text', options: {},
   description: `Mô tả ${label.toLowerCase()}`, help: '', is_public: true, updated_at: '2026-11-20T08:00:00Z', ...overrides,

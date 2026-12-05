@@ -1,7 +1,6 @@
 import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
 
-/** Bảng màu nhấn từ `registry.accents`; radio gốc của trình duyệt lo bàn phím và ngữ nghĩa. */
 export default function AccentPalettePicker({ accents, value, disabled = false, onChange }) {
   return (
     <fieldset className="m-0 flex min-w-0 flex-wrap gap-2 border-0 p-0" disabled={disabled}>

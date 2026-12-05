@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { siteSettingsQueries, useSiteSettings } from '@/entities/system/site-settings'
 
-// Số chip hiển thị trước khi thu gọn — nhóm khu vực/ngành nghề có thể rất dài.
 const VISIBLE_ITEMS = 10
 
 const GROUP_ICONS = {
@@ -16,7 +15,6 @@ const GROUP_ICONS = {
 
 const CHIP_BASE = 'inline-flex items-center rounded-full border px-3 py-1.5 text-[13px] leading-5 transition-colors'
 
-// Render Link nếu có url thật, ngược lại là chip mờ (tính năng sắp ra mắt).
 function Chip({ url, children }) {
   if (!url) {
     return (

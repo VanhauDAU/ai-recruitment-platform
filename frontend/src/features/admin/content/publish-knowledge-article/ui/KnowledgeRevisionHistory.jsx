@@ -38,7 +38,6 @@ function CompareDialog({ draft, published }) {
   )
 }
 
-/** Lịch sử phiên bản: so sánh bản nháp với bản công khai và công khai lại một bản cũ. */
 export default function KnowledgeRevisionHistory({ article, disabled }) {
   const sync = useArticleSync()
   const revisions = article.revisions || []

@@ -27,11 +27,6 @@ const ACTIVE_JOBS = { status: 'active' }
 
 const canInvite = (candidate) => !candidate.applied && !candidate.invited
 
-/**
- * Tìm CV: chọn một tin đang tuyển, hệ thống xếp các ứng viên đang bật "cho phép NTD tìm
- * kiếm" theo mức phù hợp với tin. Từ khóa lọc ngay khi gõ; các trường khác ở cột lọc (Sheet
- * trên màn hẹp) áp dụng khi bấm "Tìm CV". Kết quả ẩn danh; NTD mời kết nối một hoặc nhiều người.
- */
 export default function CandidateSearchWorkspace() {
   const list = useListParams({ keys: ['job', 'q'] })
   const jobPublicId = list.filters.job

@@ -7,7 +7,6 @@ import { toast } from '@/shared/lib/toast'
 import { Menu } from '@/shared/ui/core'
 import ExportButton from '@/shared/ui/data-table/ExportButton'
 
-/** Nút "Xuất báo cáo" trên đầu trang chiến dịch: chọn Excel/PDF (chỉ số liệu tổng hợp), tải qua API có xác thực. */
 export default function CampaignReportExport({ campaign }) {
   const mutation = useMutation({
     mutationFn: (type) => downloadCampaignReport(campaign.public_id, type),

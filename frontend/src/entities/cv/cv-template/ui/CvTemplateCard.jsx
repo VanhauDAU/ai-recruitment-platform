@@ -6,7 +6,6 @@ import CvTemplatePreview from './CvTemplatePreview'
 import TemplateColorSwatches from './TemplateColorSwatches'
 
 export default function CvTemplateCard({ template, onUse, detailBasePath = '/mau-cv' }) {
-  // Chi tiết mẫu CV dùng segment /chi-tiet/ để phân biệt với URL danh mục
   const detailPath = `${detailBasePath}/chi-tiet/${template.slug}`
   const colors = templateColors(template)
   const [selectedColor, setSelectedColor] = useState(colors[0])
@@ -17,7 +16,6 @@ export default function CvTemplateCard({ template, onUse, detailBasePath = '/mau
     onUse?.(template, color.hex_code)
   }
 
-  // Chuyển hex sang rgba với alpha nhạt hơn để làm background hover
   const getHoverBgColor = (hex) => {
     if (!hex || !hex.startsWith('#')) return '#ebf0f5'
     const cleanHex = hex.replace('#', '')
@@ -48,7 +46,6 @@ export default function CvTemplateCard({ template, onUse, detailBasePath = '/mau
         backgroundColor: hovered ? getHoverBgColor(selectedColor.hex_code) : '#ffffff',
       }}
     >
-      {/* Container của preview (đã bỏ bg và padding để chỉ dùng khung ngoài) */}
       <div className="relative overflow-hidden rounded-xl">
         <Link 
           to={detailPath} 
@@ -79,7 +76,6 @@ export default function CvTemplateCard({ template, onUse, detailBasePath = '/mau
         </div>
       </div>
 
-      {/* Danh sách các nút chọn màu */}
       <div className="mt-3.5 px-1">
         <TemplateColorSwatches
           colors={colors}
@@ -90,7 +86,6 @@ export default function CvTemplateCard({ template, onUse, detailBasePath = '/mau
         />
       </div>
 
-      {/* Tiêu đề CV */}
       <Link 
         to={detailPath} 
         className="mt-2.5 line-clamp-1 px-1 text-[18px] font-extrabold !text-black transition-colors duration-200 hover:opacity-85"
@@ -98,7 +93,6 @@ export default function CvTemplateCard({ template, onUse, detailBasePath = '/mau
         {template.display_name}
       </Link>
 
-      {/* Danh mục/Tags dưới tiêu đề */}
       <div className="mt-1.5 flex flex-wrap gap-1 px-1 pb-1">
         {template.categories?.length > 0 ? (
           template.categories.slice(0, 3).map((cat) => (

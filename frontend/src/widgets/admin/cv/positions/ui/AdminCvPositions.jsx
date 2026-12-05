@@ -20,7 +20,6 @@ import ReviewQueue from './ReviewQueue'
 
 const PAGE_SIZE = 20
 
-// Nội dung gợi ý của một vị trí bằng chữ: bao nhiêu bản riêng, còn lại dùng bản chung.
 function ContentStatus({ summary }) {
   const { own, pending } = summary
   return (
@@ -177,7 +176,6 @@ function PositionList({ onGenerate }) {
   )
 }
 
-/** Nội dung CV dựng sẵn theo vị trí: danh sách vị trí và hàng chờ duyệt bản AI viết (`?tab=review`). */
 export default function AdminCvPositions() {
   const [params, setParams] = useSearchParams()
   const queryClient = useQueryClient()

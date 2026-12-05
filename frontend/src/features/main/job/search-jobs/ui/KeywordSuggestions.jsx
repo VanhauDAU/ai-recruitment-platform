@@ -6,7 +6,6 @@ import { Highlight, SearchOption, SectionTitle } from './SearchOption'
 
 const MAX_KEYWORDS = 6
 
-/** Cột trái khi đang gõ: sửa lỗi gõ, từ khóa, công ty, ngành nghề khớp. */
 export default function KeywordSuggestions({ data, query, searchBy, onSelect, onOpenCompany, onOpenCategory, loading }) {
   const { suggestions, companies, categories, did_you_mean: didYouMean } = data
   const empty = !suggestions.length && !companies.length && !categories.length

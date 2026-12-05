@@ -20,7 +20,6 @@ export const PLACEMENT_LABELS = {
   blog_inline: () => m.admin_banner_placement_blog_inline(),
 }
 
-// Gợi ý dưới thanh chọn vị trí; vị trí không có ở đây dùng `admin_banner_placement_tip`.
 export const PLACEMENT_TIPS = {
   home_hero: () => m.admin_banner_hero_tip(),
   employer_dashboard: () => m.admin_banner_employer_tip(),
@@ -30,14 +29,12 @@ const TEXT_FIELDS = ['eyebrow', 'title', 'subtitle', 'cta_label', 'cta_url', 'ct
 
 const pad = (number) => String(number).padStart(2, '0')
 
-/** ISO của server → "YYYY-MM-DDTHH:mm" theo giờ máy (giá trị ô ngày + giờ của form). */
 export function toLocalDateTime(iso) {
   if (!iso) return ''
   const date = new Date(iso)
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
-// Chuỗi ngày giờ không kèm múi giờ được hiểu là giờ máy, khớp với lúc người dùng chọn.
 const toIso = (local) => (local ? new Date(local).toISOString() : null)
 
 export function emptyBannerValues(placement) {
@@ -87,7 +84,6 @@ export function bannerPayload(values) {
   }
 }
 
-/** Banner giả lập từ giá trị form để xem trước bằng đúng component trang chủ. */
 export function previewBanner(values) {
   return {
     id: 'preview',

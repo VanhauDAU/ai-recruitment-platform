@@ -24,7 +24,6 @@ function ContactInputs({ personal, locale, onPersonalChange, registerPendingEdit
   return <div className="cv-contact-list text-slate-600">{CONTACT_FIELDS.map((field) => <div key={field} className={`min-w-0 break-words ${personal[field] ? '' : 'cv-empty-field'}`}><InlineText value={personal[field] || ''} placeholder={getCvUiText(field, locale)} ariaLabel={`${getCvUiText(field, locale)} inline`} className="block" onCommit={(value) => onPersonalChange({ [field]: value })} registerPendingEdit={registerPendingEdit} marks={inlineTextStyles?.[personalStyleId(field)]} onMarksChange={(marks) => onInlineTextStyle(personalStyleId(field), marks)} /></div>)}</div>
 }
 
-// Vạch chèn khi kéo mục/khối mới: nằm ở khoảng trống trên hoặc dưới mục, không đè chữ.
 function DropLine({ position }) {
   return <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 z-30 flex items-center ${position === 'after' ? '-bottom-3' : '-top-3'}`}>
     <span className="h-0.5 flex-1 rounded-full bg-emerald-500" />
@@ -55,12 +54,9 @@ function SortableSectionView({ section, document, personal, assets, pageNumber, 
   const onOpenAvatarEditor = actions.onOpenAvatarEditor
   const hint = useContext(DropHintContext)
   const dropLine = hint?.overId === `section:${id}:${pageNumber}` && <DropLine position={hint.position} />
-  // regionKey: kéo vào khoảng trống của vùng thì chọn mục gần nhất trong vùng đó.
   const sortable = useSortable({ id: `section:${section.instance_id}:${pageNumber}`, data: { regionKey } })
   const style = { transform: CSS.Transform.toString(sortable.transform), transition: sortable.transition }
   const definition = getSectionDefinition(section.section_key)
-  // Trang này có thể chỉ chứa một phần các nội dung của mục (mục bị chia trang);
-  // vị trí lên/xuống tính trên toàn mục.
   const fullSection = document.content_json.sections.find((candidate) => candidate.instance_id === section.instance_id) || section
   const allItems = getOrderedItems(document, fullSection)
   const items = getOrderedItems(document, section)
@@ -71,7 +67,6 @@ function SortableSectionView({ section, document, personal, assets, pageNumber, 
   const printed = section.enabled !== false && sectionHasVisibleContent(section, personal, assets)
   const sectionClass = `cv-editor-section cv-document-preview__section group/section relative mb-5 rounded-[2px] outline-none last:mb-0 ${printed ? '' : 'cv-unprinted-section'} ${sortable.isDragging ? 'opacity-35' : ''}`
   const sectionProps = {
-    // Mục bị chia trang: chỉ phần đầu mang id để "định vị mục" cuộn tới đúng chỗ.
     id: !items.length || items[0].item_id === allItems[0]?.item_id ? `cv-section-${section.instance_id}` : undefined,
     ref: sortable.setNodeRef,
     tabIndex: 0,
@@ -119,8 +114,6 @@ function SortableSectionView({ section, document, personal, assets, pageNumber, 
   </section>
 }
 
-// Chữ ký những gì một mục hiển thị: mục không đổi thì không render lại khi sửa chỗ
-// khác (mọi hàm sửa trả về document mới nên không so được bằng tham chiếu).
 function sectionRenderKey({ section, document, personal, assets, pageNumber, position, total, selection, inlineTextStyles }) {
   const id = section.instance_id
   const personalBacked = getSectionDefinition(section.section_key)?.personalInfoBacked
@@ -146,7 +139,6 @@ function EditableRegion({ region, document, pageNumber, actions, ...props }) {
   const droppable = useDroppable({ id: `region:${region.id}:${pageNumber}` })
   const hint = useContext(DropHintContext)
   const dropAtEnd = hint?.overId === `region:${region.id}:${pageNumber}`
-  // Lên/xuống tính trên thứ tự đầy đủ của vùng, không theo phần nằm trên trang này.
   const regionOrder = document.layout_json.regions.find((candidate) => candidate.id === region.id)?.section_instance_ids || region.sections.map((section) => section.instance_id)
   return <div key={`${region.id}:${pageNumber}`} ref={droppable.setNodeRef} className="cv-region-body min-w-0 rounded-[2px]"><SortableContext items={region.sections.map((section) => `section:${section.instance_id}:${pageNumber}`)} strategy={verticalListSortingStrategy}>{region.sections.map((section) => {
     const sectionProps = { ...props, section, document, pageNumber, regionKey: `region:${region.id}:${pageNumber}`, position: regionOrder.indexOf(section.instance_id), total: regionOrder.length }
@@ -162,7 +154,6 @@ export default function CvEditableCanvas({ editor, zoom, selection, onSelect, on
   const locale = editor.document.content_json.locale
   const inlineTextStyles = editor.document.content_json.inline_text_styles || {}
   const [avatarEditorOpen, setAvatarEditorOpen] = useState(false)
-  // Hàm xử lý ổn định (đọc bản mới nhất qua ref) để mục đã memo vẫn gọi đúng.
   const latestActions = useRef(null)
   useLayoutEffect(() => {
     latestActions.current = { onSelect, onRenameSection, onItemChange, onAddItem, onRemoveItem, onMoveItem: onMoveItemDirection, onMoveSectionDirection, onRemoveSection, registerPendingEdit: editor.registerPendingEdit, onPersonalChange, onOpenAvatarEditor: () => setAvatarEditorOpen(true), onInlineTextStyle }
@@ -175,8 +166,6 @@ export default function CvEditableCanvas({ editor, zoom, selection, onSelect, on
     else editor.undo()
   }
   const personalSelection = { sectionId: 'personal', itemId: null }
-  // Chỉ tài liệu tạo trước CVT-2 (chưa có section `nameplate`) mới cần header
-  // riêng; mọi layout mới đặt tên/liên hệ thành section trong vùng.
   const hasNameplate = editor.document.content_json.sections.some((section) => section.section_key === 'nameplate')
   const header = () => <header tabIndex={0} aria-label="Thông tin cá nhân trên CV" data-active={selection?.sectionId === 'personal'} onClick={() => onSelect(personalSelection)} onFocus={(event) => { if (event.currentTarget === event.target) onSelect(personalSelection, { openPanel: false }) }} onKeyDown={(event) => {
     if (event.currentTarget !== event.target || !['Enter', ' '].includes(event.key)) return

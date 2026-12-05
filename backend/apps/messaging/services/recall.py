@@ -14,7 +14,6 @@ from ..models import Message
 from .messages import lock_conversation
 from .realtime import push_message
 
-# Lời hẹn phỏng vấn có luồng hủy riêng; tin hệ thống không có người gửi.
 RECALLABLE_KINDS = (
     Message.Kind.TEXT,
     Message.Kind.JOB,

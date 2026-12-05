@@ -20,13 +20,11 @@ class AiCvParseError(ValueError):
 USE_CASE = 'cv_import_structuring'
 PROMPT_VERSION = 'cv-import-v2'
 SCHEMA_VERSION = 'cv-import-v1'
-# Không thể dùng AI vì cấu hình (tắt, thiếu credential/model): đọc CV bằng quy tắc.
 UNAVAILABLE_CODES = {
     'runtime_disabled',
     'provider_not_configured',
     'model_not_configured',
     'unsupported_provider_backend',
-    # Hết credit/chưa thanh toán ở nhà cung cấp: đọc bằng quy tắc thay vì báo lỗi.
     'provider_quota_exhausted',
 }
 _DATED_ITEM = {

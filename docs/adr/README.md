@@ -39,7 +39,10 @@ viết ADR mới và cập nhật cột "Thay thế bởi" ở bảng dưới.
 | [0040](adr-0040-employer-phone-admin-review.md) | Xác minh SĐT NTD do admin duyệt qua Telegram khi không gửi được SMS | Chấp nhận | Thay thế một phần 0039 |
 | [0041](adr-0041-matching-vector-retention-halfvec.md) | Dọn tài liệu đối sánh của phiên bản cũ và lưu vector bằng halfvec | Chấp nhận | |
 | [0042](adr-0042-interview-round-reviews.md) | Kết thúc sớm và đánh giá theo vòng phỏng vấn (mỗi người một phiếu, một luồng mời đánh giá, người nhận xem CV gốc) | Thay thế một phần | Mục 2, 4, 9 (`evaluators`) thay bởi 0043 |
-| [0043](adr-0043-interview-flow-unification.md) | Thống nhất luồng phỏng vấn và đánh giá: người chấm là link cá nhân, phiếu Sàng lọc, hủy vòng khi hồ sơ đóng, bàn giao khi rời công ty, xuất Excel | Chấp nhận | Thay thế một phần 0042 |
+| [0043](adr-0043-interview-flow-unification.md) | Thống nhất luồng phỏng vấn và đánh giá: người chấm là link cá nhân, phiếu Sàng lọc, hủy vòng khi hồ sơ đóng, bàn giao khi rời công ty, xuất Excel | Thay thế một phần | Thay thế một phần 0042; mục 7 thay bởi 0044; mục 6 thay bởi 0046 |
+| [0044](adr-0044-interview-schedule-export.md) | Xuất lịch phỏng vấn 1 trang tính chuẩn A4 (Excel & PDF kèm mã QR, tách bàn giao phỏng vấn và điều phối HR) | Thay thế một phần | Thay thế mục 7 của 0043; mục 2–3, 6 thay bởi 0045 |
+| [0045](adr-0045-one-hr-reviewers-by-email.md) | Một HR phụ trách mỗi tin, người chấm theo email (link cá nhân), trùng giờ cảnh báo toàn công ty, lịch công ty chỉ đọc, xuất theo người chấm | Chấp nhận | Thay thế một phần 0043, 0044 |
+| [0046](adr-0046-company-leave-and-unlink.md) | NTD rời công ty (duyệt bởi owner / tự hoàn tất sau 72h), bàn giao hoặc tự đóng tin mở, siết cô lập `company_id` | Chấp nhận | Thay thế một phần mục 6 của 0043 |
 
 ## Vì sao không có 0001–0011
 
@@ -53,6 +56,6 @@ CHANGELOG không trỏ nhầm sang quyết định khác.
 
 ## Viết ADR mới
 
-1. Lấy số kế tiếp (hiện là 0044). Tên file `adr-NNNN-<slug-ngắn>.md`.
+1. Lấy số kế tiếp (hiện là 0047). Tên file `adr-NNNN-<slug-ngắn>.md`.
 2. Bắt đầu bằng các dòng `**Trạng thái:**`, `**Ngày:**`, và `**Thay thế:**` nếu có.
 3. Thêm một dòng vào bảng trên và link từ đặc tả hoặc tài liệu kiến trúc liên quan.

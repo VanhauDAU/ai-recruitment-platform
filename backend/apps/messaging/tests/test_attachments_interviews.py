@@ -115,8 +115,6 @@ class InterviewTests(ConversationMixin, APITestCase):
         card = response.data['interview']
         self.assertEqual((card['status'], card['duration_minutes']), ('proposed', 45))
         self.assertTrue(card['actions']['cancel'])
-        # Gửi lịch là mời phỏng vấn: hồ sơ "Mới" chuyển "Phỏng vấn", ứng viên nhận
-        # đúng một thông báo (mời phỏng vấn, báo ngay, trỏ vào trang lịch phỏng vấn).
         self.application.refresh_from_db()
         self.assertEqual(self.application.status, 'interviewed')
         notices = list(
@@ -177,7 +175,6 @@ class InterviewTests(ConversationMixin, APITestCase):
         )
         sent = send_interview_calendar(InterviewAppointment.objects.get(public_id=interview_id))
         self.assertEqual(sent, 2)
-        # Ứng viên nhận dưới tên công ty, nhà tuyển dụng nhận từ ProCV.
         senders = {message.to[0]: message.from_email for message in mail.outbox}
         self.assertTrue(senders[self.candidate.email].startswith('Connect Co qua ProCV <'))
         self.assertTrue(senders[self.recruiter.email].startswith('ProCV <'))
@@ -293,7 +290,6 @@ class InterviewTests(ConversationMixin, APITestCase):
                 if item['kind'] == 'interview' and item['interview']['public_id'] == interview_id
             )
 
-        # Còn một vòng đã nhận phía sau: chưa ra kết quả trên thẻ vòng đầu.
         self.assertTrue(card()['ended'])
         self.assertFalse(card()['actions']['decide'])
         self.client.post(reverse('employer-interview-cancel', args=[later_id]), {}, format='json')
@@ -355,7 +351,6 @@ class BackgroundAndPrivacyTests(ConversationMixin, APITestCase):
         conversation.refresh_from_db()
         self.assertEqual(sent, 0)
         self.assertEqual(mail.outbox, [])
-        # Đợt chưa đọc này đã xét: không bị lấy lại ở lượt sau.
         self.assertEqual(conversation.candidate_emailed_seq, conversation.last_seq)
 
     def test_unread_conversations_share_one_email_then_wait_for_the_cooldown(self):

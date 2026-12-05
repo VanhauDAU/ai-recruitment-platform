@@ -13,10 +13,6 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { toast } from '@/shared/lib/toast'
 import { settingLabel } from './notification-setting-groups'
 
-/**
- * Each switch saves on its own. The shared mutation scope runs the PATCHes one
- * after another, so other switches stay usable while one is saving.
- */
 export default function useNotificationSettings() {
   const queryClient = useQueryClient()
   const queryKey = candidateNotificationPreferenceKeys.preferences()

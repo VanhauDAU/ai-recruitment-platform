@@ -1,7 +1,3 @@
-/* Nút của design system (ADR-0036). Biến thể: primary, secondary, ghost, link; `danger`
-   đổi tông đỏ cho mọi biến thể. Cỡ: xs 24px, sm 32px, md 36px, lg 40px. */
-/* `display` nằm trong layer để utility ẩn/hiện theo màn (`hidden`, `md:hidden`) đè được; phần còn
-   lại ngoài layer để thắng reset thẻ `a` của antd (antd không đặt display). */
 @layer components {
   .ds-btn { display: inline-flex; }
 }
@@ -66,8 +62,6 @@
 @keyframes ds-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .ds-spin { animation-duration: 2.4s; } }
 
-/* Liên kết trong chữ. Class thường (không layer) nên thắng style thẻ a mặc định của antd
-   khi hai hệ còn chạy song song. `quiet`: màu chữ thường, chỉ đổi màu khi rê. */
 .ds-link { color: var(--ds-brand-strong); text-decoration: none; }
 .ds-link:hover { color: var(--ds-brand-strong); text-decoration: underline; text-underline-offset: 3px; }
 .ds-link--quiet { color: var(--ds-fg); }

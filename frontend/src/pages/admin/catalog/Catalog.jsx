@@ -12,7 +12,6 @@ const TABS = [
   { key: 'languages', label: () => m.admin_catalog_tab_languages(), render: () => <LookupCatalog kind="languages" /> },
 ]
 
-/** Danh mục dữ liệu dùng chung: mỗi tab một danh mục, tab đang mở nằm trên URL (`?tab=`). */
 export default function Catalog() {
   const [searchParams, setSearchParams] = useSearchParams()
   const requested = searchParams.get('tab')

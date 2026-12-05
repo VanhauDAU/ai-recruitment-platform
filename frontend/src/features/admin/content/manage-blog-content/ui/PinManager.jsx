@@ -21,7 +21,6 @@ import SortableList from './SortableList'
 
 const PUBLISHED = { status: 'published', page_size: 60 }
 
-/** Bài ghim ở mục "Tài liệu hỗ trợ tìm việc": chọn bài đã xuất bản để ghim, kéo thả thứ tự, bật/tắt, bỏ ghim. */
 export default function PinManager() {
   const queryClient = useQueryClient()
   const pins = useQuery({ queryKey: adminBlogKeys.pins, queryFn: getAdminBlogPins })
@@ -35,7 +34,6 @@ export default function PinManager() {
     successMessage: 'Đã cập nhật thứ tự bài ghim.',
     errorMessage: 'Không thể đổi thứ tự bài ghim. Thứ tự cũ đã được khôi phục.',
   })
-  // Mỗi thao tác một khóa (`toggle:<id>`, `delete:<id>`, `add`) để chỉ nút đang chạy hiện vòng xoay.
   const operation = useMutation({
     mutationFn: ({ request }) => request(),
     onSuccess: async (_, { success }) => {

@@ -13,7 +13,6 @@ import { Panel } from '@/shared/ui/layout'
 const ACCEPT = 'image/png,image/jpeg,image/webp'
 const SORT_VALUES = { size: (row) => row.width * row.height }
 
-/** Hình nền ứng viên chọn trong editor: tải lên, bật/tắt hiển thị, xóa. */
 export default function BackgroundsTab() {
   const queryClient = useQueryClient()
   const fileInput = useRef(null)

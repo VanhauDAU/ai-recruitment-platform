@@ -25,7 +25,6 @@ const EXPORT_COLUMNS = [
   { key: 'is_active', label: m.admin_blog_category_col_active() },
 ]
 
-/** Danh mục bài viết: kéo thả đổi thứ tự hiển thị, bật/tắt, thêm/sửa trong hộp thoại. */
 export default function CategoryManager() {
   const queryClient = useQueryClient()
   const query = useQuery({ queryKey: adminBlogKeys.categories, queryFn: getAdminBlogCategories })

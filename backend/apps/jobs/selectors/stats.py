@@ -167,7 +167,6 @@ def job_stats_payload():
         return payload
     now = timezone.now()
     active_jobs = Job.objects.filter(publicly_available_job_filter()).annotate(
-        # Một mốc với danh sách (ADR-0030): mở lại tin không thành "tin mới".
         published=listing_recency()
     )
     payload = {

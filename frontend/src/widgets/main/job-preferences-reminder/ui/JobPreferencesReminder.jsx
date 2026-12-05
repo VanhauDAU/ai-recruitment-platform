@@ -5,8 +5,6 @@ import { useSession } from '@/entities/account/session'
 export default function JobPreferencesReminder() {
   const { user } = useSession()
 
-  // Banner xác thực email được render trước component này, nên lời nhắc này
-  // chỉ xuất hiện sau khi tài khoản đã được xác thực.
   if (!user || user.role !== 'candidate' || !user.email_verified || user.job_preferences_configured) return null
 
   return (

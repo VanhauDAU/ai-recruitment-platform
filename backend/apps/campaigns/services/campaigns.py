@@ -27,9 +27,6 @@ def _ensure_campaign_not_held(campaign):
 
 Status = RecruitmentCampaign.Status
 
-# Activation only happens through the launch flow (``apps.campaigns``), which
-# checks goals, jobs and publication gates first; this map is what a recruiter
-# may do directly from the status endpoint.
 USER_STATUS_TRANSITIONS = {
     Status.DRAFT: {Status.CANCELLED},
     Status.SCHEDULED: {Status.DRAFT, Status.CANCELLED},

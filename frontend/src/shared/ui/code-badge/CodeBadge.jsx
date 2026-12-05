@@ -4,10 +4,6 @@ import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
 import './code-badge.css'
 
-/**
- * Mã hiển thị (mã tin, mã công ty, mã NTD) dạng nhãn monospace kèm nút sao chép.
- * Nút sao chép chặn lan sự kiện để bấm trong một dòng danh sách không mở dòng đó.
- */
 export default function CodeBadge({ code, label, size = 'sm', className = '' }) {
   const [copied, setCopied] = useState(false)
 

@@ -3,9 +3,6 @@ import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
 import LayoutSchematic from './LayoutSchematic'
 
-// Chọn một trong các layout của registry (value/onChange, dùng được trong FormField).
-// Số cột theo bề rộng khối chứa (container query): cùng một bảng nằm gọn trong cột thiết
-// lập hẹp lẫn hộp thoại rộng.
 export default function LayoutPicker({ value, onChange, disabled = false }) {
   return (
     <div className="@container">

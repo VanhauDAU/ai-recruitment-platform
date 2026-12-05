@@ -17,7 +17,6 @@ from ..models import (
     job_state_counts,
 )
 
-# Owners fixed the content after a change request and wait for review.
 _RESUBMITTED = Q(
     moderation_hold=Job.ModerationHold.CHANGES_REQUESTED,
     moderation_resubmitted_at__isnull=False,
@@ -42,8 +41,6 @@ def _admin_job_queryset():
             filter=Q(posted_by__posted_jobs__approved_at__isnull=False),
             distinct=True,
         ),
-        # The candidate-facing state, so the admin link never points at a page
-        # that would 404 for the public and "expired" means what employers see.
         effective_state=job_effective_state_expression(),
         is_expired_value=Case(
             When(effective_state=JobState.EXPIRED, then=Value(True)),

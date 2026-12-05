@@ -37,8 +37,6 @@ RESPONSE_SCHEMA = {
     },
     'required': ['headline', 'body', 'hashtags', 'call_to_action'],
 }
-# Content is written in the language of the request (ADR-0023); the prompt itself
-# stays in Vietnamese and only names the output language.
 OUTPUT_LANGUAGES = {'vi': 'tiếng Việt', 'en': 'tiếng Anh'}
 CHANNEL_STYLE = {
     CampaignChannel.Kind.FACEBOOK_PAGE: 'bài Facebook thân thiện, tối đa 1500 ký tự, có vài emoji',
@@ -219,8 +217,6 @@ def generate_channel_content(*, channel, user):
             correlation_key=f'user:{user.pk}',
         )
     except AiGenerationError:
-        # ai_core normalizes every provider/config failure to this type; the draft
-        # then falls back to the template so the recruiter is never left empty-handed.
         return save_generated_content(
             channel, template_content(channel, jobs), 'template'
         ), 'ai_failed'

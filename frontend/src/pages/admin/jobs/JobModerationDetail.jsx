@@ -16,7 +16,6 @@ export default function JobModerationDetail() {
     queryFn: ({ signal }) => getAdminJob(publicId, { signal }),
   })
   const job = query.data
-  // Về đúng danh sách đã mở tin (giữ bộ lọc); chỉ nhận đường dẫn trong cổng quản trị.
   const back = origin?.pathname?.startsWith(adminPath(''))
     ? `${origin.pathname}${origin.search || ''}`
     : adminPath('/duyet-tin')

@@ -26,7 +26,6 @@ const EXPORT_COLUMNS = [
 const dayFormatter = new Intl.DateTimeFormat(getIntlLocale(), { day: '2-digit', month: '2-digit' })
 const formatDay = (value) => dayFormatter.format(new Date(`${value}T00:00:00`))
 
-/** Cột số hoạt động 14 ngày qua (`daily_counts`); hôm nay mang màu thương hiệu. */
 function ActivitySpark({ days }) {
   if (!days?.length) return null
   const total = days.reduce((sum, day) => sum + day.count, 0)

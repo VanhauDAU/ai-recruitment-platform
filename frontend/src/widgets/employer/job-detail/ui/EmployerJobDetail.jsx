@@ -29,7 +29,6 @@ import JobInformationTab from './JobInformationTab'
 import JobVisibilityAlert from './JobVisibilityAlert'
 
 const TABS = ['apply_cv', 'viewed_job', 'job']
-// Ô số liệu mở thẳng tab/bộ lọc tương ứng.
 const TILE_FILTERS = { all: 'all', submitted: 'submitted', unanswered: 'unanswered' }
 
 function metricTiles(job, summary) {
@@ -73,7 +72,6 @@ function DetailSkeleton() {
   )
 }
 
-/** Không gian làm việc của một tin: đầu trang + thao tác, cảnh báo hiển thị, số liệu và ba tab. */
 export default function EmployerJobDetail({ publicId }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const [deadlineAction, setDeadlineAction] = useState(null)

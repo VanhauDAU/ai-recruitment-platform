@@ -39,7 +39,6 @@ def _cooldown_key(user_id):
 
 
 def _digest(user, code):
-    # Gắn auth_revision: đổi email/khóa tài khoản sau khi gửi làm mã cũ mất hiệu lực.
     message = f'{user.pk}:{user.auth_revision}:{code}'.encode()
     return hmac.new(settings.SECRET_KEY.encode(), message, hashlib.sha256).hexdigest()
 
@@ -56,7 +55,6 @@ def cooldown_remaining(user):
 
 def request_code(user):
     """Xếp email chứa mã vào outbox; chặn gửi dồn bằng cooldown theo tài khoản."""
-    # Import lazily: task delivery imports account services to render email.
     from ..tasks import queue_auth_email
 
     remaining = cooldown_remaining(user)

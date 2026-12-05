@@ -37,7 +37,6 @@ describe('JobCompanyTab', () => {
     expect(screen.getByRole('link', { name: /momo\.vn/ })).toHaveAttribute('href', 'https://www.momo.vn/')
     const first = await screen.findByRole('link', { name: /Tin 0/ })
     expect(first).toHaveTextContent('Hà Nội · 2 năm')
-    // Tối đa 6 tin, bỏ tin đang xem; "Xem tất cả" vẫn đếm đủ.
     expect(screen.getAllByRole('link', { name: /^Tin \d/ })).toHaveLength(6)
     expect(screen.queryByText('Tin đang xem')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Xem tất cả \(8\)/ })).toHaveAttribute('href', '/cong-ty/momo?tab=viec-lam')

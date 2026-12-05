@@ -37,7 +37,6 @@ export const MASCOT_ASSETS = {
       left: `${ROOT}/arms/gestures/robot-arm-left-thumbs-up.webp`,
       right: `${ROOT}/arms/neutral/robot-arm-right-neutral.webp`,
     },
-    // Ôm bảng bằng hai tay nên cần hai bàn tay trước.
     checklist: {
       left: `${ROOT}/arms/hold/robot-arm-left-hold.webp`,
       right: `${ROOT}/arms/hold/robot-arm-right-hold.webp`,

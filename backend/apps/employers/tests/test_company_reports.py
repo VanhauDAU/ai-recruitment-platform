@@ -152,7 +152,6 @@ class CompanyReportCreateApiTests(CompanyReportTestCase):
         section_keys = ['', *SECTION_TITLES]
         self.assertEqual(len(section_keys), 12)
 
-        # More submissions than one account's hourly budget.
         with patch.dict(ScopedRateThrottle.THROTTLE_RATES, {'company_report': '100/hour'}):
             for index, section_key in enumerate(section_keys):
                 reason = reasons[index % len(reasons)][0]
@@ -258,7 +257,6 @@ class AdminCompanyReportApiTests(CompanyReportTestCase):
 
     def test_permission_matrix(self):
         cases = [
-            # (user, GET list, POST resolve, POST reverse)
             (None, 401, 401, 401),
             (self.creator, 403, 403, 403),
             (self.candidate, 403, 403, 403),
@@ -375,7 +373,6 @@ class AdminCompanyReportApiTests(CompanyReportTestCase):
     def test_ordering_is_a_server_side_whitelist(self):
         second = self._second_report()
         expected_ascending = {
-            # "Alpha Tech" < "Bánh Mì Ánh Dương": a blank trade name falls back.
             'company_name': [self.report, second],
             'reason': [second, self.report],
             'detail': [second, self.report],
@@ -578,7 +575,6 @@ class AdminCompanyReportApiTests(CompanyReportTestCase):
             ],
             [('pending', 'upheld', UPHELD_NOTE), ('upheld', 'pending', REOPEN_NOTE)],
         )
-        # Reopening a report never restores the page it hid.
         self.assertIs(response.data['company']['content_policy_hold'], True)
         self.assertIs(Company.objects.get(pk=self.company.pk).content_policy_hold, True)
         self.assertEqual(CompanyPageEvent.objects.count(), 1)
@@ -764,8 +760,6 @@ class CompanyReportConcurrencyTests(TransactionTestCase):
 
         report.refresh_from_db()
         history = list(report.resolution_history.values_list('from_status', 'to_status'))
-        # The reverse always wins the upheld report; the resolution only
-        # succeeds if it runs after the report is pending again.
         self.assertEqual(history[:2], [('pending', 'upheld'), ('upheld', 'pending')])
         self.assertEqual(len(history), 2 + (outcomes[0] == 'done'))
         self.assertEqual(report.status, history[-1][1])

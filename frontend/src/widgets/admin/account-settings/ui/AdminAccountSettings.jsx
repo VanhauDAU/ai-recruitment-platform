@@ -12,10 +12,6 @@ const TABS = [
 ]
 const DEFAULT_TAB = TABS[0].value
 
-/**
- * Hồ sơ, bảo mật và nhật ký của quản trị viên đang đăng nhập. Tab nằm trên `?tab=` để menu
- * tài khoản link thẳng tới (`?tab=security`, `?tab=activity`); tab lạ rơi về hồ sơ.
- */
 export default function AdminAccountSettings() {
   const [searchParams, setSearchParams] = useSearchParams()
   const requested = searchParams.get('tab')

@@ -89,7 +89,6 @@ def schedule_post(*, channel, user, connection, scheduled_for=None, message='', 
         )
     limits = network.capabilities
     link = post_link(channel)
-    # Providers append the tracking link when the text does not carry it.
     sent_length = len(message) if link in message else len(message) + len(link) + 2
     if sent_length > limits.max_chars:
         raise ValidationError(
@@ -187,7 +186,7 @@ def _claim(post_id):
         if campaign.is_terminal:
             settle = (Post.Status.CANCELLED, 'campaign_ended')
         elif campaign.status in {CampaignStatus.DRAFT, CampaignStatus.SCHEDULED}:
-            return None  # published as soon as the campaign goes live
+            return None
         elif not _campaign_is_live(campaign):
             settle = (Post.Status.POSTPONED, 'campaign_paused')
         elif post.connection.owner_id != campaign.owner_id:

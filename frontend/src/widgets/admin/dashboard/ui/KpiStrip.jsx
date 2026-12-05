@@ -36,7 +36,6 @@ function Change({ comparison, days }) {
   )
 }
 
-/** Sáu chỉ số chính của kỳ: số mới, mức tăng giảm so với kỳ trước và xu hướng theo ngày. */
 export default function KpiStrip({ kpis, activity, days }) {
   const rate = conversion(kpis, activity)
   const tiles = TILES.map((tile) => (tile.key === 'conversion'

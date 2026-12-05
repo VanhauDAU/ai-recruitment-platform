@@ -27,9 +27,7 @@ function CopyLinkAction() {
   return <button type="button" onClick={copy} className={VIEWER_ACTION_CLASS}><CopyIcon /> Sao chép liên kết</button>
 }
 
-// Trang xem CV toàn màn hình: thanh thao tác mảnh ở trên, CV A4 ở giữa nền ảnh.
 function CvVersionReadOnly({ load, inaccessibleMessage, shareToken, renderActions }) {
-  // Kết quả gắn với hàm tải đã sinh ra nó: đổi CV/link thì kết quả cũ tự bị bỏ qua.
   const [result, setResult] = useState(null)
   const current = result?.load === load ? result : null
   const data = current?.data || null
@@ -62,7 +60,6 @@ function CvVersionReadOnly({ load, inaccessibleMessage, shareToken, renderAction
   }
 
   const { cv, version } = data
-  // CV tải lên không có nội dung có cấu trúc: hiển thị tệp gốc thay vì version.
   const showSourceFile = cv.cv_type === 'uploaded'
 
   return (

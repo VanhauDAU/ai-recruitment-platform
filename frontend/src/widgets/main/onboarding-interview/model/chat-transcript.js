@@ -7,12 +7,6 @@ import {
   START_REPLY,
 } from './interview-script'
 
-/**
- * Lịch sử hội thoại được suy ra từ trạng thái, không lưu riêng: sửa một đáp án
- * là bong bóng tương ứng đổi theo, và không có tin nhắn nào biến mất giữa chừng.
- *
- * Mỗi tin nhắn có `id` cố định để React giữ đúng identity khi dựng lại lịch sử.
- */
 export function buildTranscript({ catalog, failure, index, nagged = {}, phase, savedPreference, user, values }) {
   const items = [{ id: 'greeting', role: 'bot', text: greetingMessage(user) }]
   if (phase === 'greeting') return items

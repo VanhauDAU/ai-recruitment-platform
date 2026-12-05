@@ -130,8 +130,6 @@ function StandardDropdown({ menu, onSelect }) {
   )
 }
 
-// Căn trái theo nút như menu Việc làm/Tạo CV; nút cách mép trái màn hình ~24rem nên
-// bề rộng giới hạn theo phần còn lại để không tràn ở màn 1024px.
 function HandbookDropdown({ onSelect }) {
   const { data: categories = [] } = useQuery(blogQueries.categories())
   const { data: featured = [] } = useQuery({ ...blogQueries.home(), select: (data) => (data?.featured || []).slice(0, 2) })

@@ -9,7 +9,6 @@ class JobModerationEvent(models.Model):
     """Immutable evidence for administrator decisions about one job revision."""
 
     class Action(models.TextChoices):
-        # Written only before post-moderation (ADR-0014); kept to read old events.
         APPROVE = 'approve', gettext_lazy('Duyệt tin (lịch sử)')
         REJECT = 'reject', gettext_lazy('Từ chối tin (lịch sử)')
         HIDE = 'hide', gettext_lazy('Tạm ẩn tin')
@@ -26,7 +25,6 @@ class JobModerationEvent(models.Model):
         CONFIRMED_REPORT = 'confirmed_report', gettext_lazy('Báo cáo vi phạm đã xác nhận')
         OTHER = 'other', gettext_lazy('Lý do khác')
 
-    # Reasons the owner can fix by editing; the others keep the job locked.
     FIXABLE_REASONS = (
         Reason.INCOMPLETE_CONTENT,
         Reason.MISLEADING_CONTENT,

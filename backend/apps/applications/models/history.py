@@ -46,9 +46,7 @@ class ApplicationStatusHistory(models.Model):
     changed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+'
     )
-    # Internal only: never shown to the candidate.
     note = models.TextField(blank=True)
-    # Set when the recruiter undoes this change before the candidate was told.
     reverted_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

@@ -6,11 +6,9 @@ import { formatDayMonthYear } from '@/shared/lib/date-time'
 const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (char) => HTML_ESCAPES[char])
 
-// Bảng nhiều cột in khổ ngang để không phải bẻ chữ từng ô.
 const LANDSCAPE_FROM = 6
 const LOGO_PATH = '/images/logo/logo-full.webp'
 const BRAND_FALLBACK = '#00b14f'
-// Chờ logo tải tối đa chừng này trước khi mở hộp thoại in.
 const LOGO_WAIT_MS = 1500
 
 function brandColor() {
@@ -46,7 +44,6 @@ tr { break-inside: avoid; }
 
 function documentHtml({ title, rows, columns }) {
   const landscape = columns.length >= LANDSCAPE_FROM
-  // Cột mà mọi giá trị có mặt đều là số thì căn phải cả tiêu đề lẫn ô.
   const numeric = columns.map((column) => rows.every((row) => {
     const value = columnValue(row, column)
     return value == null || value === '' || typeof value === 'number'
@@ -73,7 +70,6 @@ function whenLogoReady(frameDocument) {
   if (!logo || logo.complete) return Promise.resolve()
   return new Promise((resolve) => {
     logo.addEventListener('load', resolve, { once: true })
-    // Logo lỗi thì thay bằng chữ để bản in vẫn có nhận diện.
     logo.addEventListener('error', () => {
       logo.replaceWith(Object.assign(frameDocument.createElement('span'), { className: 'logo-text', textContent: EXPORT_BRAND }))
       resolve()
@@ -82,11 +78,6 @@ function whenLogoReady(frameDocument) {
   })
 }
 
-/**
- * In danh sách thành một tài liệu riêng thay vì in cả khung ứng dụng: dải nhận diện ProCV (logo,
- * tên miền), tiêu đề, thời điểm in, số dòng, bảng; chân mỗi trang ghi nguồn và số trang. Dựng
- * trong iframe ẩn, chờ logo tải rồi gọi hộp thoại in của trình duyệt. Cột như Excel.
- */
 export function printTable({ title = currentPageTitle(), rows, columns }) {
   if (!rows?.length || !columns?.length) return false
   const frame = document.createElement('iframe')
@@ -98,7 +89,6 @@ export function printTable({ title = currentPageTitle(), rows, columns }) {
   frameDocument.write(documentHtml({ title, rows, columns }))
   frameDocument.close()
   const view = frame.contentWindow
-  // Gỡ iframe sau khi hộp thoại in đóng; hẹn giờ dự phòng cho trình duyệt không bắn afterprint.
   const cleanup = () => frame.remove()
   view.addEventListener('afterprint', cleanup, { once: true })
   setTimeout(cleanup, 60_000)

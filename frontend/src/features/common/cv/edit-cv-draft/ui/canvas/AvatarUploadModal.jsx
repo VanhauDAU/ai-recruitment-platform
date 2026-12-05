@@ -171,8 +171,6 @@ export default function AvatarUploadModal({
   const [draftZoom, setDraftZoom] = useState(() => normalizedZoom(zoom))
   const activeAvatar = removed ? null : (uploaded || avatar)
 
-  // Đóng hộp thoại thì bỏ ảnh vừa tải/xóa chưa hoàn tất; mở ra thì vùng cắt theo ảnh
-  // đang dùng trên CV. Cập nhật ngay khi render thay vì chờ effect.
   const [synced, setSynced] = useState({ open, position, zoom })
   if (synced.open !== open || synced.position !== position || synced.zoom !== zoom) {
     setSynced({ open, position, zoom })

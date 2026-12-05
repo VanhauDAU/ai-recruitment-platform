@@ -4,10 +4,8 @@ import { jobWeekdayOptions } from '@/entities/job/job'
 import { m } from '@/shared/config/i18n'
 import { Button, Field, FormField, IconButton, Select, Textarea, TimeField } from '@/shared/ui/core'
 
-/** Các khung giờ làm việc (từ thứ – đến thứ, giờ bắt đầu – kết thúc) và mô tả thêm. */
 export default function JobScheduleFields() {
   const { trigger } = useFormContext()
-  // `id` là khóa của backend: để field array dùng khóa riêng.
   const { fields, append, remove } = useFieldArray({ name: 'work_schedules', keyName: 'key' })
   const weekdays = jobWeekdayOptions()
 

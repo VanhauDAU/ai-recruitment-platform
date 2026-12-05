@@ -47,7 +47,6 @@ class SocialConnectionSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-# What a recruiter can do about each failure code (Graph codes are prefixed graph_).
 POST_ERROR_MESSAGES = {
     'graph_1500': gettext_lazy(
         'Facebook không mở được link trong bài. Link phải là địa chỉ công khai, không phải localhost.'

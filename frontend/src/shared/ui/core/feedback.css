@@ -1,5 +1,3 @@
-/* Alert, Badge, StatusDot, Skeleton, EmptyState, Progress. */
-/* Trong layer components: utility Tailwind của trang (layer utilities) đè được khi cần. */
 @layer components {
   .ds-alert {
     display: flex;
@@ -28,8 +26,7 @@
   .ds-alert--danger { --ds-alert-bg: var(--ds-danger-soft); --ds-alert-line: color-mix(in oklab, var(--ds-danger) 18%, transparent); --ds-alert-fg: var(--ds-danger); }
   @media (max-width: 639.98px) {
     .ds-alert { flex-wrap: wrap; }
-    /* Chỉ nút hành động xuống dòng; nút đóng ở lại góc phải dòng đầu. */
-    .ds-alert__action { order: 1; width: 100%; margin: 4px 0 0 27px; }
+        .ds-alert__action { order: 1; width: 100%; margin: 4px 0 0 27px; }
   }
 
   .ds-badge {

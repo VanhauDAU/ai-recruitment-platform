@@ -17,7 +17,6 @@ from apps.security.models import SecurityEvent
 
 class TotpTests(SimpleTestCase):
     def test_rfc6238_reference_vector(self):
-        # RFC 6238 phụ lục B, SHA-1, T=59 → 94287082 (8 chữ số); 6 chữ số cuối là 287082.
         secret = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'
         self.assertEqual(totp.code_at(secret, 59 // 30), '287082')
 

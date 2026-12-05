@@ -8,11 +8,6 @@ const PENDING_COPY = {
   failed: { label: () => m.fit_chip_failed(), hint: () => m.fit_chip_failed_hint() },
 }
 
-/**
- * Mức phù hợp của một hồ sơ trên một dòng: điểm + mức, hoặc lý do chưa có điểm.
- * `status` rỗng (tính năng tắt) thì không hiện gì. `compact` chỉ hiện con số (danh
- * sách hẹp); nhãn mức và lý do nằm trong chú thích khi rê chuột.
- */
 export default function FitScoreChip({ status, score, level, compact = false, className = '' }) {
   if (!status) return null
   const size = compact ? ' fit-chip--compact' : ''

@@ -6,7 +6,6 @@ import { Panel } from '@/shared/ui/layout'
 import { COMPANY_IMAGE_ACCEPT } from '../model/company-form'
 import { useObjectUrl } from '@/shared/hooks/use-object-urls'
 
-/** Logo: ảnh hiện tại/ảnh mới chọn, ô chọn tệp và lựa chọn "không có logo". */
 export default function CompanyLogoPanel({ uploads, currentUrl, disabled, household }) {
   const { setValue } = useFormContext()
   const hasNoLogo = useWatch({ name: 'has_no_logo' })

@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Xóa cache và output có thể tái tạo mà không đụng tới env, dependencies hoặc media.
-# Dùng: ./scripts/clean_artifacts.sh [--dry-run]
 
 set -euo pipefail
 
@@ -33,7 +31,6 @@ remove_path() {
   fi
 }
 
-# Coverage/build/test output ở các vị trí đã biết.
 known_artifacts=(
   .coverage
   .vite
@@ -54,7 +51,6 @@ for artifact in "${known_artifacts[@]}"; do
   remove_path "$artifact"
 done
 
-# Bỏ cache tooling ngoài dependencies; venv và node_modules được giữ nguyên.
 while IFS= read -r -d '' cache_dir; do
   remove_path "$cache_dir"
 done < <(find . \
@@ -73,7 +69,6 @@ done < <(find . \
     -name .import_linter_cache \
   \) -prune -print0)
 
-# Metadata macOS và coverage shard không có giá trị với source tree.
 while IFS= read -r -d '' artifact_file; do
   remove_path "$artifact_file"
 done < <(find . \

@@ -23,12 +23,10 @@ from ..models import (
     CampaignHealthSnapshot,
 )
 
-# Hire probability of an application still open at a stage, used until the
-# campaign has MIN_STAGE_SAMPLE decided applications that reached that stage.
 DEFAULT_STAGE_HIRE_RATE = {'new': 0.05, 'shortlisted': 0.2, 'interviewed': 0.4}
 MIN_STAGE_SAMPLE = 20
-PRIOR_HIRE_RATE = 0.05  # p0: share of applications that end in a hire
-PRIOR_WEIGHT = 10  # alpha: pseudo-applications standing behind the prior
+PRIOR_HIRE_RATE = 0.05
+PRIOR_WEIGHT = 10
 CONTINUOUS_HORIZON_DAYS = 30
 MIN_DAYS, MIN_APPLICATIONS = 3, 5
 AT_RISK_RATIO = 0.7
@@ -36,7 +34,6 @@ RESPONSE_WINDOW = timedelta(hours=48)
 BACKLOG_ALERT = 5
 CHANNEL_SILENT_DAYS = 5
 OVERBURN_RATIO = 1.2
-# Nhãn tình trạng cho email cảnh báo và file báo cáo, cùng nguồn với enum đã lưu.
 HEALTH_STATUS_LABELS = dict(CampaignHealthSnapshot.Status.choices)
 
 S = Application.Status

@@ -15,7 +15,6 @@ from ..views.interview_reviews import (
     InterviewEndView,
     InterviewMyReviewView,
     InterviewProxyReviewView,
-    InterviewReviewRemindView,
     InterviewReviewsView,
 )
 from ..views.interviews import (
@@ -23,7 +22,8 @@ from ..views.interviews import (
     InterviewCalendarView,
     InterviewConflictsView,
     InterviewDetailView,
-    InterviewersView,
+    InterviewExportPdfResultView,
+    InterviewExportPdfView,
     InterviewExportView,
     InterviewIcsView,
     InterviewSummaryView,
@@ -35,7 +35,6 @@ def _view(view_class):
     return view_class.as_view(role=Role.RECRUITER, permission_classes=[IsEmployer])
 
 
-# Route cố định đứng trước route bắt-tất-cả `conversations/<public_id>/`.
 urlpatterns = [
     path(
         'conversations/shareable-jobs/',
@@ -68,11 +67,20 @@ urlpatterns = [
     path('interviews/summary/', _view(InterviewSummaryView), name='employer-interview-summary'),
     path('interviews/export/', InterviewExportView.as_view(), name='employer-interview-export'),
     path(
+        'interviews/export/pdf/',
+        InterviewExportPdfView.as_view(),
+        name='employer-interview-export-pdf',
+    ),
+    path(
+        'interviews/export/pdf/<str:token>/',
+        InterviewExportPdfResultView.as_view(),
+        name='employer-interview-export-pdf-result',
+    ),
+    path(
         'interviews/conflicts/',
         _view(InterviewConflictsView),
         name='employer-interview-conflicts',
     ),
-    path('interviewers/', _view(InterviewersView), name='employer-interviewers'),
     path('interviews/<str:public_id>/', _view(InterviewDetailView), name='employer-interview'),
     path(
         'interviews/<str:public_id>/calendar.ics',
@@ -94,11 +102,6 @@ urlpatterns = [
         'interviews/<str:public_id>/reviews/mine/',
         _view(InterviewMyReviewView),
         name='employer-interview-review-mine',
-    ),
-    path(
-        'interviews/<str:public_id>/reviews/remind/',
-        _view(InterviewReviewRemindView),
-        name='employer-interview-review-remind',
     ),
     path(
         'interviews/<str:public_id>/reviews/<int:review_id>/',

@@ -25,7 +25,6 @@ const ACTION_LABELS = {
 }
 const DAY_MS = 24 * 3600 * 1000
 
-/** Chi tiết cảnh báo: bằng chứng, thao tác xử lý, chặn IP, nâng thành sự cố. */
 export default function SecurityAlertSheet({ alert, onClose }) {
   const queryClient = useQueryClient()
   const [note, setNote] = useState('')

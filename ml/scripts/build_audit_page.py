@@ -41,12 +41,9 @@ from paths import (
 )
 
 SEED = 2026
-# Số cặp thêm theo nhãn của Claude ở đợt 2 (đợt 2 chỉ có 4 cặp nhãn 3).
 EXTENSION_BY_LABEL = {0: 3, 1: 3, 2: 4, 3: 4, 4: 6}
 MAX_PER_JD = 2
 VERSION = 'v1-50'
-# Trường của CV tổng hợp không hiện cho người chấm: `degree_level` hay lệch với tên
-# bằng (rubric E2: chấm theo chữ ghi ở tên bằng).
 HIDDEN_CV_KEYS = ('degree_level',)
 
 
@@ -109,7 +106,7 @@ def job_records(codes):
             )
             for index in (1, 2)
             if text(record.get(f'Ngoại ngữ {index}'))
-        ]  # fmt: skip
+        ]
         jobs[code] = {
             'code': code,
             'title': text(record.get('Tiêu đề tin')),
@@ -157,7 +154,6 @@ def ordered(pairs):
 
 def main():
     claude = {stt: row for sheet in GOLD_CLAUDE_SHEETS for stt, row in labels(sheet).items()}
-    # Chỉ lấy mã tin và mã CV từ phiếu; cột nhãn của Claude không đi tiếp.
     pairs = ordered([{'stt': stt, 'jd': claude[stt][1], 'cv': claude[stt][3]} for stt in audit_numbers()])
     jobs = job_records({pair['jd'] for pair in pairs})
     cvs = {
@@ -169,7 +165,7 @@ def main():
         str(stt): {'label': int(row[4]), 'confidence': text(row[5]) or 'chắc', 'reason': text(row[6]), 'labeled_at': text(row[7])}
         for stt, row in labels(GOLD_SHEET).items()
         if stt in wanted and row[4] is not None
-    }  # fmt: skip
+    }
     data = {'version': VERSION, 'pairs': pairs, 'jobs': jobs, 'cvs': cvs, 'prefilled': prefilled}
     payload = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
     page = AUDIT_TEMPLATE.read_text(encoding='utf-8').replace('/*__DATA__*/', payload)

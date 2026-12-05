@@ -17,7 +17,6 @@ export default function BlogDetail() {
   const { slug } = useParams()
   const { settings } = useSiteSettings()
   const { data: categories = [] } = useQuery(blogQueries.categories())
-  // Mọi lỗi (404, mạng) hiện "không tìm thấy" ngay như trước, không thử lại.
   const postQuery = useQuery({ ...blogQueries.post(slug), retry: false })
   const post = postQuery.data ?? null
   const loading = postQuery.isPending
@@ -41,7 +40,6 @@ export default function BlogDetail() {
           canonicalPath,
           imageUrl: post.thumbnail_url,
           pageType: 'article',
-          // Khớp route public indexable; crawler FB/X chủ yếu đọc SEO shell server.
           robots: settings.seo_robots_index === false ? 'noindex, nofollow' : 'index, follow',
           structuredData: {
             '@context': 'https://schema.org',
@@ -176,7 +174,6 @@ export default function BlogDetail() {
           </div>
         </div>
 
-        {/* Full-bleed dưới lưới 8+4: section riêng, 12 cột, 3 bài / hàng */}
         {post.related_posts?.length > 0 && (
           <div className="mt-8 sm:mt-10">
             <BlogRelatedPosts posts={post.related_posts} category={post.category} />

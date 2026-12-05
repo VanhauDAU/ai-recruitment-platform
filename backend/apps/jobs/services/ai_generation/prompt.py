@@ -83,7 +83,6 @@ RESPONSE_SCHEMA = {
                 'additionalProperties': False,
             },
         },
-        # Chỉ chế độ JD: chép con số JD ghi rõ; 0 / '' = không có trong nguồn.
         'number_of_vacancies': {'type': 'integer'},
         'salary': {
             'type': 'object',
@@ -125,8 +124,6 @@ RESPONSE_SCHEMA = {
     'additionalProperties': False,
 }
 
-# Quyền lợi bắt buộc theo Bộ luật Lao động / Luật BHXH cho người có hợp đồng lao động:
-# AI được ghi mà không cần nguồn từ công ty (không phải cam kết riêng của công ty).
 STATUTORY_BENEFITS = {
     'vi-VN': (
         'Đóng bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp theo quy định của pháp luật',
@@ -139,7 +136,6 @@ STATUTORY_BENEFITS = {
         'Paid public holidays and Tet holidays as required by law',
     ),
 }
-# Hợp đồng lao động thường có BHXH; thực tập, freelance, thời vụ ngắn thì không chắc.
 _STATUTORY_EMPLOYMENT_TYPES = {'', 'full_time', 'part_time', 'contract'}
 
 
@@ -177,8 +173,6 @@ matches the response schema."""
 
 DEFAULT_LOCALE = 'vi-VN'
 SUPPORTED_LOCALES = ('vi-VN', 'en-US')
-# Locale -> (system instruction, task directive). Taxonomy fields always echo the
-# catalog names verbatim, so only the prose language changes with the locale.
 _LOCALE_PROMPTS = {
     'vi-VN': (
         SYSTEM_INSTRUCTION,
@@ -245,7 +239,6 @@ def approved_company_context(generation):
         'description': plain_text(company.description, max_length=3500),
         'employee_benefits': plain_text(company.employee_benefits, max_length=2000),
     }
-    # Keep total trusted company prose bounded even if historic rows exceed field guidance.
     if len(context['description']) + len(context['employee_benefits']) > 5500:
         context['employee_benefits'] = context['employee_benefits'][:2000]
         context['description'] = context['description'][:3500]

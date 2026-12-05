@@ -46,10 +46,6 @@ function SaveForm({ id, application, candidateName, onDone, onPendingChange }) {
   )
 }
 
-/**
- * Giữ ứng viên cho các vị trí sau; ứng viên được báo và có thể rút. Các prop còn lại
- * (variant, block…) đi vào nút.
- */
 export default function SaveToTalentPoolButton({ application, candidateName, ...buttonProps }) {
   const [open, setOpen] = useState(false)
   const [pending, setPending] = useState(false)

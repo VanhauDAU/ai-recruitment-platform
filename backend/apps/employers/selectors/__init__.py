@@ -38,7 +38,9 @@ from .company_members import company_members_queryset, former_company_members_qu
 from .company_membership import (
     admin_company_join_requests_queryset,
     company_join_requests_for_owner,
+    company_leave_requests_for_owner,
     pending_company_join_request,
+    pending_company_leave_request,
     pending_join_requests_awaiting_admin,
 )
 from .company_page import (
@@ -121,8 +123,10 @@ __all__ = [
     'former_company_members_queryset',
     'admin_company_join_requests_queryset',
     'company_join_requests_for_owner',
+    'company_leave_requests_for_owner',
     'pending_join_requests_awaiting_admin',
     'pending_company_join_request',
+    'pending_company_leave_request',
     'build_employer_onboarding_steps',
     'build_employer_initial_onboarding',
     'ADMIN_COMPANY_REPORT_ORDERING_FIELDS',

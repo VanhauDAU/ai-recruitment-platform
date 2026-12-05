@@ -56,11 +56,6 @@ function CandidateDataGate({ readiness, children }) {
   )
 }
 
-/**
- * Workspace một chiến dịch: đầu trang, 6 tab (giữ `?active_tab=`), Sheet sửa thông tin. Chiến dịch
- * chưa chạy (nháp, đã lên lịch) có thêm danh sách việc còn thiếu, tab Tin là kế hoạch kích hoạt,
- * hộp thêm tin (có sẵn / tạo mới) và hộp kích hoạt.
- */
 export default function EmployerCampaignWorkspace({ publicId }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const [editing, setEditing] = useState(false)

@@ -101,8 +101,6 @@ class PhoneChallengeResponse(APIException):
         if error.retry_after_seconds is not None:
             detail['retry_after_seconds'] = error.retry_after_seconds
         super().__init__(detail=detail, code=error.code)
-        # DRF turns scalar values in ``detail`` into ``ErrorDetail`` strings.
-        # Preserve the documented machine contract for non-text fields.
         self.detail['retryable'] = bool(error.retryable)
         if error.retry_after_seconds is not None:
             self.detail['retry_after_seconds'] = int(error.retry_after_seconds)

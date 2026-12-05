@@ -2,7 +2,6 @@ from rest_framework import serializers
 
 from common.files.xlsx_report import KINDS
 
-# Một lần xuất chỉ là danh sách đang hiện trên màn hình (một trang dữ liệu).
 MAX_ROWS = 2000
 MAX_COLUMNS = 30
 MAX_CELL_LENGTH = 4000

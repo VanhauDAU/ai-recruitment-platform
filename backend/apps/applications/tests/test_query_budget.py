@@ -19,13 +19,6 @@ from apps.jobs.tests.factories import open_visibility_window
 
 from ..services import create_application_record
 
-# 1 SELECT user (auth) + 1 SELECT auth session + 1 COUNT (pagination) +
-# 1 SELECT applications (JOIN job/cv/version) + 1 prefetch preferred_locations
-# + 1 prefetch status history for the candidate-visible timeline
-# + 1 prefetch reminders (timeline entries and the remind action).
-# +1: middleware bảo trì đọc cấu hình (ADR-0026).
-# +1: luật nút nhắc nhà tuyển dụng, đọc một lần cho cả trang.
-# +1: prefetch lịch hẹn còn hiệu lực (nhãn "Phỏng vấn 03/12 10:30", ADR-0035).
 CANDIDATE_APPLICATION_LIST_BUDGET = 7 + 1 + 1 + 1
 
 

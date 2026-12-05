@@ -21,7 +21,6 @@ class GeminiStructuredOutputProvider(RetryingStructuredOutputProvider):
 
     @staticmethod
     def _default_client(config: AiRuntimeConfig):
-        # Imported lazily: the SDK is heavy and only AI workers ever build a client.
         from google import genai
         from google.genai import types
 

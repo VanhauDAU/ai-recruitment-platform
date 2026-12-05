@@ -10,11 +10,6 @@ import { getAuthDestination } from './password-login-destination'
 import { getSafeReturnUrl } from '@/shared/lib/return-url'
 import { canUseOAuthPopup, createOAuthNonce, OAUTH_POPUP_CHANNEL, openOAuthPopup } from './oauth-popup'
 
-/**
- * Cửa sổ gốc của luồng OAuth popup. `start(buildUrl)` trả false khi không dùng
- * được popup (mobile, bị chặn) để nơi gọi chuyển trang như cũ.
- * `onSuccess(user)` (modal đăng nhập) thay cho điều hướng tới trang đích.
- */
 export default function useOAuthPopupLogin({ portal, onSuccess }) {
   const navigate = useNavigate()
   const { setCurrentUser } = useSession()

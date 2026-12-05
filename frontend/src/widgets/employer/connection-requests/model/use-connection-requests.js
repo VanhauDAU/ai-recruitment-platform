@@ -8,11 +8,6 @@ import { connectionRequestKeys, getConnectionInvitations } from '../api/connecti
 export const PAGE_SIZE = 20
 export const CONNECTION_STATUSES = ['pending', 'accepted', 'declined']
 
-/**
- * Bộ lọc trên URL và dữ liệu của trang yêu cầu kết nối: chiến dịch, trạng thái, thời gian gửi
- * (`time` là mốc; `from`/`to` chỉ khi tự chọn). Mốc tương đối đổi ra ngày lúc gọi API nên
- * link chia sẻ "7 ngày qua" luôn tính theo hôm nay.
- */
 export default function useConnectionRequests() {
   const list = useListParams({ keys: ['campaign', 'status', 'time', 'from', 'to'], searchKey: null })
   const { filters, page } = list

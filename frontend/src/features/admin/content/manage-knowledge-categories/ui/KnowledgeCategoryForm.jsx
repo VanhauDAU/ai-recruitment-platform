@@ -25,7 +25,6 @@ function categoryPayload(values) {
   }
 }
 
-/** Tạo chuyên mục mới, hoặc sửa `editing` khi có. */
 export default function KnowledgeCategoryForm({ editing, onDone }) {
   const form = useAppForm({ defaultValues: DEFAULTS })
   useEffect(() => {

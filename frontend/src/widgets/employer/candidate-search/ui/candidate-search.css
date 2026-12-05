@@ -1,7 +1,3 @@
-/*
- * Thẻ ứng viên của Tìm CV (tải lười cùng trang). Danh tính bị ẩn nên vòng điểm phù hợp đứng
- * ở chỗ avatar; bố cục thẻ đổi theo bề ngang thật của danh sách (container query).
- */
 .cs-list { margin: 0; padding: 0; list-style: none; container-type: inline-size; transition: opacity 0.15s; }
 .cs-list[data-stale] { opacity: 0.6; }
 
@@ -71,7 +67,6 @@
 .cs-facts svg { flex: none; width: 14px; height: 14px; margin-top: 3px; color: var(--ds-fg-faint); }
 .cs-facts span { min-width: 0; overflow-wrap: anywhere; }
 
-/* Vòng điểm phù hợp */
 .cs-ring { --cs-ring: var(--ds-fg-faint); position: relative; display: grid; place-items: center; width: 48px; height: 48px; }
 .cs-ring[data-level="high"],
 .cs-ring[data-level="very_high"] { --cs-ring: var(--ds-brand); }
@@ -94,7 +89,6 @@
 .cs-timeline,
 .cs-lines { margin: 0; padding: 0; list-style: none; font-size: 13px; }
 
-/* Mốc kinh nghiệm: đường dọc nối các chấm, việc mới nhất ở trên. */
 .cs-timeline li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 12px; padding: 0 0 8px 16px; }
 .cs-timeline li::before {
   position: absolute;
@@ -128,8 +122,6 @@
 .cs-skills li { list-style: none; }
 .cs-card__actions { grid-area: actions; display: flex; }
 
-/* Danh sách đủ rộng: [tóm tắt | kinh nghiệm, học vấn, ngoại ngữ], nút dưới phần chi tiết;
-   rộng hơn nữa thì nút đứng thành cột riêng bên phải. */
 @container (min-width: 560px) {
   .cs-card__pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .cs-timeline li { grid-template-columns: 128px minmax(0, 1fr); }

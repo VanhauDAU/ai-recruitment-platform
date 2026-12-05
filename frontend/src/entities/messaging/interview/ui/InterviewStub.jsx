@@ -1,49 +1,55 @@
-import { ChevronDownIcon, ClockIcon, Link2Icon, MapPinIcon, PhoneIcon, UsersIcon, VideoIcon } from 'lucide-react'
+import { CheckIcon, ChevronDownIcon, ClockIcon, Link2Icon, MapPinIcon, PhoneIcon, UserRoundIcon, UsersIcon, VideoIcon } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
 import { formatClockTime } from '@/shared/lib/date-time'
 import { StatusDot } from '@/shared/ui/core'
-import { interviewDateParts, interviewModeLabel, interviewStatusTag, interviewTimeRange } from '../lib/interview-labels'
+import { interviewCountdown, interviewDateParts, interviewModeLabel, interviewStatusTag, interviewTimeRange } from '../lib/interview-labels'
 import './interview.css'
 
 const MODE_ICONS = { onsite: MapPinIcon, online: VideoIcon, phone: PhoneIcon }
 
-function TeamMember({ person }) {
+function Reviewer({ person }) {
   return (
     <li className="iv-team__item">
       <span className="iv-team__avatar" aria-hidden>{(person.name || '?').trim().charAt(0).toUpperCase()}</span>
       <span className="iv-team__text">
         <span className="iv-team__name">{person.name}</span>
-        {(person.position || person.email) && (
-          <span className="iv-team__meta">{[person.position, person.email].filter(Boolean).join(' · ')}</span>
-        )}
+        {person.email && <span className="iv-team__meta">{person.email}</span>}
       </span>
+      {person.reviewed && <CheckIcon aria-label={m.interview_reviewer_scored()} className="iv-team__done" />}
     </li>
   )
 }
 
-/** Người phỏng vấn: thu gọn mặc định, mở ra thấy chức danh, email. */
-function People({ interviewers = [] }) {
-  if (!interviewers.length) return null
+function Organizer({ interview }) {
+  const person = interview.organizer
+  if (!person) return null
+  return (
+    <span className="iv-stub__line">
+      <UserRoundIcon aria-hidden />
+      <span>
+        {m.interview_organizer({ name: [person.name, person.position].filter(Boolean).join(' · ') })}
+        {interview.organizer_unavailable && <span className="iv-stub__warn"> {m.interview_organizer_left()}</span>}
+      </span>
+    </span>
+  )
+}
+
+/** Người chấm qua link email của vòng (ADR-0045); email chỉ người phụ trách thấy. */
+function Reviewers({ reviewers }) {
+  if (!reviewers?.length) return null
   return (
     <details className="iv-team">
       <summary className="iv-stub__line iv-team__summary">
-        <UsersIcon aria-hidden /> {m.interview_people({ count: interviewers.length })}
+        <UsersIcon aria-hidden /> {m.interview_reviewers_count({ count: reviewers.length })}
         <ChevronDownIcon aria-hidden className="iv-team__chevron" />
       </summary>
       <ul className="iv-team__list">
-        {interviewers.map((person) => <TeamMember key={person.public_id} person={person} />)}
+        {reviewers.map((person, index) => <Reviewer key={person.email || index} person={person} />)}
       </ul>
     </details>
   )
 }
 
-/**
- * One interview as a calendar stub. `title` is the round label, `children` extra lines
- * (candidate, job…), `actions` the row under the stub (a `.iv-stub__actions` element that
- * renders nothing when there is nothing to do). `compact`
- * keeps the chat-card width; `current` highlights the live round of an application;
- * `viewer` is 'candidate' on the candidate's side (their own note reads "Bạn nhắn").
- */
 export default function InterviewStub({
   interview,
   title,
@@ -60,6 +66,7 @@ export default function InterviewStub({
   const status = interviewStatusTag(interview.display_status)
   const ModeIcon = MODE_ICONS[interview.mode] || MapPinIcon
   const muted = ['cancelled', 'superseded', 'declined'].includes(interview.display_status)
+  const countdown = interviewCountdown(interview)
   const classes = [
     'iv-stub',
     compact && 'iv-stub--compact',
@@ -77,7 +84,10 @@ export default function InterviewStub({
         </div>
         <div className="iv-stub__info">
           <div className="iv-stub__head">
-            <span className="iv-stub__time">{interviewTimeRange(interview.starts_at, interview.duration_minutes)}</span>
+            <span className="iv-stub__time">
+              {interviewTimeRange(interview.starts_at, interview.duration_minutes)}
+              <span className="iv-stub__duration"> · {m.interview_duration({ minutes: interview.duration_minutes })}</span>
+            </span>
             {title && <span className="iv-stub__round">{title}</span>}
           </div>
           <span className="iv-stub__line"><ModeIcon aria-hidden /> {interviewModeLabel(interview.mode)}</span>
@@ -88,18 +98,29 @@ export default function InterviewStub({
               <a href={interview.meeting_url} target="_blank" rel="noopener nofollow">{interview.meeting_url}</a>
             </span>
           )}
-          <People interviewers={interview.interviewers} />
+          {viewer !== 'candidate' && <Organizer interview={interview} />}
+          {viewer !== 'candidate' && <Reviewers reviewers={interview.reviewers} />}
           {interview.ended_early && (
             <span className="iv-stub__line"><ClockIcon aria-hidden /> {m.interview_ended_early({ time: formatClockTime(interview.ends_at) })}</span>
           )}
           {children}
-          {showNotes && interview.note && <p className="iv-stub__note">{interview.note}</p>}
+          {showNotes && interview.internal_note && (
+            <p className="iv-stub__note"><strong>{m.interview_internal_note()}</strong> {interview.internal_note}</p>
+          )}
+          {showNotes && interview.note && (
+            <p className="iv-stub__note">
+              {viewer !== 'candidate' && <strong>{m.interview_note_to_candidate()}</strong>} {interview.note}
+            </p>
+          )}
           {showNotes && interview.candidate_note && (
             <p className="iv-stub__note">
               <strong>{viewer === 'candidate' ? m.interview_my_note() : m.interview_candidate_note()}</strong> “{interview.candidate_note}”
             </p>
           )}
-          <StatusDot tone={status.tone}>{status.label}</StatusDot>
+          <span className="iv-stub__status">
+            <StatusDot tone={status.tone}>{status.label}</StatusDot>
+            {countdown && <span className="iv-stub__countdown">{countdown}</span>}
+          </span>
         </div>
       </div>
       {actions}

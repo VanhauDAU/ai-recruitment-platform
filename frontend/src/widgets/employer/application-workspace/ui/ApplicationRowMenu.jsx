@@ -6,11 +6,6 @@ import { m } from '@/shared/config/i18n'
 import { IconButton, Menu } from '@/shared/ui/core'
 import { candidateNameOf, canMessageCandidate } from '../model/application-workspace'
 
-/**
- * Menu ⋯ của một hồ sơ (dòng bảng, thẻ Kanban): xem chi tiết, chuyển sang một trạng thái
- * hợp lệ, nhắn tin, đặt lịch phỏng vấn (mở thẳng form; đã có lịch thì mở tab Phỏng vấn).
- * Lưu kho/chặn/xóa nằm trong Sheet chi tiết.
- */
 export default function ApplicationRowMenu({ application, onOpen, onDecide, onSchedule }) {
   const start = useStartConversation('employer')
   const connectEnabled = useSiteSettings().settings.connect_enabled === true

@@ -7,8 +7,6 @@ const PHRASES = TAGLINES.map((phrase) => Array.from(phrase))
 const HOLD_MS = 1800
 const GAP_MS = 350
 
-// Gõ từng ký tự rồi xóa, lần lượt qua PHRASES. Bắt đầu với cụm đầu đã gõ đủ để lần vẽ
-// đầu tiên đã có chữ (không làm chậm LCP, không giật bố cục).
 function useTypewriter(enabled) {
   const [state, setState] = useState({ index: 0, length: PHRASES[0].length, deleting: false })
 
@@ -24,7 +22,6 @@ function useTypewriter(enabled) {
       delay = GAP_MS
       next = { index: (state.index + 1) % PHRASES.length, length: 0, deleting: false }
     } else {
-      // Gõ chậm và hơi lệch nhịp như người thật; xóa nhanh, đều.
       delay = state.deleting ? 32 : 70 + Math.random() * 60
       next = { ...state, length: state.length + (state.deleting ? -1 : 1) }
     }
@@ -39,7 +36,6 @@ function useTypewriter(enabled) {
   }
 }
 
-/** Tiêu đề hero: điện thoại gõ lần lượt từng vế; desktop và người tắt chuyển động thấy câu tĩnh. */
 export default function HeroTypingTitle({ siteName }) {
   const isPhone = useMediaQuery('(max-width: 767px)')
   const reducedMotion = useReducedMotion()

@@ -14,7 +14,6 @@ import { m } from '@/shared/config/i18n'
 
 const ALL_PROVINCES = ''
 
-// Cột phải trang chi tiết: tìm việc nhanh, tài liệu hỗ trợ, banner quảng cáo.
 export default function BlogSidebar() {
   const newTab = useNewTabLinkProps()
   const { settings } = useSiteSettings()
@@ -62,8 +61,6 @@ function JobSearchCard() {
   const query = keyword.trim()
   const searchTerm = debouncedKeyword.trim()
 
-  // Chỉ lấy cụm từ gợi ý sau khi người dùng dừng gõ. Chọn gợi ý chỉ điền
-  // input; người dùng vẫn chọn địa điểm rồi mới thực hiện tìm kiếm.
   const suggestionsQuery = useQuery({
     queryKey: jobKeys.suggestions(searchTerm),
     queryFn: () => getJobSuggestions(searchTerm),

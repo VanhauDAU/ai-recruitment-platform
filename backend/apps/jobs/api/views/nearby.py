@@ -18,11 +18,14 @@ from ...selectors.nearby import (
 from ..serializers import NearbyMarkerSerializer, PublicNearbyJobSerializer
 from .public import JOB_LIST_QUERY_PARAMS, cache_public_jobs
 
-# Toạ độ đã được làm tròn 3 chữ số khi đọc nên cache theo tham số vẫn chính xác.
 NEARBY_QUERY_PARAMS = (
     *JOB_LIST_QUERY_PARAMS,
-    'lat', 'lng', 'radius_km', 'include_province_wide', 'include_remote',
-)  # fmt: skip
+    'lat',
+    'lng',
+    'radius_km',
+    'include_province_wide',
+    'include_remote',
+)
 
 NEARBY_PARAMETERS = [
     OpenApiParameter('lat', float, required=True, description='Vĩ độ (làm tròn 3 chữ số)'),

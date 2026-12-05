@@ -7,7 +7,6 @@ import { EmailDeliveryOverview } from '@/widgets/admin/email-delivery'
 
 const EMAIL_SETTINGS_URL = adminPath('/cau-hinh?group=email')
 
-/** Email gửi đi: ngân sách hạn mức của nhà cung cấp, xu hướng và lỗi; công tắc nằm ở Cấu hình > Email. */
 export default function EmailDelivery() {
   return (
     <Page>

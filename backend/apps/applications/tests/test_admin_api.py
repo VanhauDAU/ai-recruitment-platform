@@ -91,7 +91,6 @@ class AdminJobApplicationListTests(APITestCase):
     def test_application_list_query_count_is_flat(self):
         self.client.force_authenticate(self.admin)
 
-        # 1 job lookup + 1 pagination count + 1 joined list + 1 locations prefetch.
         with self.assertNumQueries(4):
             response = self.client.get(self.url())
 

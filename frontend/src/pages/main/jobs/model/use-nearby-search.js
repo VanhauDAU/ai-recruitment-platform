@@ -2,7 +2,6 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { getNearbyJobMap, getNearbyJobs, jobKeys } from '@/entities/job/job'
 import { nearbyApiParams } from '../lib/nearby-params'
 
-// Danh sách (phân trang) và điểm bản đồ (không phân trang) cùng một bộ tham số.
 export default function useNearbySearch(origin, filters, { enabled = true } = {}) {
   const params = origin ? nearbyApiParams(origin, filters) : null
   const mapParams = params && new URLSearchParams(params)

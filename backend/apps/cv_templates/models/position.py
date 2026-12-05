@@ -34,12 +34,7 @@ class CvPositionProfile(models.Model):
         on_delete=models.CASCADE,
         related_name='cv_position_profile',
     )
-    # Thứ tự và trạng thái bật của section khi dựng CV từ nội dung mẫu của vị
-    # trí, ví dụ [{"section_key": "skills", "enabled": true}, ...]. Rỗng = giữ
-    # nguyên thứ tự của nội dung mẫu.
     section_preset = models.JSONField(default=list, blank=True)
-    # Từ khóa kỹ năng gợi ý của vị trí (dùng cho prompt sinh nội dung mẫu và đối
-    # chiếu vị trí khi trích xuất CV tải lên).
     keywords = models.JSONField(default=list, blank=True)
     is_active = models.BooleanField(default=True)
     sort_order = models.IntegerField(default=0)
@@ -60,7 +55,6 @@ class CvPositionProfile(models.Model):
         super().save(*args, **kwargs)
 
     def clean(self):
-        # Nạp lười: jobs.models gián tiếp nạp cv_templates.models lúc khởi động.
         from apps.jobs.models import JobCategory
 
         if self.job_category.category_type != JobCategory.CategoryType.SPECIALIZATION:
@@ -101,8 +95,6 @@ class CvPositionField(models.Model):
 
     class MapsTo(models.TextChoices):
         NONE = 'none', 'Không'
-        # Giá trị của trường thẻ/chọn nhiều được đối chiếu với taxonomy kỹ năng
-        # khi lưu CV (cùng từ vựng với kỹ năng của tin tuyển dụng).
         SKILLS = 'skills', 'Kỹ năng'
 
     CHOICE_TYPES = frozenset({FieldType.SELECT, FieldType.MULTI_SELECT})
@@ -121,7 +113,6 @@ class CvPositionField(models.Model):
     placeholder_vi = models.CharField(max_length=200, blank=True)
     placeholder_en = models.CharField(max_length=200, blank=True)
     field_type = models.CharField(max_length=20, choices=FieldType.choices)
-    # Lựa chọn của select/multi_select: [{"vi": "...", "en": "..."}].
     options = models.JSONField(default=list, blank=True)
     maps_to = models.CharField(max_length=20, choices=MapsTo.choices, default=MapsTo.NONE)
     is_required_hint = models.BooleanField(default=False)

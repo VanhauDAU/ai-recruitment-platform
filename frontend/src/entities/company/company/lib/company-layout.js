@@ -1,11 +1,3 @@
-/**
- * Hồ sơ công ty như trang công khai sẽ hiển thị sau khi áp một bố cục: xếp lại
- * các khối cột chính theo `section_order`, bỏ khối bị ẩn (khối `always_on` của
- * registry không ẩn được), đổi màu nhấn theo bảng màu của registry và gắn tin
- * ghim vào khối việc làm. Hàm thuần: `content` là DTO với mọi khối có nội dung,
- * theo thứ tự mặc định; khoá lạ trong bố cục bị bỏ qua, khối ngoài
- * `section_order` giữ thứ tự gốc ở cuối.
- */
 export function applyCompanyLayout(content, layout, registry) {
   const alwaysOn = new Set(
     (registry?.sections || []).filter((section) => section.always_on).map((section) => section.key),

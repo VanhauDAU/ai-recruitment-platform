@@ -2,7 +2,6 @@ import { CheckIcon } from 'lucide-react'
 import { BANNER_THEME_KEYS, bannerBackgroundStyle, bannerTheme } from '@/entities/content/banner'
 import { cx } from '@/shared/lib/cx'
 
-/** Chọn tông màu bằng ô gradient thật; đặt trong FormField `group` để nhóm có tên. */
 export default function ThemePicker({ value, onChange }) {
   return (
     <div role="radiogroup" className="grid grid-cols-2 gap-2 sm:grid-cols-4">

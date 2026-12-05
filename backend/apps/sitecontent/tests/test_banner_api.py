@@ -88,7 +88,6 @@ class PublicBannerApiTests(APITestCase):
     def test_public_list_query_count_is_flat(self):
         other = make_company(self.owner, name='Công ty Hai', slug='cong-ty-hai')
         self.banner(title='A', kind=Banner.Kind.COMPANY, company=self.company)
-        # banner list + company join, industries prefetch, job counts, maintenance switch.
         with self.assertNumQueries(4):
             self.client.get(self.url, {'placement': 'home_hero'})
         self.banner(title='B', kind=Banner.Kind.COMPANY, company=other)
@@ -158,10 +157,8 @@ class AdminBannerApiTests(APITestCase):
     def test_hero_image_upload_requires_banner_ratio(self):
         self.assertEqual(self.upload(_image(1600, 1200)).status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(self.upload(_image(640, 240)).status_code, status.HTTP_400_BAD_REQUEST)
-        # Mức sàn theo khung ~870 px của carousel: banner 800×300 hay 1000×360 vẫn hợp lệ.
         self.assertEqual(self.upload(_image(800, 300)).status_code, status.HTTP_201_CREATED)
         self.assertEqual(self.upload(_image(1000, 360)).status_code, status.HTTP_201_CREATED)
-        # Ảnh minh họa của slide chữ không bị ràng buộc tỉ lệ 8:3.
         self.assertEqual(
             self.upload(_image(800, 600), kind='promo').status_code, status.HTTP_201_CREATED
         )
@@ -200,13 +197,10 @@ class AdminBannerApiTests(APITestCase):
 
         self.assertEqual(upload(1600, 600).status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(upload(560, 240).status_code, status.HTTP_400_BAD_REQUEST)
-        # Mỗi banner chỉ rộng ~490 px trên Bảng tin: ảnh 7:3 rộng 1000 px vẫn đủ nét.
         self.assertEqual(upload(1000, 428).status_code, status.HTTP_201_CREATED)
-        # Banner 1409×600 kiểu TopCV (tỉ lệ 2,35) hợp lệ.
         self.assertEqual(upload(1409, 600).status_code, status.HTTP_201_CREATED)
 
     def test_common_banner_sizes_and_large_files_are_accepted(self):
-        # Ảnh chèn ngang 728×90 và thẻ sidebar 300×600 là cỡ banner phổ biến.
         self.assertEqual(
             self.upload(_image(728, 90), kind='promo', placement='blog_inline').status_code,
             status.HTTP_201_CREATED,
@@ -219,14 +213,12 @@ class AdminBannerApiTests(APITestCase):
             self.upload(_image(150, 40), kind='promo', placement='blog_inline').status_code,
             status.HTTP_400_BAD_REQUEST,
         )
-        # PNG thiết kế nặng hơn 1 MB (mức trần cũ) vẫn nhận; server mã hóa lại khi lưu.
         heavy = _noise_png(1600, 600)
         self.assertGreater(heavy.size, 1024 * 1024)
         uploaded = self.upload(heavy)
         self.assertEqual(uploaded.status_code, status.HTTP_201_CREATED, uploaded.data)
 
     def test_ratio_follows_exif_orientation(self):
-        # JPEG lưu dọc 600×1600, EXIF xoay 90° nên hiển thị (và được lưu) ngang 1600×600.
         buffer = BytesIO()
         exif = Image.Exif()
         exif[0x0112] = 6

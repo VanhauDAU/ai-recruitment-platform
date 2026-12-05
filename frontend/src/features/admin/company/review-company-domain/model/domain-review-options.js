@@ -18,7 +18,6 @@ export const METHOD_OPTIONS = [
 
 export const METHOD_LABELS = Object.fromEntries(METHOD_OPTIONS.map((item) => [item.value, item.label]))
 
-// Ô số liệu kiêm bộ lọc nhanh (trạng thái + phương thức).
 export const SUMMARY_TILES = [
   { key: 'manual_pending', label: 'Chờ duyệt thủ công', filter: { status: 'pending', method: 'admin_manual' } },
   { key: 'dns_pending', label: 'Chờ kiểm tra DNS', filter: { status: 'pending', method: 'dns_txt' } },
@@ -31,7 +30,6 @@ export const ACTION_COPY = {
   revoke: { title: 'Thu hồi xác minh domain', confirm: 'Thu hồi xác minh', danger: true },
 }
 
-/** Yêu cầu duyệt thủ công đang chờ admin quyết định. */
 export const isManualPending = (claim) => claim.status === 'pending'
   && claim.method === 'admin_manual'
   && Boolean(claim.manual_review_requested_at)

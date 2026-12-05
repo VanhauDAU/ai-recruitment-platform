@@ -4,10 +4,6 @@ import { useState } from 'react'
 import { invalidatePublicBlogCache } from '@/entities/content/blog'
 import { toast } from '@/shared/lib/toast'
 
-/**
- * Đổi thứ tự lạc quan cho danh sách kéo thả: ghi ngay vào cache (đánh lại `order`), gửi thứ tự
- * mới lên server (rồi làm mới blog công khai), lỗi thì trả cache về thứ tự cũ.
- */
 export function useSortableReorder({ queryKey, rows, save, successMessage, errorMessage }) {
   const queryClient = useQueryClient()
   const [saving, setSaving] = useState(false)

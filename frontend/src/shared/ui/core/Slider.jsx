@@ -2,11 +2,6 @@ import { Slider as BaseSlider } from '@base-ui/react/slider'
 import { useFieldControlProps } from './field-context'
 import './slider.css'
 
-/**
- * Thanh trượt chọn một số. `onChange` gọi liên tục khi kéo, `onChangeComplete` khi thả (lưu
- * server). `formatValue` hiện bong bóng giá trị trên núm khi kéo/rê; `dots` đánh dấu từng bước.
- * Không truyền `value` thì tự giữ trạng thái từ `defaultValue`.
- */
 export default function Slider({
   value,
   defaultValue,

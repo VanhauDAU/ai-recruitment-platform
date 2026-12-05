@@ -4,7 +4,6 @@ import { UPLOAD_CHOICE_ID } from '../model/use-apply-form'
 import { Button } from '@/shared/ui/core'
 import BrandLoader from '@/shared/ui/BrandLoader'
 
-/** Lựa chọn "tải tệp CV mới từ máy"; `children` là form liên hệ hiện khi đang chọn. */
 export default function UploadChoice({
   selected,
   uploading,

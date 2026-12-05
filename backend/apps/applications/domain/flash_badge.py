@@ -17,7 +17,6 @@ SETTING_KEYS = (
     'flash_badge_active_days',
 )
 
-# Cảnh báo "sắp mất huy hiệu" khi một hồ sơ chỉ còn chừng này là quá hạn.
 AT_RISK_LEAD = timedelta(hours=24)
 
 

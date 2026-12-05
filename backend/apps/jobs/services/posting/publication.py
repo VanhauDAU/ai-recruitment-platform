@@ -74,7 +74,6 @@ def _go_live(job, *, user, previous_status, acknowledged, update_fields=()):
         ]
     )
     _record_status(job, from_status=previous_status, to_status=Job.Status.ACTIVE, user=user)
-    # Followers hear about a new job within minutes, not at the next daily run.
     wake_followed_company_digests(job.company_id, now=now)
     return job
 
@@ -154,8 +153,6 @@ def reopen_job(job, user, deadline, *, accepted_statement_version=''):
         raise ValidationError({'deadline': deadline_error})
     _ensure_deadline_within_campaign(deadline, job.campaign)
     _ensure_visibility_window_open(job)
-    # Reopening keeps the original cycle and credit, so it obeys the renewal
-    # rules instead of becoming a way around them.
     _ensure_public_lifetime(job, deadline)
     job.deadline = deadline
     return _go_live(

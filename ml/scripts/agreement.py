@@ -73,7 +73,7 @@ def human_labels(claude):
         for item in json.loads(AUDIT_HUMAN.read_text(encoding='utf-8'))['pairs']:
             stt = item['stt']
             if stt in rows:
-                continue  # đã chấm ở lượt đầu (18/11): giữ nhãn mù của lượt đó
+                continue
             if (item['jd'], item['cv']) != (claude[stt][1], claude[stt][3]):
                 raise SystemExit(f'audit_human.json: cặp #{stt} không khớp mã tin/CV của tập vàng.')
             rows[stt] = (stt, item['jd'], '', item['cv'], int(item['label']), item.get('confidence'), item.get('reason', ''))

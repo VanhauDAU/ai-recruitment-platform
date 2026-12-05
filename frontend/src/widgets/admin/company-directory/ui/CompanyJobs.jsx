@@ -17,7 +17,6 @@ function scopeParams(scope) {
   return { status: scope }
 }
 
-/** Tab "Tin tuyển dụng": mọi tin của NTD thuộc công ty; chỉ tải khi tab đang mở. */
 export default function CompanyJobs({ company }) {
   const location = useLocation()
   const list = useListParams({ keys: ['company_job_scope', 'company_job_q', 'company_job_ordering'], searchKey: 'company_job_q' })

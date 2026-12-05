@@ -10,7 +10,6 @@ import { m } from '@/shared/config/i18n'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
 import '@/shared/ui/theme/workspace-utilities.css'
 
-// Số liệu thật của nền tảng (API công khai, cache 5 phút); chỉ tải khi panel hiện (≥ lg).
 function PlatformStatsVisual({ siteName }) {
   const isDesktop = useMediaQuery('(min-width: 1024px)')
   const { data: stats } = useQuery({ ...jobQueries.stats(), staleTime: 5 * 60_000, enabled: isDesktop })

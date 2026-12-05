@@ -228,7 +228,6 @@ describe('AnnouncementStrip runtime', () => {
       items: [remoteItem({ message: 'Thông báo rất dài cần chạy chữ để đọc hết.' })],
       nextTransitionAt: null,
     })
-    // Câu rộng 600px trong khung 320px: chạy 280px với 40px/s trong 70% thời lượng.
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(600)
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(320)
     renderStrip()

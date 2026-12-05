@@ -1,4 +1,5 @@
-"""Kết thúc sớm và đánh giá theo vòng phỏng vấn (ADR-0042)."""
+"""Kết thúc sớm và đánh giá theo vòng phỏng vấn (ADR-0042, ADR-0045): người phụ trách chấm
+trong ProCV, mọi người khác chấm qua link email."""
 
 from datetime import timedelta
 from unittest.mock import patch
@@ -55,14 +56,11 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
                 'duration_minutes': 60,
                 'mode': 'online',
                 'meeting_url': 'https://meet.example.com/abc',
-                'interviewers': [self.colleague.public_id],
             },
             format='json',
         )
         self.assertEqual(response.status_code, 201, response.data)
         self.itv = response.data['public_id']
-
-    # Tiện ích ---------------------------------------------------------------
 
     def interview(self):
         return InterviewAppointment.objects.get(public_id=self.itv)
@@ -106,28 +104,20 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
             recipient=user, event_type='interview_review_requested'
         )
 
-    # Kết thúc sớm -----------------------------------------------------------
-
-    def test_an_interviewer_ends_the_round_early_and_others_are_asked_to_score(self):
+    def test_the_organizer_ends_the_round_early(self):
         self.start()
 
-        response = self.post(self.colleague, 'employer-interview-end')
+        response = self.post(self.recruiter, 'employer-interview-end')
 
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(response.data['display_status'], InterviewDisplay.DONE)
         self.assertTrue(response.data['ended_early'])
         self.assertTrue(response.data['actions']['review'])
+        self.assertTrue(response.data['actions']['decide'])
         interview = self.interview()
-        self.assertEqual(interview.ended_by, self.colleague)
+        self.assertEqual(interview.ended_by, self.recruiter)
         self.application.refresh_from_db()
-        # Mốc chờ kết quả của hồ sơ theo giờ kết thúc thật, nên được ra kết quả ngay.
         self.assertEqual(self.application.interview_ended_at, interview.ended_at)
-        self.assertTrue(self.requests_for(self.recruiter).exists())
-        self.assertFalse(self.requests_for(self.colleague).exists())
-        self.login(self.recruiter)
-        mine = self.client.get(reverse('employer-interviews'), {'interview': self.itv}).data[0]
-        self.assertTrue(mine['actions']['decide'])
-        # Thẻ chat của hai bên được cập nhật qua socket.
         self.assertIn('chat.message.updated', [e['type'] for e in self.events(self.candidate)])
 
     def test_only_a_running_accepted_round_can_be_ended_once(self):
@@ -136,70 +126,45 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
         self.assertEqual(self.post(self.recruiter, 'employer-interview-end').status_code, 200)
         self.assertEqual(self.post(self.recruiter, 'employer-interview-end').status_code, 400)
 
-    def test_non_members_and_outsiders_cannot_end(self):
+    def test_other_hr_and_outsiders_cannot_end(self):
         self.start()
-        # Đồng nghiệp không dự buổi (kể cả đã nhận link chấm) không thấy buổi trên lịch.
-        self.assertEqual(self.post(self.lead, 'employer-interview-end').status_code, 404)
+        self.assertEqual(self.post(self.colleague, 'employer-interview-end').status_code, 400)
         self.assertEqual(self.post(self.outsider, 'employer-interview-end').status_code, 404)
         self.assertIsNone(self.interview().ended_at)
 
-    # Chấm --------------------------------------------------------------------
-
-    def test_scoring_opens_when_the_round_starts_and_each_member_has_one_card(self):
-        self.assertEqual(self.score(self.colleague).status_code, 400)
-        # Người phỏng vấn ghi phiếu ngay trong buổi, không phải chờ buổi kết thúc.
+    def test_scoring_opens_when_the_round_starts_and_only_the_organizer_scores_in_procv(self):
+        self.assertEqual(self.score(self.recruiter).status_code, 400)
         self.start()
 
-        first = self.score(self.colleague)
-        again = self.score(self.colleague, recommendation='strong_yes')
+        first = self.score(self.recruiter)
+        again = self.score(self.recruiter, recommendation='strong_yes')
 
         self.assertEqual(first.status_code, 200, first.data)
         self.assertEqual(again.data['recommendation'], 'strong_yes')
         self.assertEqual(ApplicationReview.objects.filter(interview__public_id=self.itv).count(), 1)
-        submitted = EmployerNotification.objects.filter(
-            recipient=self.recruiter, event_type='interview_review_submitted'
-        )
-        self.assertEqual(submitted.count(), 1)
-        # Bấm thông báo mở chi tiết đánh giá của đúng vòng này.
-        self.assertTrue(submitted.get().action_path.endswith(f'&tab=reviews&stage={self.itv}'))
+        self.assertEqual(self.score(self.colleague).status_code, 400)
         self.assertEqual(self.score(self.outsider).status_code, 404)
 
-    def test_interviewers_see_other_cards_only_after_sending_their_own(self):
-        self.finish()
-        self.score(self.recruiter, recommendation='no')
-
-        before = self.board(self.colleague).data
-        self.assertEqual(before['results'], [])
-        self.assertEqual(before['hidden_count'], 1)
-        self.assertEqual(
-            [(m['name'], m['reviewed']) for m in before['members']], [('HR', True), ('Lan', False)]
-        )
-        self.assertEqual(before['links'], [])
-
-        self.score(self.colleague)
-        after = self.board(self.colleague).data
-        self.assertEqual(after['summary']['total'], 2)
-        self.assertEqual(after['mine']['recommendation'], 'yes')
-        self.assertEqual(self.board(self.recruiter).data['summary']['by_recommendation']['no'], 1)
-
-    def test_owner_reads_every_card_but_cannot_score(self):
+    def test_other_hr_reads_every_card_but_cannot_score_or_manage(self):
         owner = User.objects.create_user(email='round-owner@example.com', password='x')
         owner.role = 'employer'
         owner.save(update_fields=['role'])
         make_employer_ready(owner, company=self.company, candidate_data=True)
         owner.recruiter_profile.company_role = 'owner'
         owner.recruiter_profile.save(update_fields=['company_role'])
+        self.link(self.recruiter, email='tuan@partner.vn')
         self.finish()
-        self.score(self.colleague)
+        self.score(self.recruiter)
 
-        board = self.board(owner)
-
-        self.assertEqual(board.status_code, 200, board.data)
-        self.assertEqual(board.data['summary']['total'], 1)
-        self.assertFalse(board.data['actions']['review'])
-        # Owner chỉ xem: không quản lý người chấm của buổi người khác tổ chức.
-        self.assertFalse(board.data['actions']['manage'])
-        self.assertEqual(self.score(owner).status_code, 400)
+        for user in (owner, self.colleague):
+            board = self.board(user)
+            self.assertEqual(board.status_code, 200, board.data)
+            self.assertEqual(board.data['summary']['total'], 1)
+            self.assertEqual(board.data['links'], [])
+            self.assertFalse(board.data['actions']['review'])
+            self.assertFalse(board.data['actions']['manage'])
+            self.assertNotIn('members', board.data)
+            self.assertEqual(self.score(user).status_code, 400)
 
     def test_hr_enters_a_card_on_behalf_of_someone(self):
         self.finish()
@@ -227,87 +192,58 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
         self.finish()
         self.application.status = 'accepted'
         self.application.save(update_fields=['status'])
-        self.assertEqual(self.score(self.colleague).status_code, 400)
+        self.assertEqual(self.score(self.recruiter).status_code, 400)
 
-    # Mời chấm -----------------------------------------------------------------
-
-    def test_inviting_a_colleague_gives_them_a_personal_link(self):
-        invite = {'colleagues': [self.lead.public_id], 'interview': self.itv}
-        created = self.link(self.recruiter, reviewer_name='', **invite)
+    def test_anyone_else_scores_through_one_email_link_per_round(self):
+        created = self.link(
+            self.recruiter, reviewer_name='Lan', email='ROUND-COLLEAGUE@example.com'
+        )
         self.assertEqual(created.status_code, 201, created.data)
         link = ApplicationReviewLink.objects.get()
-        self.assertEqual((link.recipient, link.reviewer_name), (self.lead, 'Trưởng nhóm'))
-        # Thông báo không chứa token; trang lịch hỏi lại link của người nhận.
-        notice = self.requests_for(self.lead).get()
-        self.assertNotIn(_token(_url(created)), notice.action_path)
-        self.assertIn(f'review_link={link.public_id}', notice.action_path)
-        recipient_url = reverse('employer-recipient-review-link', args=[link.public_id])
-        self.login(self.lead)
-        self.assertEqual(self.client.get(recipient_url).data['url'], _url(created))
-        self.login(self.colleague)
-        self.assertEqual(self.client.get(recipient_url).status_code, 404)
-        # Vòng chưa diễn ra nhưng đã mời người chấm: tab Đánh giá của hồ sơ vẫn hiện vòng này.
+        self.assertEqual((link.email, link.reviewer_name), (self.colleague.email, 'Lan'))
+        self.assertFalse(EmployerNotification.objects.filter(recipient=self.colleague).exists())
+
+        again = self.link(self.recruiter, reviewer_name='Chị Lan', email=self.colleague.email)
+        self.assertFalse(again.data['results'][0]['created'])
+        self.assertEqual(ApplicationReviewLink.objects.count(), 1)
+        for email in (self.recruiter.email, self.candidate.email, 'lan@gmial.com', 'lan@'):
+            self.assertEqual(self.link(self.recruiter, email=email).status_code, 400, email)
+        self.assertEqual(ApplicationReviewLink.objects.count(), 1)
+
         reviews_url = reverse('recruiter-application-reviews', args=[self.application.public_id])
         self.login(self.recruiter)
         self.assertEqual(self.client.get(reviews_url).data['invited_rounds'], [self.itv])
-        # Mời lại cùng người, cùng vòng: dùng lại link, không báo lần nữa.
-        again = self.link(self.recruiter, reviewer_name='', **invite)
-        self.assertFalse(again.data['results'][0]['created'])
-        self.assertEqual(ApplicationReviewLink.objects.count(), 1)
-        self.assertEqual(self.requests_for(self.lead).count(), 1)
-        # Vòng chưa kết thúc: chưa nhập thay được, nhưng người tổ chức vẫn sao chép/nhắc link.
         board = self.board(self.recruiter).data
         self.assertEqual(
             (board['actions']['manage'], board['actions']['proxy_review']), (True, False)
         )
         self.assertEqual(board['links'][0]['url'], _url(created))
-        # Người phỏng vấn của vòng chấm trong ProCV, không nhận link; người công ty khác bị từ chối.
-        for user in (self.colleague, self.outsider):
-            refused = self.link(self.recruiter, reviewer_name='', colleagues=[user.public_id])
-            self.assertEqual(refused.status_code, 400, user.email)
-        # Chấm qua link sau buổi; không có quyền mở buổi trên lịch.
         self.finish()
         self.client.credentials()
         public = reverse('public-application-review', args=[_token(_url(created))])
         self.assertEqual(self.client.put(public, SCORE, format='json').status_code, 200)
         self.assertEqual(self.board(self.recruiter).data['summary']['total'], 1)
-        self.login(self.lead)
-        opened = self.client.get(reverse('employer-interviews'), {'interview': self.itv})
-        self.assertEqual(opened.data, [])
 
-    def test_an_outside_email_of_a_colleague_invites_that_colleague(self):
-        created = self.link(self.recruiter, reviewer_name='Ai đó', email='ROUND-LEAD@example.com')
-        self.assertEqual(created.status_code, 201, created.data)
-        link = ApplicationReviewLink.objects.get()
-        self.assertEqual((link.recipient, link.reviewer_name), (self.lead, 'Trưởng nhóm'))
-        self.assertEqual(self.requests_for(self.lead).count(), 1)
-        # Cùng người vừa chọn trong danh sách vừa nhập email: một link, dùng lại link cũ.
-        again = self.link(self.recruiter, colleagues=[self.lead.public_id], email=self.lead.email)
-        self.assertEqual(len(again.data['results']), 1, again.data)
-        self.assertFalse(again.data['results'][0]['created'])
-        # Người phỏng vấn của vòng nhập dưới dạng người ngoài vẫn bị từ chối.
-        refused = self.link(self.recruiter, email=self.colleague.email)
-        self.assertEqual(refused.status_code, 400)
-        self.assertEqual(ApplicationReviewLink.objects.count(), 1)
-
-    def test_a_colleague_reviews_the_profile_before_any_round(self):
+    def test_screening_links_need_no_round(self):
         self.login(self.recruiter)
         created = self.client.post(
             reverse('recruiter-application-review-links', args=[self.application.public_id]),
-            {'colleagues': [self.lead.public_id, self.colleague.public_id]},
+            {
+                'outsiders': [
+                    {'name': 'Trưởng nhóm', 'email': 'lead@partner.vn'},
+                    {'name': 'Lan', 'email': self.colleague.email},
+                ]
+            },
             format='json',
         )
         self.assertEqual(created.status_code, 201, created.data)
         links = ApplicationReviewLink.objects.filter(interview__isnull=True)
-        self.assertEqual({link.recipient for link in links}, {self.lead, self.colleague})
-        self.assertTrue(
-            EmployerNotification.objects.filter(
-                recipient=self.lead, event_type='application_review_requested'
-            ).exists()
-        )
+        self.assertEqual({link.email for link in links}, {'lead@partner.vn', self.colleague.email})
 
     def test_a_link_lets_someone_without_an_account_score_the_round(self):
         enable_email_notifications()
+        # Vòng đã được ứng viên nhận: email mời đi ngay (vòng chưa nhận thì chờ, xem lịch).
+        InterviewAppointment.objects.filter(public_id=self.itv).update(status='accepted')
         with self.captureOnCommitCallbacks(execute=True):
             created = self.link(self.recruiter, reviewer_name='Anh Tuấn', email='Lead@Example.com')
         self.assertEqual(created.status_code, 201, created.data)
@@ -320,7 +256,6 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
         self.assertIn(_token(_url(created)), sent[0].body)
         self.assertIsNotNone(ApplicationReviewLink.objects.get().emailed_at)
 
-        # Trước buổi chỉ đọc được CV, kèm tên vòng; chấm được từ giờ bắt đầu, phiếu tính vào vòng.
         self.client.credentials()
         public = reverse('public-application-review', args=[_token(_url(created))])
         page = self.client.get(public)
@@ -332,7 +267,6 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
         self.start()
         self.assertTrue(self.client.get(public).data['interview']['started'])
         self.assertTrue(self.client.get(public).data['interview']['can_review'])
-        # Buổi đang diễn ra: chưa nhắc được người giữ link, chỉ nhắc sau khi buổi kết thúc.
         self.login(self.recruiter)
         remind = reverse(
             'recruiter-application-review-link-remind',
@@ -351,7 +285,7 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
         created = self.link(self.recruiter, reviewer_name='Anh Tuấn', email='lead@example.com')
         link = ApplicationReviewLink.objects.get()
 
-        self.assertTrue(send_review_link_email(link.pk, reminder=True))
+        self.assertTrue(send_review_link_email(link.pk, kind='reminder'))
         self.assertIn(_token(_url(created)), mail.outbox[-1].body)
 
     @override_settings(EMAIL_SKIP_RESERVED_DOMAINS=True)
@@ -361,7 +295,7 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
         link = ApplicationReviewLink.objects.get()
 
         self.assertFalse(send_review_link_email(link.pk))
-        self.assertFalse(send_review_link_email(link.pk, reminder=True))
+        self.assertFalse(send_review_link_email(link.pk, kind='reminder'))
         link.refresh_from_db()
         self.assertEqual((link.emailed_at, link.reminded_at), (None, None))
         self.assertFalse([item for item in mail.outbox if item.to == ['lead@demo.local']])
@@ -392,7 +326,6 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
         self.assertIsNotNone(link.revoked_at)
 
     def test_only_the_organizer_creates_round_links_while_the_round_is_open(self):
-        # Người phỏng vấn và người ngoài không có hồ sơ: không thấy (404).
         self.assertEqual(self.link(self.colleague).status_code, 404)
         self.assertEqual(self.link(self.outsider).status_code, 404)
         self.assertEqual(self.link(self.recruiter, interview='itv_khong_co').status_code, 400)
@@ -403,57 +336,31 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
         ApplicationReviewLink.objects.update(revoked_at=timezone.now())
         self.assertEqual(self.link(self.recruiter).status_code, 400)
 
-    # Nhắc ----------------------------------------------------------------------
-
     def test_background_asks_once_when_the_round_ends_then_reminds_once(self):
         self.finish()
         now = timezone.now()
 
         self.assertEqual(send_interview_review_requests(now), 1)
         self.assertEqual(send_interview_review_requests(now), 0)
-        self.assertEqual(self.requests_for(self.colleague).count(), 1)
         self.assertEqual(self.requests_for(self.recruiter).count(), 1)
+        self.assertFalse(self.requests_for(self.colleague).exists())
 
-        self.score(self.recruiter)
         later = now + timedelta(hours=25)
         with patch('django.utils.timezone.now', return_value=later):
             self.assertEqual(send_interview_review_requests(later), 1)
             self.assertEqual(send_interview_review_requests(later), 0)
-        # Người tổ chức đã chấm nên không bị nhắc; đồng nghiệp chưa chấm được nhắc một lần.
-        self.assertEqual(self.requests_for(self.recruiter).count(), 1)
-        self.assertEqual(self.requests_for(self.colleague).count(), 2)
+        self.assertEqual(self.requests_for(self.recruiter).count(), 2)
 
     def test_old_rounds_are_not_asked_after_deploy(self):
         InterviewAppointment.objects.filter(public_id=self.itv).update(
             status='accepted', starts_at=timezone.now() - timedelta(days=3)
         )
         self.assertEqual(send_interview_review_requests(), 0)
-        self.assertFalse(self.requests_for(self.colleague).exists())
-
-    def test_manual_reminder_waits_24_hours(self):
-        self.finish()
-        self.score(self.recruiter)
-        remind = {'member': self.colleague.public_id}
-
-        self.assertEqual(
-            self.post(self.recruiter, 'employer-interview-review-remind', remind).status_code, 204
-        )
-        self.assertEqual(
-            self.post(self.recruiter, 'employer-interview-review-remind', remind).status_code, 400
-        )
-        self.score(self.colleague)
-        self.assertEqual(
-            self.post(
-                self.recruiter, 'employer-interview-review-remind', {'member': 'nobody'}
-            ).status_code,
-            404,
-        )
-
-    # Dữ liệu và hiệu năng --------------------------------------------------------
+        self.assertFalse(self.requests_for(self.recruiter).exists())
 
     def test_deleting_the_application_removes_round_cards(self):
         self.finish()
-        self.score(self.colleague)
+        self.score(self.recruiter)
         self.application.status = 'rejected'
         self.application.save(update_fields=['status'])
         with patch('apps.applications.services.deletion._outcome_announced', return_value=True):
@@ -480,7 +387,7 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
                     'starts_at': (timezone.now() + timedelta(days=days)).isoformat(),
                     'duration_minutes': 60,
                     'mode': 'phone',
-                    'interviewers': [self.colleague.public_id],
+                    'reviewers': [{'name': 'Tuấn', 'email': f'tuan{days}@partner.vn'}],
                 },
                 format='json',
             )
@@ -488,32 +395,15 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
         self.assertEqual(len(rows), 3)
         self.assertEqual(one, three)
 
-    # Người phỏng vấn đọc CV -------------------------------------------------
-
-    def test_interview_members_read_the_cv_but_cannot_download_it(self):
+    def test_only_the_organizer_reads_the_cv_in_procv(self):
         snapshot = reverse('recruiter-application-snapshot', args=[self.application.public_id])
-        profile = reverse('recruiter-application-cv-profile', args=[self.application.public_id])
-        self.login(self.colleague)
-        calendar = self.client.get(reverse('employer-interviews'), {'interview': self.itv}).data[0]
-        self.assertEqual(calendar['application_public_id'], self.application.public_id)
-
+        self.login(self.recruiter)
         self.assertEqual(self.client.get(snapshot).status_code, 200)
-        self.assertEqual(self.client.get(profile).status_code, 200)
-        file_url = reverse('recruiter-application-cv-file', args=[self.application.public_id])
-        self.assertEqual(self.client.get(file_url, {'download': 1}).status_code, 403)
-        # Mở CV của người phỏng vấn không tính là NTD đã xem hồ sơ.
-        self.application.refresh_from_db()
-        status_before = self.application.status
         self.login(self.colleague)
-        self.client.get(snapshot)
-        self.application.refresh_from_db()
-        self.assertEqual(self.application.status, status_before)
-
-        # Đồng nghiệp ngoài vòng (đọc CV qua link chấm), công ty khác và vòng đã hủy thì không.
-        for user in (self.lead, self.outsider):
+        calendar = self.client.get(
+            reverse('employer-interviews'), {'interview': self.itv, 'scope': 'company'}
+        ).data[0]
+        self.assertIsNone(calendar['application_public_id'])
+        for user in (self.colleague, self.lead, self.outsider):
             self.login(user)
             self.assertEqual(self.client.get(snapshot).status_code, 404)
-        InterviewAppointment.objects.filter(public_id=self.itv).update(status='cancelled')
-        self.login(self.colleague)
-        self.assertEqual(self.client.get(snapshot).status_code, 404)
-        self.assertEqual(self.client.get(profile).status_code, 404)

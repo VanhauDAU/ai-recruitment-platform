@@ -14,7 +14,6 @@ import { editorCompletion } from '../model/editor-model'
 const KNOWLEDGE_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const filled = (message) => (value) => Boolean(String(value || '').replace(/<[^>]+>/g, '').trim()) || message
 
-/** Cột chính: nội dung, nguồn và SEO của bản đang soạn. */
 export function KnowledgeMainFields({ article, canEdit }) {
   const type = useWatch({ name: 'type' })
   const published = Boolean(article?.first_published_at)
@@ -92,7 +91,6 @@ function Readiness() {
   )
 }
 
-/** Cột phụ: chuyên mục, loại, slug, thứ tự và mức độ hoàn thiện. Bài đã xuất bản khóa chuyên mục/loại/slug. */
 export function KnowledgeSettingsPanel({ article, canEdit, categories }) {
   const locked = !canEdit || Boolean(article?.first_published_at)
   return (

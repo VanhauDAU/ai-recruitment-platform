@@ -17,7 +17,6 @@ import DocumentImageViewer from './DocumentImageViewer'
 const TEXT_LIMIT = 1_000_000
 const skeleton = <LoadingState delay={600} fallback={<SkeletonBlock rows={8} />} />
 
-/** Bản xem trước giấy tờ hiện hành: ảnh (phóng/xoay), PDF, văn bản; định dạng khác chỉ tải xuống. */
 export default function DocumentPreviewPanel({ verificationCase, document }) {
   const caseId = verificationCase.public_id
   const queryClient = useQueryClient()
@@ -53,7 +52,6 @@ export default function DocumentPreviewPanel({ verificationCase, document }) {
     exact: true,
   }), [queryClient, caseId])
 
-  // Mỗi lần mở giấy tờ backend ghi một sự kiện kiểm toán; tải lại hồ sơ để lịch sử có ngay.
   useEffect(() => {
     if (blob) refreshCase()
   }, [blob, refreshCase])

@@ -11,12 +11,12 @@ import { Alert, Avatar, Badge, Button, DescriptionList, Lightbox, SkeletonText, 
 import { Panel } from '@/shared/ui/layout'
 import RichContent from '@/shared/ui/rich-text/RichContent'
 import { documentLabel } from '../model/company-documents'
+import CompanyLeaveSection from './CompanyLeaveSection'
 
 const sizeLabel = (size) => (size ? m.employer_company_size_employees({ size }) : '')
 const listValue = (field, value) => (Array.isArray(value) ? value.map((item) => companyValueLabel(field, item)).join(', ') : value) || ''
 const richValue = (html) => (html ? <RichContent html={html} /> : '')
 
-/** Nhãn của nút sửa theo yêu cầu đang mở (bổ sung giấy tờ, sửa và gửi lại, tạo mới…). */
 function editLabel(request) {
   if (request.documents.length) return m.employer_company_update_add_documents()
   if (request.inReview) return m.employer_company_request_in_review()
@@ -26,7 +26,6 @@ function editLabel(request) {
   return m.employer_company_update_create_request()
 }
 
-/** "Yêu cầu của tôi": trạng thái yêu cầu cập nhật gần nhất, nút sửa/tạo và rút yêu cầu. */
 function MyUpdateRequest({ request, onEdit }) {
   const { query, latest } = request
   const submittedAt = formatDateTime(latest?.submitted_at, { dateStyle: 'medium', fallback: '' })
@@ -80,11 +79,7 @@ function MyUpdateRequest({ request, onEdit }) {
   )
 }
 
-/**
- * Chế độ xem của công ty đang liên kết: một vùng thông báo (lỗi đồng bộ yêu cầu → giấy tờ bị trả
- * lại → `notice` của trang), yêu cầu cập nhật của tôi và hồ sơ công ty.
- */
-export default function LinkedCompanyPanel({ profile, request, notice, onEdit }) {
+export default function LinkedCompanyPanel({ profile, request, notice, onEdit, onRefresh }) {
   const company = profile.company
   const [viewing, setViewing] = useState(null)
   const images = (company.images || []).map((image) => ({ src: image.image_url, alt: m.employer_company_image_alt() }))
@@ -175,6 +170,7 @@ export default function LinkedCompanyPanel({ profile, request, notice, onEdit })
           />
         </div>
       </Panel>
+      <CompanyLeaveSection companyName={company.company_name} onLeft={onRefresh} />
       <Lightbox images={images} index={viewing} onIndexChange={setViewing} onClose={() => setViewing(null)} />
     </div>
   )

@@ -15,7 +15,6 @@ import { IconButton, LinkButton, Sheet } from '@/shared/ui/core'
 import '@/shared/ui/theme/workspace-utilities.css'
 import './employer-marketing.css'
 
-// Tiêu đề tab theo ngôn ngữ đang chọn; route-metadata giữ bản tiếng Việt làm mặc định.
 const META_TITLE_BY_PATH = {
   [employerMarketingPath('')]: m.marketing_meta_landing,
   [employerMarketingPath('/gioi-thieu')]: m.marketing_meta_about,
@@ -44,7 +43,6 @@ function NavLinks({ className, onNavigate }) {
   )
 }
 
-/** Hotline dạng chip: nhãn nhỏ phía trên số để người xem biết gọi để làm gì. */
 function HotlineChip({ phone }) {
   return (
     <SupportContact phone={phone} icon={false} className="mk-hotline">
@@ -88,7 +86,6 @@ export default function EmployerMarketingLayout() {
             <span className="mk-only-sm"><LanguageSwitcher /></span>
             <span className="mk-header__divider mk-only-md" aria-hidden />
             <span className="mk-header__auth mk-only-md">{authButtons(false)}</span>
-            {/* Điện thoại: lối đăng nhập luôn hiện, không phải mở menu mới thấy. */}
             {!isEmployer && (
               <span className="mk-below-md">
                 <LinkButton to={employerAppPath('/dang-nhap')} size="sm">{m.marketing_nav_login()}</LinkButton>

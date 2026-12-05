@@ -199,14 +199,11 @@ test('admin privacy data requests: tiles, filters, detail drawer, and decision w
   await expect(page.getByText('Nguyễn Minh An')).toBeVisible()
   await expect(page.getByText('Có 1 yêu cầu đã quá hạn xử lý nội bộ 72 giờ')).toBeVisible()
 
-  // Kiểm tra không tràn ngang trên mọi viewport (desktop / tablet / mobile)
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
   )
   expect(overflow).toBe(false)
 
-  // Mở drawer xem chi tiết và kiểm tra thông tin chủ thể + footprint. Yêu cầu chờ: hai quyết
-  // định hiện trên dòng, "Chi tiết" nằm trong menu ⋯.
   await page.getByTestId('admin-privacy-row-dsr_cand_1').getByRole('button', { name: 'Thao tác khác' }).click()
   await page.getByRole('menuitem', { name: 'Chi tiết' }).click()
   const drawer = page.getByRole('dialog', { name: /Chi tiết yêu cầu dữ liệu cá nhân/ })
@@ -218,7 +215,6 @@ test('admin privacy data requests: tiles, filters, detail drawer, and decision w
     '/quan-tri/tai-khoan/10000088',
   )
 
-  // Từ chối yêu cầu ngay từ drawer thông qua ActionDialog
   await drawer.getByRole('button', { name: 'Từ chối' }).click()
   const dialog = page.getByRole('dialog', { name: 'Từ chối yêu cầu dữ liệu cá nhân' })
   await expect(dialog).toBeVisible()
@@ -226,7 +222,6 @@ test('admin privacy data requests: tiles, filters, detail drawer, and decision w
   await dialog.getByRole('button', { name: 'Từ chối yêu cầu' }).click()
   await expect(dialog).toBeHidden()
 
-  // Đóng drawer và lọc sang tab Đã xử lý qua select trạng thái
   await drawer.getByRole('button', { name: 'Đóng' }).click()
   await expect(drawer).toBeHidden()
   await chooseSelectOption(page, page.getByRole('combobox', { name: 'Lọc trạng thái yêu cầu' }), 'Đã xử lý')

@@ -24,7 +24,6 @@ function firstText(...values) {
 
 const formatInteger = (value) => formatNumber(firstNumber(value), { maximumFractionDigits: 0 })
 
-// Chi phí nhà cung cấp tính bằng USD nên giữ cách viết "$0.0812" bất kể ngôn ngữ giao diện.
 const formatUsd = (value) => new Intl.NumberFormat('en-US', {
   currency: 'USD',
   maximumFractionDigits: 4,
@@ -108,14 +107,12 @@ function OverviewBody({ overview }) {
   )
 }
 
-/** Số liệu vận hành AI tạo tin tuyển dụng (nhóm cấu hình AI): kết quả 7/30 ngày, chi phí, hàng đợi. */
 export default function AiRuntimeOverview() {
   const query = useQuery({
     queryKey: aiRuntimeKeys.overview,
     queryFn: ({ signal }) => getAiRuntimeOverview({ signal }),
     select: asObject,
   })
-  // Làm mới lỗi vẫn giữ số liệu cũ, kèm cảnh báo phía trên.
   const overview = query.data ?? null
   const failed = query.isError
   const load = () => query.refetch()

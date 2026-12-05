@@ -11,12 +11,10 @@ function HeroStat({ icon, children }) {
   )
 }
 
-// Hiển thị gọn: bỏ giao thức, `www.` và dấu `/` cuối.
 function websiteLabel(url) {
   return url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')
 }
 
-/** `actions` là chỗ gắn nút của nền tảng (theo dõi công ty). */
 export default function CompanyHero({ profile, actions, titleAs: Title = 'h1' }) {
   const { identity, stats } = profile
   const industries = identity.industries || []

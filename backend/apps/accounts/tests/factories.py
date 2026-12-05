@@ -7,7 +7,6 @@ from django.urls import reverse
 from ..models import User
 from ..services.refresh_cookies import cookie_name
 
-# PNG 1x1 hợp lệ — dùng cho mọi test upload ảnh.
 PNG_BYTES = (
     b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01'
     b'\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89'

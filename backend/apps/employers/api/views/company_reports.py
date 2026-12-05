@@ -15,8 +15,6 @@ from .company_page import get_visible_company
 
 
 class CompanyReportCreateView(APIView):
-    # Signed-in candidates only: an anonymous report cannot be traced or
-    # deduplicated, and employers must not report their competitors.
     permission_classes = [IsCandidate]
     throttle_classes = with_account_write_cap(ScopedRateThrottle)
     throttle_scope = 'company_report'

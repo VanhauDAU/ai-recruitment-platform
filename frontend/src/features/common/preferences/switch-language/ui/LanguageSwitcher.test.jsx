@@ -73,7 +73,6 @@ describe('LanguageSwitcher', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Vẫn đổi ngôn ngữ' }))
     await waitFor(() => expect(mocks.changeLocale).toHaveBeenCalledWith('en'))
 
-    // Đã xác nhận trong app: trình duyệt không hỏi lại khi trang tải lại.
     const unload = new Event('beforeunload', { cancelable: true })
     window.dispatchEvent(unload)
     expect(unload.defaultPrevented).toBe(false)

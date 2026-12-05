@@ -11,7 +11,6 @@ import './admin-shell.css'
 
 const LISTBOX_ID = 'admin-palette-results'
 
-/** Nhóm cấu hình là tab trong một trang; đưa vào đây để vẫn tới được trong một bước. */
 function useSettingsDestinations(enabled) {
   const settings = useQuery({ queryKey: adminSettingsKeys.groups, queryFn: getAdminSettings, enabled, staleTime: 5 * 60_000 })
   return useMemo(() => (settings.data?.groups || []).map((group) => ({
@@ -22,10 +21,6 @@ function useSettingsDestinations(enabled) {
   })), [settings.data])
 }
 
-/**
- * Nhảy nhanh tới mọi trang quản trị (⌘K / Ctrl+K hoặc nút tìm trên thanh trên). `destinations` là
- * các mục lá của menu (`{ key, label, breadcrumb, href, badgeCount?, badgeOverdue? }`).
- */
 export default function AdminCommandPalette({ open, destinations, isSuperuser, onClose }) {
   const navigate = useNavigate()
   const [query, setQuery] = useState('')

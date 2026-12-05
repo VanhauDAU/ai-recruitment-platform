@@ -20,8 +20,6 @@ def active_skill_groups_queryset():
 def skill_lookup_queryset(params):
     queryset = Skill.objects.filter(is_active=True).select_related('group')
     if group := params.get('group'):
-        # A malformed id matches no group (as in the locations lookup) instead of
-        # reaching the ORM and failing with a 500.
         group_id = parse_int(group)
         queryset = queryset.filter(group_id=group_id) if group_id is not None else queryset.none()
     if search := params.get('search'):

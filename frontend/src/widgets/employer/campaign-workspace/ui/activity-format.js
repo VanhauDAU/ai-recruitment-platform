@@ -21,7 +21,6 @@ const REASON_LABELS = {
 }
 const capitalize = (text) => text.charAt(0).toLocaleUpperCase(getIntlLocale()) + text.slice(1)
 
-/** Gom hoạt động theo ngày địa phương, giữ thứ tự API (mới nhất trước). */
 export function groupByDay(activities) {
   const groups = new Map()
   activities.forEach((activity) => {

@@ -98,7 +98,6 @@ describe('CompanyProfileView', () => {
     expect(container.querySelector('.company-profile-website')).toHaveAttribute('href', 'https://fpt-software.com')
     expect(container.querySelector('.company-profile-website')).toHaveTextContent('fpt-software.com')
 
-    // `jobs`/`similar_companies` cần slot của nơi dùng; video thiếu URL nhúng chuẩn bị ẩn.
     expect(headings()).toEqual([
       'Giới thiệu công ty',
       'Phúc lợi',

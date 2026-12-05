@@ -6,7 +6,6 @@ import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
 import { Button, Dialog, Field, Input } from '@/shared/ui/core'
 
-/** Superuser đặt lại TOTP cho một admin (mất điện thoại), kèm lý do. */
 export default function ResetAdminMfaButton({ account, invalidateKey }) {
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState('')

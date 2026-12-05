@@ -5,7 +5,6 @@ import { cx } from '@/shared/lib/cx'
 import { formatNumber } from '@/shared/lib/format'
 import { Progress } from '@/shared/ui/core'
 
-// Lượt hiển thị chỉ có từ khi bắt đầu đo, nên phễu bắt đầu ở lượt xem khi tin chưa có số này.
 export default function JobEngagementTab({ job, applicants }) {
   const steps = [
     job.impression_count > 0 && {

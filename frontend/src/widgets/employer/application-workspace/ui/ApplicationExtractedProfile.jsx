@@ -12,7 +12,6 @@ const MESSAGES = {
 }
 const NOTE = 'm-0 mb-3.5 rounded-lg bg-subtle px-3 py-2 text-xs leading-relaxed text-fg-subtle'
 
-/** Hồ sơ trích xuất từ bản CV đã nộp, đặt cạnh CV gốc để đối chiếu. */
 export default function ApplicationExtractedProfile({ publicId }) {
   const profileQuery = useQuery({
     queryKey: applicationKeys.recruiterCvProfile(publicId),

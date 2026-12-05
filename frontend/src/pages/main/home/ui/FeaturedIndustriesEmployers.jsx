@@ -6,9 +6,6 @@ import { jobQueries } from '@/entities/job/job'
 import FeaturedEmployers from './FeaturedEmployers'
 import FeaturedIndustries from './FeaturedIndustries'
 
-// Section "Top ngành nghề" + "Nhà tuyển dụng nổi bật" trên trang chủ.
-// Thống kê dùng chung query key với MarketStats. Công ty nổi bật phải lấy từ
-// cùng public API với /cong-ty để không nhân bản eligibility/ranking ở trang chủ.
 export default function FeaturedIndustriesEmployers() {
   const navigate = useNavigate()
   const { data: stats = null } = useQuery({

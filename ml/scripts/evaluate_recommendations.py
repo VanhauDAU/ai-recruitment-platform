@@ -65,7 +65,7 @@ def system_rankings(path=None, *, manage=MANAGE, extra=(), intents=None):
     result = subprocess.run(
         command, input=json.dumps(intents) if intents is not None else None,
         capture_output=True, text=True, cwd=REPO_ROOT, check=True,
-    )  # fmt: skip
+    )
     return _rows(result.stdout)
 
 
@@ -89,7 +89,7 @@ def measure(rankings, manifest, specialization):
         relevant = {job for job, spec in specialization.items() if spec == facts['role_written']}
         if relevant:
             gains = [1 if job in relevant else 0 for job in ranking]
-            gains += [1] * len(relevant - set(ranking))  # tin đúng không được gợi ý xếp sau cùng
+            gains += [1] * len(relevant - set(ranking))
             precision.append(sum(gains[:5]) / 5)
             ideal = ndcg_at(sorted(gains, reverse=True), 10)
             ndcg.append(ndcg_at(gains, 10) if ideal else 0)
@@ -192,12 +192,12 @@ def main():
     semantic = f'`semantic-v1` (`{options.model_version}`)'
     report = 'recommendations' if options.model_version == BASE_MODEL else f'recommendations_{options.model_version}'
     manifest = json.loads(CV_MANIFEST.read_text(encoding='utf-8'))
-    codes_by_id = {value['job_public_id']: code for code, value in json.loads(JD_IMPORT_MAP.read_text(encoding='utf-8')).items()}  # fmt: skip
+    codes_by_id = {value['job_public_id']: code for code, value in json.loads(JD_IMPORT_MAP.read_text(encoding='utf-8')).items()}
     specialization = {job['code']: job['specialization'] for job in load_jobs()}
     rows = system_rankings(options.rankings, manage=options.manage)
     codes = sorted(code for code in rows if code in manifest)
 
-    def real_jobs(ids):  # chỉ tính 100 tin thật; 31 tin demo của seed bị bỏ khỏi danh sách
+    def real_jobs(ids):
         return [codes_by_id[job] for job in ids if job in codes_by_id]
 
     methods = {

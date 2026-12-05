@@ -13,7 +13,6 @@ const LABELS = {
   '🙏': m.connect_reaction_thanks,
 }
 
-/** Smiley button beside a bubble; opens the fixed reaction row. My current pick is pressed. */
 export function ReactionPicker({ message, onReact }) {
   const [open, setOpen] = useState(false)
   const trigger = (
@@ -45,7 +44,6 @@ export function ReactionPicker({ message, onReact }) {
   )
 }
 
-/** Reactions under a bubble; tapping it removes mine (when I can still react). */
 export function ReactionBadge({ message, peerName, onReact }) {
   const { my_reaction: mine, peer_reaction: peer } = message
   if (!mine && !peer) return null

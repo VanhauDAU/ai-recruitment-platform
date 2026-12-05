@@ -18,14 +18,6 @@ const TERMINAL_COPY = {
   rejected: { title: m.employer_workspace_decision_confirm_reject_title(), confirmText: m.employer_workspace_decision_rejected(), danger: true },
 }
 
-/**
- * Recruiter decisions on one application. The server delays the candidate
- * notice by a short undo window (15 s by default), so the decision toast
- * offers "Hoàn tác" for exactly that long. `decide(status, target)` also acts
- * on another application (a list row, a Kanban card) without its own hook.
- * `onInterview(target, moveOnly)` takes over a move to "Phỏng vấn": the owner opens the
- * interview form, and `moveOnly()` changes the status without a time ("đặt lịch sau").
- */
 export default function useApplicationDecision(application, candidateName, { onInterview } = {}) {
   const queryClient = useQueryClient()
   const { confirmationModal, requestConfirmation } = useConfirmAction()
@@ -38,7 +30,6 @@ export default function useApplicationDecision(application, candidateName, { onI
     )
     queryClient.invalidateQueries({ queryKey: applicationKeys.history(updated.public_id) })
     queryClient.invalidateQueries({ queryKey: applicationKeys.recruiterUnreadCount() })
-    // Status counts and Kanban columns move with the decision.
     queryClient.invalidateQueries({ queryKey: applicationKeys.recruiterSummary() })
     queryClient.invalidateQueries({ queryKey: applicationKeys.recruiterKanban() })
   }

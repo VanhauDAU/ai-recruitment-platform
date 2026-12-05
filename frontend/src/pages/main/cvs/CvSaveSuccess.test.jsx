@@ -73,7 +73,6 @@ describe('CV save success page', () => {
     expect(screen.getByText('Marketing Executive')).toBeInTheDocument()
     expect(screen.getByText('Rất phù hợp')).toBeInTheDocument()
     expect(screen.getByText('Khớp vị trí')).toBeInTheDocument()
-    // Không hiện điểm thành phần.
     expect(screen.queryByText('Khớp vị trí trên CV +24')).not.toBeInTheDocument()
     expect(screen.getByText('Ứng tuyển')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Chỉnh sửa/ })).toHaveAttribute('href', '/cv/cv_1/chinh-sua?mode=edit')

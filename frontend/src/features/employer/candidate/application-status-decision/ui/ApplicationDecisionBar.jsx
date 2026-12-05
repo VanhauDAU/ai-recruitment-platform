@@ -12,18 +12,12 @@ const DECISIONS = [
   { status: 'rejected', label: m.employer_workspace_decision_rejected(), Icon: CircleXIcon },
 ]
 
-/**
- * `pendingNotice` is the latest history row the recruiter may still undo
- * (`can_undo`): its notice has not reached the candidate yet. `onInterview` see
- * `useApplicationDecision`.
- */
 export default function ApplicationDecisionBar({ application, candidateName, pendingNotice, onInterview }) {
   const { confirmationModal, decide, deciding, refreshHistory, undo, undoing } = useApplicationDecision(
     application,
     candidateName,
     { onInterview },
   )
-  // Hidden the moment the window closes: the server would refuse the undo anyway.
   const undoSeconds = useUndoCountdown(pendingNotice?.deliver_at, refreshHistory)
   const canUndo = Boolean(pendingNotice) && undoSeconds > 0
   const allowed = application?.available_decisions || []

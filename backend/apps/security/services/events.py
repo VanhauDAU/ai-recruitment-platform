@@ -11,8 +11,6 @@ from common.http.request_context import current_request, request_fingerprint
 from ..domain import DEFAULT_SEVERITY, EventKind, hash_identifier
 from ..models import SecurityEvent
 
-# Throttle có thể chặn hàng trăm request/phút của cùng một nguồn: chỉ ghi lần
-# đầu trong mỗi cửa sổ, đủ để thấy ai bị chặn mà không tự làm phình bảng.
 _DEDUPE_SECONDS = {
     EventKind.THROTTLE_BLOCKED: 60,
     EventKind.ADMIN_PERMISSION_DENIED: 3,

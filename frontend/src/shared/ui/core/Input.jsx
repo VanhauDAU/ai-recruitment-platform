@@ -6,10 +6,6 @@ import { currentSkin } from '@/shared/ui/theme/skin'
 import { useFieldControlProps } from './field-context'
 import './control.css'
 
-/**
- * Ô nhập một dòng. `prefix`/`suffix` là nội dung cố định hai bên (icon, "VND"); `onClear`
- * hiện nút xóa khi có giá trị. Các prop còn lại đi thẳng vào thẻ `<input>`.
- */
 export default function Input({
   size = 'md',
   prefix,
@@ -52,7 +48,6 @@ export default function Input({
   )
 }
 
-/** Ô tìm kiếm: icon kính lúp, nút xóa; `onChange(value)` nhận chuỗi. */
 export function SearchInput({ value, onChange, placeholder = m.ui_search(), ...props }) {
   return (
     <Input
@@ -70,7 +65,6 @@ export function SearchInput({ value, onChange, placeholder = m.ui_search(), ...p
   )
 }
 
-/** Ô mật khẩu có nút hiện/ẩn; `visible` + `onVisibleChange` khi nơi dùng cần biết trạng thái. */
 export function PasswordInput({ visible: visibleProp, onVisibleChange, ...props }) {
   const [visibleState, setVisibleState] = useState(false)
   const visible = visibleProp ?? visibleState
@@ -78,7 +72,6 @@ export function PasswordInput({ visible: visibleProp, onVisibleChange, ...props 
     setVisibleState(next)
     onVisibleChange?.(next)
   }
-  // Cổng ứng viên giữ cách antd: icon chỉ trạng thái (mắt gạch khi đang ẩn); nơi khác icon chỉ hành động.
   const Icon = currentSkin() === 'candidate' ? (visible ? Eye : EyeOff) : (visible ? EyeOff : Eye)
   return (
     <Input
@@ -99,7 +92,6 @@ export function PasswordInput({ visible: visibleProp, onVisibleChange, ...props 
   )
 }
 
-/** Ô nhiều dòng; `maxLength` + `showCount` hiện bộ đếm ký tự. */
 export function Textarea({ rows = 4, showCount = false, className, invalid, disabled, id, ref, ...props }) {
   const field = useFieldControlProps({ id, invalid, disabled, ...props })
   const length = String(props.value ?? '').length

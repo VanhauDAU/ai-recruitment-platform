@@ -88,10 +88,7 @@ def _recent_jobs_applied_count():
     )
 
 
-# Nhóm trạng thái lọc được bằng một giá trị `status` (ô "Đã kết thúc").
 STATUS_GROUPS = {'closed': Application.TERMINAL_STATUSES}
-# Chỉ để lọc (không đếm trong `by_status`): `open` = hồ sơ chưa có kết quả, cho bộ chọn
-# "Đặt lịch cho hồ sơ nào?" của lịch phỏng vấn (ADR-0043).
 FILTER_GROUPS = {
     **STATUS_GROUPS,
     'open': tuple(
@@ -101,13 +98,16 @@ FILTER_GROUPS = {
 
 
 def _current_employer_applications(employer):
-    # Recruiters work on the current application only; replaced ones are history.
+    from apps.employers.models import recruiter_company_ids
+
     return Application.objects.filter(
-        job__posted_by=employer, is_current=True, recruiter_deleted_at__isnull=True
+        job__posted_by=employer,
+        job__company_id__in=recruiter_company_ids(employer),
+        is_current=True,
+        recruiter_deleted_at__isnull=True,
     )
 
 
-# Buổi hẹn còn hiệu lực (chờ trả lời, đã nhận, xin đổi giờ) — nhãn "PV 03/12 10:30".
 LIVE_INTERVIEW_STATUSES = (
     InterviewAppointment.Status.PROPOSED,
     InterviewAppointment.Status.ACCEPTED,
@@ -168,11 +168,9 @@ def _filter_employer_applications(
         queryset = queryset.filter(status=Application.Status.SUBMITTED)
     elif scope == 'unanswered':
         queryset = queryset.filter(status__in=Application.UNANSWERED_STATUSES)
-    # Bộ chọn "Đặt lịch cho hồ sơ nào?": chưa có / đã có lịch hẹn sắp tới.
     if interview in ('none', 'scheduled'):
         upcoming = _upcoming_interview_exists()
         queryset = queryset.filter(upcoming if interview == 'scheduled' else ~upcoming)
-    # Điểm phù hợp AI tối thiểu; hồ sơ chưa có điểm (đang chấm, không đồng ý) bị loại.
     if min_score := _score(min_score):
         score = application_match_annotations()['ai_match_score']
         queryset = queryset.alias(ai_score_floor=score).filter(ai_score_floor__gte=min_score)
@@ -283,7 +281,6 @@ def employer_applications_queryset(
                     candidate_id=OuterRef('candidate_id'),
                 )
             ),
-            # Ordinal of this submission for the candidate and job ("Lần N").
             submission_number=Subquery(
                 Application.objects.filter(
                     candidate_id=OuterRef('candidate_id'),
@@ -295,7 +292,6 @@ def employer_applications_queryset(
                 .values('total'),
                 output_field=IntegerField(),
             ),
-            # Trạng thái hiệu lực của tin (đang tuyển, hết hạn, đã đóng…) cho lịch sử ứng tuyển.
             job_effective_state=Subquery(
                 Job.objects.filter(pk=OuterRef('job_id'))
                 .annotate(state=job_effective_state_expression())
@@ -310,7 +306,6 @@ def employer_applications_queryset(
             recent_jobs_applied=Coalesce(
                 Subquery(_recent_jobs_applied_count(), output_field=IntegerField()), 0
             ),
-            # Số hồ sơ hiện tại của ứng viên vào các tin của chính NTD này ("Ứng tuyển N tin").
             candidate_open_jobs=Coalesce(
                 Subquery(
                     Application.objects.filter(
@@ -326,7 +321,6 @@ def employer_applications_queryset(
                 ),
                 1,
             ),
-            # Mức phù hợp do AI chấm trên bản CV đã nộp (chỉ hồ sơ ứng viên đồng ý).
             **application_match_annotations(),
         )
     )
@@ -342,7 +336,6 @@ def employer_applications_queryset(
         min_score=min_score,
     )
     if ordering == 'ai_match':
-        # Hồ sơ chưa có điểm (đang phân tích, không tham gia) đứng sau, theo ngày nộp.
         return queryset.order_by(F('ai_match_score').desc(nulls_last=True), '-applied_at', '-id')
     order_fields = {
         'oldest': 'applied_at',
@@ -369,7 +362,13 @@ def recruiter_application_history_queryset(application):
 
 def employer_application_queryset(employer):
     """Applications an employer is authorised to update."""
-    return Application.objects.filter(job__posted_by=employer, recruiter_deleted_at__isnull=True)
+    from apps.employers.models import recruiter_company_ids
+
+    return Application.objects.filter(
+        job__posted_by=employer,
+        job__company_id__in=recruiter_company_ids(employer),
+        recruiter_deleted_at__isnull=True,
+    )
 
 
 def admin_job_applications_queryset(job, *, params=None):
@@ -410,7 +409,11 @@ def admin_job_applications_queryset(job, *, params=None):
 
 def recruiter_application_snapshot_queryset(recruiter):
     """Snapshots are private to the recruiter who posted the job."""
-    return _snapshot_queryset(Q(job__posted_by=recruiter))
+    from apps.employers.models import recruiter_company_ids
+
+    return _snapshot_queryset(
+        Q(job__posted_by=recruiter, job__company_id__in=recruiter_company_ids(recruiter))
+    )
 
 
 def application_cv_reader_queryset(user):
@@ -443,9 +446,32 @@ def _snapshot_queryset(scope):
 def recruiter_review_links_queryset(application):
     return (
         ApplicationReviewLink.objects.filter(application=application)
-        .select_related('review', 'interview', 'recipient__recruiter_profile')
+        .select_related('review', 'interview')
         .order_by('-created_at', '-id')
     )
+
+
+def review_contacts(company_id, query='', limit=8):
+    """Người công ty từng mời chấm (gợi ý khi nhập email): mỗi email một dòng, tên và lần
+    mời gần nhất. Chỉ email đã được xác nhận (người nhận đã mở link hoặc đã gửi phiếu), nên
+    email gõ nhầm không bao giờ thành gợi ý."""
+    links = (
+        ApplicationReviewLink.objects.filter(application__job__company_id=company_id)
+        .filter(Q(last_opened_at__isnull=False) | Q(review__isnull=False))
+        .exclude(email='')
+    )
+    query = (query or '').strip()
+    if query:
+        links = links.filter(Q(email__icontains=query) | Q(reviewer_name__icontains=query))
+    contacts = {}
+    for name, email, created_at in links.order_by('-created_at').values_list(
+        'reviewer_name', 'email', 'created_at'
+    )[:200]:
+        if email not in contacts:
+            contacts[email] = {'name': name, 'email': email, 'last_invited_at': created_at}
+            if len(contacts) >= limit:
+                break
+    return list(contacts.values())
 
 
 def recruiter_reviews_queryset(application):

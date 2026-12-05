@@ -36,7 +36,6 @@ function KindGroup({ id, title, description, items, value, onChange, className }
   )
 }
 
-/** Hộp thêm kênh: chọn loại (ProCV tự đăng / bạn tự đăng) và đặt tên phân biệt. */
 export default function AddChannelDialog({ campaign, open, onClose, onCreated }) {
   const [suggested, setSuggested] = useState('')
   const channelsQuery = useCampaignChannels(open ? campaign.public_id : null)
@@ -50,7 +49,6 @@ export default function AddChannelDialog({ campaign, open, onClose, onCreated })
     setSuggested('')
     onClose()
   }
-  // Đổi loại thì gợi ý lại tên, trừ khi người dùng đã tự sửa tên.
   const pickKind = (kind, onChange) => {
     onChange(kind)
     const label = form.getValues('label')

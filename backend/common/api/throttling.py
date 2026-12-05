@@ -97,7 +97,6 @@ class AccountWriteRateThrottle(SimpleRateThrottle):
     """
 
     def __init__(self):
-        # Rate chọn theo từng request (scope thường hay scope admin) ở allow_request.
         pass
 
     def allow_request(self, request, view):
@@ -117,7 +116,6 @@ class AccountWriteRateThrottle(SimpleRateThrottle):
         return self.cache_format % {'scope': self.scope, 'ident': request.user.pk}
 
     def throttle_failure(self):
-        # Chỉ ghi scope + pk (không email/IP) để chỉnh mức khi diễn tập go-live.
         logger.warning('Account write throttled: scope=%s user=%s', self.scope, self.user_pk)
         return super().throttle_failure()
 

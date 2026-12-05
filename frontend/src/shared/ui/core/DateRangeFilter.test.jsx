@@ -6,7 +6,7 @@ import DateRangeFilter from './DateRangeFilter'
 import { dateRangeLabel, resolveDateRange } from './date-range-presets'
 
 describe('resolveDateRange', () => {
-  const today = new Date(2026, 2, 15) // 15/03/2026
+  const today = new Date(2026, 2, 15)
 
   it('turns relative presets into inclusive day ranges', () => {
     expect(resolveDateRange({ preset: 'today' }, today)).toEqual({ from: '2026-03-15', to: '2026-03-15' })
@@ -47,7 +47,6 @@ function Harness({ onChange }) {
 }
 
 describe('DateRangeFilter', () => {
-  // Lịch tải lười cùng react-day-picker: nạp trước để lần mở đầu không vượt thời gian chờ.
   beforeAll(() => import('./Calendar'))
 
   it('applies a preset only after OK and keeps the old value on cancel', async () => {

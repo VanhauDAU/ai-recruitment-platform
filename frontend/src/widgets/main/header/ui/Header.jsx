@@ -19,7 +19,6 @@ import { m } from '@/shared/config/i18n'
 const CV_EDITOR_PATH = /^\/cv\/[^/]+\/chinh-sua\/?$/
 
 function GuestActions({ mobile = false, compactMobile = false, onSelect, navigate }) {
-  // Đăng nhập chuyển sang trang /login.
   function handleLogin() {
     onSelect?.()
     navigate('/dang-nhap')
@@ -85,7 +84,6 @@ function MobileActions({ isAuthenticated, navigate, onClose, user }) {
   )
 }
 
-// Danh sách việc làm (kể cả theo địa điểm), không gồm trang chi tiết tin.
 const JOB_LIST_PATH = /^\/(viec-lam(\/tai\/[^/]+)?|jobs)\/?$/
 
 export default function Header({ editorMode = false }) {
@@ -97,9 +95,6 @@ export default function Header({ editorMode = false }) {
   const [openKey, setOpenKey] = useState(null)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [mobileKey, setMobileKey] = useState(null)
-  // Điện thoại: trang danh sách việc làm chỉ hiện header ở đầu trang (nhường chỗ cho
-  // kết quả); trang chi tiết giữ header luôn dính vì có nút quay lại. Desktop: ẩn khi
-  // cuộn xuống, hiện khi cuộn lên trên các trang việc làm.
   const isPhone = useMediaQuery('(max-width: 767.98px)')
   const isJobList = JOB_LIST_PATH.test(location.pathname)
   const headerVisible = useHideOnScroll(96, { topOnly: isPhone && isJobList })
@@ -116,14 +111,10 @@ export default function Header({ editorMode = false }) {
     || location.pathname.startsWith('/viec-lam/tai/')
     || (location.pathname.startsWith('/viec-lam/') && location.pathname !== '/viec-lam-da-luu')
     || location.pathname.includes('/tuyen-dung/')
-    // The CV editor has long, form-heavy pages. Hide the global sticky header
-    // while scrolling there so it cannot cover controls on small viewports.
     || CV_EDITOR_PATH.test(location.pathname)
   const isCvRoute = CV_EDITOR_PATH.test(location.pathname)
   const backFallback = editorMode ? null : detailBackFallback(location.pathname)
 
-  // `key === 'default'`: trang đầu tiên của phiên (link chia sẻ, tab mới) — không có
-  // trang trước trong app để lùi, về danh sách thay vì rời site.
   function goBack() {
     if (location.key === 'default') navigate(backFallback)
     else navigate(-1)
@@ -133,7 +124,6 @@ export default function Header({ editorMode = false }) {
   function handleItem(item) {
     setOpenKey(null)
     setMobileOpen(false)
-    // Trang cần đăng nhập: khách mở popup tại chỗ thay vì bị đá về /login.
     if (item.requiresAuth && !isAuthenticated) promptLogin(() => navigate(item.to))
     else navigate(item.to)
   }
@@ -151,10 +141,8 @@ export default function Header({ editorMode = false }) {
             <LineIcon name="arrowLeft" />
           </button>
         )}
-        {/* Điện thoại chỉ dùng logo biểu tượng để chừa chỗ cho nút Danh mục và các icon. */}
         <BrandLogo variant="mark" className="shrink-0 cursor-pointer md:hidden" imageClassName="h-8 w-8" />
         <BrandLogo variant="full" className="shrink-0 cursor-pointer whitespace-nowrap max-md:hidden" imageClassName="h-9 max-w-[190px]" />
-        {/* Trình chỉnh sửa CV trên điện thoại cần chỗ cho chuông, tin nhắn, avatar. */}
         {!editorMode && <button
           type="button"
           aria-label={m.candidate_header_open_categories()}

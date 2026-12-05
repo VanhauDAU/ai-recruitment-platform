@@ -10,11 +10,9 @@ import unicodedata
 from dataclasses import dataclass
 
 EARTH_RADIUS_KM = 6371.0088
-COORDINATE_DECIMALS = 3  # ~110 m: candidate origins are rounded to this before querying
+COORDINATE_DECIMALS = 3
 
-# Mainland + islands of Vietnam, padded slightly. Used to reject points that are
-# obviously elsewhere (geocoder mismatch, a pin dropped in the sea, a VPN location).
-VN_BOUNDS = (7.0, 102.0, 23.5, 117.9)  # (south, west, north, east)
+VN_BOUNDS = (7.0, 102.0, 23.5, 117.9)
 
 
 @dataclass(frozen=True)
@@ -60,9 +58,6 @@ def normalize_geocode_key(*parts):
     text = text.replace('đ', 'd').replace('Đ', 'D')
     text = ''.join(c for c in unicodedata.normalize('NFD', text) if not unicodedata.combining(c))
     return re.sub(r'\s+', ' ', text).strip().lower()[:500]
-
-
-# ─── Polygon centroids (used offline to build ward/province centres) ───
 
 
 def _ring_area_centroid(ring):

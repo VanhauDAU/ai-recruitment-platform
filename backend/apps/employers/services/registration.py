@@ -52,8 +52,6 @@ def register_employer(validated_data):
     account_data.pop('terms_accepted', None)
     account_data['terms_accepted'] = True
 
-    # `except` phải nằm NGOÀI atomic: bên trong block đang hỏng, mọi truy vấn
-    # tiếp theo (kể cả việc dựng response lỗi) đều bị từ chối.
     try:
         with transaction.atomic():
             user = User.objects.create_user(
@@ -63,10 +61,6 @@ def register_employer(validated_data):
             )
             recruiter = complete_registration_profile(user, account_data)
     except IntegrityError as error:
-        # Giữa lúc serializer kiểm tra email trống và lúc ghi vào DB có một cửa
-        # sổ: hai đơn đăng ký song song cùng email đều qua được validator rồi
-        # mới đụng uniq_users_email_role_lower. Đây vẫn là lỗi nhập liệu của
-        # người dùng, không phải sự cố hệ thống.
         raise ValidationError(
             {'email': _('Email này đã được sử dụng cho một tài khoản nhà tuyển dụng.')}
         ) from error

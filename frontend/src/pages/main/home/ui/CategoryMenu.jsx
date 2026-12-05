@@ -32,7 +32,6 @@ export default function CategoryMenu({ categories, banner }) {
       className="flex flex-col md:flex-row bg-white rounded-lg border border-gray-200 overflow-hidden md:min-h-[360px]"
       onMouseLeave={() => setActiveId(null)}
     >
-      {/* Cột 1: NHÓM NGHỀ */}
       <div className="w-full md:w-64 shrink-0 md:border-r border-gray-100 flex flex-col">
         <ul className="flex-1 py-2">
           {pageParents.map((p) => (
@@ -66,8 +65,6 @@ export default function CategoryMenu({ categories, banner }) {
         )}
       </div>
 
-      {/* Cột 2 + 3: NGHỀ | VỊ TRÍ CHUYÊN MÔN (hiện khi hover nhóm nghề, chỉ desktop).
-          Mobile không có hover nên carousel luôn hiện, đặt lên trên danh sách nhóm nghề. */}
       <div className="order-first md:order-none flex flex-1 flex-col min-w-0">
         {activeId != null && (
           <div className="hidden md:flex flex-1 flex-col">

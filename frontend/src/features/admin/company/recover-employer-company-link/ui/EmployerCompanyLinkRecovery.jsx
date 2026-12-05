@@ -16,7 +16,6 @@ import ReasonField from '@/shared/ui/confirm-action/ReasonField'
 import useImpactConfirmation from '@/shared/ui/confirm-action/use-impact-confirmation'
 import { Alert, Button } from '@/shared/ui/core'
 
-// What already took effect for the company, with the step that undoes it.
 const BLOCKER_LABELS = {
   COMPANY_OWNER_WITH_MEMBERS: 'Là quản lý công ty còn thành viên khác: chuyển quyền quản lý trước',
   ACTIVE_JOBS_EXIST: 'Còn tin đang tuyển: đóng các tin trước',
@@ -24,7 +23,6 @@ const BLOCKER_LABELS = {
   HANDOVER_REQUIRED: m.admin_company_unlink_handover_required(),
 }
 
-// Proof of representing this company: withdrawn together with the link.
 const WITHDRAWAL_LABELS = {
   VERIFICATION_CASE: 'Hồ sơ xác thực, kể cả đã duyệt (về trạng thái nháp)',
   VERIFICATION_DOCUMENTS: 'Giấy tờ xác thực của công ty này',
@@ -65,13 +63,19 @@ export default function EmployerCompanyLinkRecovery({ publicId, company }) {
   }
   const impact = impactState.impact
   const notes = (impact?.withdrawals || []).map((code) => `Tự rút: ${WITHDRAWAL_LABELS[code] || code}`)
+  if (impact?.resource_resolution === 'handover_to_owner' && impact.default_receiver_name) {
+    notes.unshift(m.admin_company_unlink_auto_handover({ name: impact.default_receiver_name }))
+  } else if (impact?.resource_resolution === 'close_open') {
+    notes.unshift(m.admin_company_unlink_auto_close())
+  }
   if (impact?.counts.active_compliance_holds) {
     notes.push('Compliance hold vẫn giữ trên tài khoản cho đến khi được duyệt xác thực lại')
   }
   const facts = impact ? [
-    { label: 'Tin đang tuyển', value: impact.counts.active_jobs, tone: impact.counts.active_jobs ? 'danger' : undefined },
-    { label: 'Chiến dịch chưa kết thúc', value: impact.counts.open_campaigns, tone: impact.counts.open_campaigns ? 'danger' : undefined },
-    { label: 'Thành viên khác', value: impact.counts.other_members },
+    { label: m.admin_company_unlink_total_jobs(), value: impact.counts.company_jobs ?? 0 },
+    { label: 'Tin đang tuyển', value: impact.counts.active_jobs },
+    { label: 'Chiến dịch chưa kết thúc', value: impact.counts.open_campaigns },
+    { label: 'Thành viên khác', value: impact.counts.other_members, tone: impact.blockers?.includes('COMPANY_OWNER_WITH_MEMBERS') ? 'danger' : undefined },
   ] : []
 
   return (
@@ -81,7 +85,7 @@ export default function EmployerCompanyLinkRecovery({ publicId, company }) {
         title="Gỡ khỏi công ty"
         action={<Button danger size="sm" icon={<UnlinkIcon aria-hidden />} onClick={() => setOpen(true)}>Gỡ liên kết</Button>}
       >
-        Cần đóng tin đang tuyển và chiến dịch trước. Xác thực với công ty này sẽ bị rút.
+        {m.admin_company_unlink_summary()}
       </Alert>
       <ActionDialog
         form={form}

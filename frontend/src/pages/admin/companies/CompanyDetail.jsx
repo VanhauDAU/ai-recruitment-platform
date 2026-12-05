@@ -11,7 +11,6 @@ import { AdminCompanyDetail } from '@/widgets/admin/company-directory'
 export default function CompanyDetail() {
   const { publicId } = useParams()
   const origin = useLocation().state?.origin
-  // Chỉ quay về trang quản trị mà danh sách đã ghi lại (giữ bộ lọc); còn lại về danh bạ công ty.
   const safeOrigin = origin?.pathname?.startsWith(adminPath('/')) ? origin : null
   const query = useQuery({
     queryKey: adminCompanyKeys.detail(publicId),

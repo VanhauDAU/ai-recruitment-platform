@@ -35,7 +35,6 @@ function areasOf(groups) {
   }, [])
 }
 
-/** Menu nhóm chia khu bên trái (desktop) / dải chip cuộn ngang (màn hẹp); số = mục khớp tìm kiếm. */
 export default function SettingsGroupNav({ groups, activeKey, dirtyGroups, errorGroups, counts, onSelect }) {
   return (
     <nav

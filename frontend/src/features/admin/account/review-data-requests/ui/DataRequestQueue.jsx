@@ -31,7 +31,6 @@ import DataRequestDecisionDialog from './DataRequestDecisionDialog'
 import DataRequestDetailSheet from './DataRequestDetailSheet'
 import DataRequestToolbar from './DataRequestToolbar'
 
-// Ô "Quá hạn" là lọc thời hạn trong trạng thái chờ; các ô còn lại là trạng thái.
 const TILES = [
   { key: 'pending', icon: ClockIcon, label: m.admin_privacy_status_pending, count: 'pending', set: { status: '', sla: '' } },
   { key: 'overdue', icon: TriangleAlertIcon, label: m.admin_privacy_tile_overdue, count: 'overdue', set: { status: '', sla: 'overdue' } },
@@ -40,7 +39,6 @@ const TILES = [
   { key: 'all', icon: ShieldCheckIcon, label: m.admin_privacy_tile_all, count: 'total', set: { status: 'all', sla: '' } },
 ]
 
-/** Hàng chờ yêu cầu xóa tài khoản / xuất dữ liệu; bộ lọc, sắp xếp và trang nằm trên URL. */
 export default function DataRequestQueue() {
   const location = useLocation()
   const queryClient = useQueryClient()
@@ -79,7 +77,6 @@ export default function DataRequestQueue() {
   const summary = summaryQuery.data
   const selectedIndex = rows.findIndex((row) => row.public_id === selectedId)
   const openDecision = (row, action) => setDecision({ open: true, row, action })
-  // Giữ dòng đang xử lý khi đóng để nội dung không mất giữa hiệu ứng đóng.
   function closeDecision() {
     setDecision((current) => ({ ...current, open: false }))
   }

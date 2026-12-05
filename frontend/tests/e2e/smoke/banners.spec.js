@@ -56,7 +56,6 @@ test('home carousel shows admin banners on desktop and phone', { tag: '@responsi
   await expect(carousel).toBeVisible()
   await expect(carousel.getByRole('link', { name: 'Banner Ánh Dương' })).toHaveAttribute('href', '/viec-lam?search=ngan-hang')
 
-  // Header dính và lớp cookie có thể che chấm điều hướng trên điện thoại.
   await carousel.getByRole('button', { name: 'Chuyển đến banner 2' }).dispatchEvent('click')
   await expect(carousel.getByRole('link', { name: 'Xem 12 việc làm' })).toHaveAttribute('href', '/cong-ty/anh-duong?tab=viec-lam')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)

@@ -20,7 +20,6 @@ WEEKDAY_LABELS = {
     7: 'Chủ nhật',
 }
 
-# key, label, kind (text | date | rich | list), sensitive
 SNAPSHOT_FIELDS = (
     ('title', gettext_lazy('Tiêu đề tin'), 'text', False),
     ('description', gettext_lazy('Mô tả công việc'), 'rich', False),

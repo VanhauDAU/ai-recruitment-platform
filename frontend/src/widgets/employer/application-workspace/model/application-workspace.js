@@ -2,10 +2,8 @@ import { applicationKeys, RECRUITER_APPLICATION_STATUS_LABELS } from '@/entities
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 
-// `comments` là tên cũ của `reviews`, vẫn nhận từ link đã gửi.
 export const DRAWER_TABS = ['info', 'ai', 'history', 'reviews', 'comments', 'interviews']
 
-// Ô trạng thái: 6 ô như các danh sách khác; "Đã kết thúc" gộp nhận việc, không phù hợp, đã rút.
 export const STATUS_TILES = [
   { key: 'all', value: '', label: m.employer_workspace_app_tile_all() },
   { key: 'submitted', value: 'submitted', label: m.employer_workspace_app_tile_new() },
@@ -15,16 +13,12 @@ export const STATUS_TILES = [
   { key: 'closed', value: 'closed', label: m.employer_workspace_app_tile_closed() },
 ]
 
-// Thứ tự hồ sơ của API (`newest` mặc định, `oldest`, `name`, `ai_match`) ↔ trạng thái sắp
-// xếp theo cột của DataTable. Cột ngày đổi qua lại mới ↔ cũ; cột tên chỉ tăng, cột phù hợp
-// chỉ giảm (API không có chiều ngược lại), bấm lần nữa về mặc định.
 const TABLE_ORDERING = { oldest: 'applied_at', name: 'candidate', ai_match: '-ai_match' }
 
 export function tableOrdering(apiOrdering) {
   return TABLE_ORDERING[apiOrdering] || '-applied_at'
 }
 
-/** Ô "Sắp xếp" khi không có tiêu đề cột để bấm (điện thoại, Kanban); `ai_match` chỉ khi bật xếp hạng AI. */
 export function sortOptions(rankingEnabled) {
   return [
     { value: 'newest', label: m.employer_workspace_app_sort_newest() },
@@ -38,19 +32,12 @@ export function apiOrdering(next, current) {
   if (next === 'applied_at') return 'oldest'
   if (next === 'candidate') return 'name'
   if (next === 'ai_match' || next === '-ai_match') return 'ai_match'
-  // Bỏ sắp xếp ngày (đang mới nhất) thì chuyển sang cũ nhất, để cột ngày luôn bấm được.
   if (next === '' && current === '-applied_at') return 'oldest'
   return ''
 }
 
-// Bộ lọc mà tab CV ứng tuyển của chiến dịch cũng có; "Đã kết thúc" (`closed`) chỉ trang này có.
 const CAMPAIGN_TAB_FILTERS = ['job', 'status', 'scope', 'q', 'ordering']
 
-/**
- * Nút quay lại khi trang hồ sơ mở từ một chiến dịch hoặc một tin (`?campaign=` / `?job=`); mở
- * từ menu thì là hộp thư gốc, không có nút quay lại. Chiến dịch là phạm vi ngoài (`job` khi đó
- * là bộ lọc trong chiến dịch) nên thắng, và tab CV của chiến dịch nhận lại bộ lọc đang xem.
- */
 export function scopeBack(filters) {
   const { job, campaign } = filters
   if (campaign) {
@@ -66,10 +53,8 @@ export function scopeBack(filters) {
   return null
 }
 
-// Cột Kanban theo thứ tự quy trình; hồ sơ ứng viên đã rút không có cột.
 export const KANBAN_COLUMNS = ['submitted', 'viewed', 'shortlisted', 'interviewed', 'accepted', 'rejected']
 
-// Các bước hồ sơ đi qua và mốc thời gian ghi nhận bước đó.
 const STEPS = [
   ['submitted', 'applied_at'],
   ['viewed', 'viewed_at'],
@@ -78,14 +63,9 @@ const STEPS = [
   ['accepted', 'accepted_at'],
 ]
 
-/**
- * Bước của thanh tiến trình: `done` đã qua (có mốc), `current` là trạng thái hiện tại,
- * `todo` chưa tới. Hồ sơ không phù hợp hoặc đã rút dừng ở bước xa nhất đã qua.
- */
 export function statusSteps(application) {
   const status = application?.status
   const currentIndex = STEPS.findIndex(([step]) => step === status)
-  // Lần nộp cũ chỉ có `furthest_stage` (bước xa nhất đã tới) thay cho từng mốc.
   const reached = STEPS.findIndex(([step]) => step === application?.furthest_stage)
   return STEPS.map(([step, field], index) => {
     const at = application?.[field] || null
@@ -95,7 +75,6 @@ export function statusSteps(application) {
   })
 }
 
-/** A recruiter row of `publicId` from any cached list page or Kanban column. */
 export function findCachedApplication(queryClient, publicId) {
   for (const [, data] of queryClient.getQueriesData({ queryKey: applicationKeys.recruiterLists() })) {
     const pages = data?.pages || [data]
@@ -117,7 +96,6 @@ export function documentFromVersion(version) {
   }
 }
 
-/** NTD còn nhắn tin được với ứng viên (Connect bật, hồ sơ chưa rút/loại, ứng viên chưa bị chặn). */
 export function canMessageCandidate(application, connectEnabled) {
   return connectEnabled
     && Boolean(application)
@@ -125,12 +103,10 @@ export function canMessageCandidate(application, connectEnabled) {
     && !application.candidate_blocked
 }
 
-/** Tên hiển thị của ứng viên trong một hồ sơ. */
 export function candidateNameOf(application) {
   return application?.candidate_name || application?.candidate_email || m.employer_workspace_app_candidate_fallback()
 }
 
-/** The decision the recruiter can still undo: its notice has not been delivered. */
 export function pendingNoticeOf(history = []) {
   const row = history.find((item) => item.can_undo)
   return row ? { deliver_at: row.candidate_notice.deliver_at } : null

@@ -8,12 +8,6 @@ import { useRefreshReviews } from '../model/use-application-reviews'
 const ScreeningReviewsDialog = lazy(() => import('./ScreeningReviewsDialog'))
 const TONES = Object.fromEntries(REVIEW_RECOMMENDATIONS.map((item) => [item.value, item.tone]))
 
-/**
- * Thẻ "Sàng lọc hồ sơ" của tab Đánh giá: số liệu của mọi phiếu sàng lọc, rồi một dải riêng
- * cho phiếu của người phụ trách (chấm / sửa ngay). `screening` là khối cùng tên của API phiếu.
- * Popup chi tiết do nơi dùng giữ (`detailsOpen`, `onDetailsChange`) để mở được từ thông báo
- * hoặc ngay sau khi mời đánh giá.
- */
 export default function ScreeningReviewRow({ publicId, candidateName, screening, detailsOpen = false, onDetailsChange }) {
   const [scoring, setScoring] = useState(false)
   const refresh = useRefreshReviews(publicId)

@@ -26,7 +26,6 @@ from apps.realtime.services import notify_admin_queue
 
 QUEUE_BY_MODEL = {
     EmployerVerificationCase: 'recruiter_verification',
-    # Re-uploaded documents keep an already reviewed case in the queue.
     CompanyDocument: 'recruiter_verification',
     CompanyDomainClaim: 'domain_verification',
     CompanyUpdateRequest: 'company_updates',
@@ -37,8 +36,6 @@ QUEUE_BY_MODEL = {
     DataSubjectRequest: 'privacy_requests',
     AdminInvitation: 'admin_invitations',
 }
-# Jobs are saved for many reasons; only these fields move one in or out of
-# the resubmission queue.
 JOB_QUEUE_FIELDS = frozenset({'moderation_hold', 'moderation_resubmitted_at'})
 
 
@@ -51,7 +48,6 @@ def _job_saved(sender, instance, created, raw=False, update_fields=None, **kwarg
     if raw or created:
         return
     if update_fields is None:
-        # A full save cannot tell what changed; only a held job can be queued.
         relevant = instance.moderation_hold != Job.ModerationHold.NONE
     else:
         relevant = not JOB_QUEUE_FIELDS.isdisjoint(update_fields)

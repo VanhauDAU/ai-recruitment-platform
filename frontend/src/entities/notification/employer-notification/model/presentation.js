@@ -1,4 +1,3 @@
-// Tone of an event for icons and badges; anything unlisted is informational.
 const EVENT_TONES = {
   verification_approved: 'success',
   company_page_editor_granted: 'success',
@@ -27,7 +26,6 @@ const EVENT_TONES = {
   flash_badge_lost: 'danger',
 }
 
-// Lời mời chấm dẫn sang trang chấm riêng (`/d/<mã>`): mở tab mới để không rời workspace.
 const NEW_TAB_EVENTS = new Set(['application_review_requested', 'interview_review_requested'])
 
 export function employerNotificationOpensInNewTab(eventType) {

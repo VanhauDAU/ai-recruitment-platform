@@ -177,7 +177,6 @@ function Formula({ health, campaign }) {
   )
 }
 
-/** Tab Sức khỏe: trạng thái so với chỉ tiêu, cảnh báo cần xử lý, tốc độ phản hồi, phễu, ngân sách, xu hướng. */
 export default function CampaignHealthPanel({ campaign }) {
   const query = useQuery({ queryKey: campaignKeys.health(campaign.public_id), queryFn: () => getCampaignHealth(campaign.public_id) })
   return (

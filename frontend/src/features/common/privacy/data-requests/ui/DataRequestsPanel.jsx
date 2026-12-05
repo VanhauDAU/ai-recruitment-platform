@@ -32,10 +32,6 @@ function RightCard({ icon, title, description, children }) {
   )
 }
 
-/**
- * Quyền xuất dữ liệu và xóa tài khoản (Luật 91/2025/QH15) — dùng ở cả cổng ứng viên và NTD.
- * `heading={false}` khi nơi dùng đã đặt tiêu đề cho khối.
- */
 export default function DataRequestsPanel({ heading = true }) {
   const queryClient = useQueryClient()
   const query = useQuery({ queryKey: dataRequestKeys.mine, queryFn: listMyDataRequests })

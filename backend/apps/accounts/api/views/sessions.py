@@ -47,9 +47,6 @@ class SessionListView(APIView):
         tags=['auth'],
     )
     def get(self, request):
-        # Mặc định giữ nguyên hợp đồng cũ (chỉ phiên còn hiệu lực).
-        # `?scope=history` trả thêm phiên đã thu hồi/hết hạn cho màn hình nhật ký
-        # đăng nhập — chỉ có dữ liệu từ khi AuthSession được đưa vào.
         if request.query_params.get('scope') == 'history':
             sessions = auth_session_history(request.user)
         else:

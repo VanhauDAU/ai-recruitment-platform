@@ -33,7 +33,6 @@ function Header() {
   )
 }
 
-// Ứng viên tắt gợi ý bằng AI: danh sách vẫn hiện nhưng không đọc CV, mời bật lại.
 function AiOffNotice({ strategy }) {
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between">

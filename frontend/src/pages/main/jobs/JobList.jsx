@@ -60,7 +60,6 @@ export default function JobList() {
     rankingSeed,
   })
 
-  // Thanh tìm kiếm sticky né header (header tự ẩn khi cuộn xuống); sidebar dính ngay dưới nó.
   const headerVisible = useHideOnScroll()
   const searchTop = headerVisible ? 64 : 0
   const sidebarTop = searchTop + 76
@@ -80,15 +79,11 @@ export default function JobList() {
   const categoryFilter = useCategoryFilter({ categories, selectedCategories, setCommaParam: filters.setCommaParam })
   const { groups } = categoryFilter
 
-  // "Khám phá nhanh" là lối vào duyệt việc, không phải một phần của kết quả:
-  // ẩn khi user đã gõ từ khoá (đã biết rõ muốn gì), còn lọc theo địa điểm/ngành
-  // vẫn là duyệt nên giữ lại. Không có ngành nghề nào thì cũng không có gì để gợi ý.
   const showQuickExplore = !searchParamKeyword && (sidebarLoading || groups.length > 0)
   const shortcuts = useShortcutScroller(`${showQuickExplore}|${sidebarLoading}|${groups.length}`)
 
   const didYouMean = useDidYouMean({ keyword: searchParamKeyword, searchBy, empty: !loading && results.length === 0 })
 
-  // Dropdown gợi ý là UI cục bộ của trang: đóng nó mỗi khi một tìm kiếm được chạy.
   function runSearch(nextKeyword, by) {
     setDropdownOpen(false)
     filters.runSearch(nextKeyword, by)
@@ -110,7 +105,6 @@ export default function JobList() {
   const saving = useJobListSaving({ filters, provinces, selectedLocationGroups })
   const heading = useJobListHeading({ categories, count, loading, searchParams, selectedCategories, selectedLocationGroups })
 
-  // Khối chèn giữa danh sách: banner, "Ứng viên cũng tìm kiếm" và gợi ý phường/xã (xem lib/result-inserts).
   const relatedTerms = useMemo(
     () => relatedSearchTerms(categories, selectedCategories),
     [categories, selectedCategories],
@@ -129,7 +123,6 @@ export default function JobList() {
     ? [...searchParams.keys()].filter((key) => !['search', 'search_by', 'page', 'ordering'].includes(key)).length
     : 0
 
-  // Dùng lại cho cả cột dính (desktop) và drawer lọc (mobile).
   const filterSidebar = (
     <JobFilterSidebar
       categoryCheckState={categoryFilter.checkState}

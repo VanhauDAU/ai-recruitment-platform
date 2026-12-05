@@ -11,7 +11,6 @@ const STEP = 1.25
 const RENDER_IDLE_MS = 160
 const clamp = (value) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value))
 
-// pdf.js chỉ nạp khi mở CV tải lên; bản legacy chạy được cả Safari cũ trên iPhone.
 async function openPdf(blob) {
   const [pdfjs, worker] = await Promise.all([
     import('pdfjs-dist/legacy/build/pdf.mjs'),
@@ -48,11 +47,6 @@ function PdfPage({ doc, number, width, renderWidth }) {
   return <canvas ref={canvasRef} className="cv-pages__page" style={{ width, height: width * ratio }} />
 }
 
-/**
- * CV tải lên (PDF, hoặc DOCX máy chủ đã đổi sang PDF) vẽ bằng pdf.js: mặc định vừa bề rộng
- * khung trên mọi màn hình, phóng to tới 300% bằng nút, chụm hai ngón hoặc Ctrl/⌘ + cuộn.
- * Thay cho trình xem PDF của trình duyệt ở nơi cần vừa khung trên điện thoại.
- */
 export default function UploadedCvPages({ publicId, shareToken, source, title, className = '', style }) {
   const { data: blob, isError } = useUploadedCvFile({ publicId, shareToken, source })
   const viewportRef = useRef(null)
@@ -68,7 +62,6 @@ export default function UploadedCvPages({ publicId, shareToken, source, title, c
     if (!blob) return undefined
     let alive = true
     let opened = null
-    // pdfjs 6: giải phóng tài liệu (và worker) qua `loadingTask`, PDFDocumentProxy không còn destroy().
     openPdf(blob).then((pdf) => {
       opened = pdf
       if (alive) setDoc(pdf)
@@ -93,13 +86,11 @@ export default function UploadedCvPages({ publicId, shareToken, source, title, c
     return () => observer.disconnect()
   }, [doc])
 
-  // Vẽ lại độ nét khi ngừng thu phóng; trong lúc chụm chỉ giãn canvas bằng CSS cho mượt.
   useEffect(() => {
     const timer = setTimeout(() => setRenderWidth(width), renderWidth ? RENDER_IDLE_MS : 0)
     return () => clearTimeout(timer)
   }, [width, renderWidth])
 
-  // Giữ điểm giữa khung đứng yên khi đổi mức thu phóng.
   useLayoutEffect(() => {
     const element = viewportRef.current
     const ratio = zoom / previousZoom.current
@@ -146,7 +137,6 @@ export default function UploadedCvPages({ publicId, shareToken, source, title, c
     }
   }, [doc])
 
-  // Vùng có tên ở mọi trạng thái để trình đọc màn hình và kiểm thử tìm được khung CV.
   const frame = { role: 'region', 'aria-label': title || m.ui_cv_uploaded(), style }
   if (isError || failed) {
     return <div {...frame} className={`cv-pages cv-pages--state ${className}`}>{m.ui_cv_file_failed()}</div>

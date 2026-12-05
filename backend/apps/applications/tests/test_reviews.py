@@ -94,7 +94,6 @@ class ApplicationReviewLinkTests(APITestCase):
         self.assertEqual(len(stored.token_hash), 64)
         listing = self.client.get(self.url('recruiter-application-review-links'))
         self.assertEqual(listing.data[0]['status'], 'active')
-        # Người phụ trách sao chép lại được đúng link; link bị thu hồi thì không còn URL.
         self.assertTrue(listing.data[0]['url'].endswith(f'/d/{token}'))
         self.client.post(self.url('recruiter-application-review-link-revoke', link['public_id']))
         listing = self.client.get(self.url('recruiter-application-review-links'))
@@ -138,6 +137,40 @@ class ApplicationReviewLinkTests(APITestCase):
         self.assertIn('outsiders', duplicate.data)
         self.assertEqual(ApplicationReviewLink.objects.count(), 3)
 
+    def test_one_outsider_email_keeps_one_link_and_is_only_resent_on_request(self):
+        endpoint = self.url('recruiter-application-review-links')
+        with patch('apps.applications.services.reviews.enqueue_review_link_email') as emailed:
+            first = self.client.post(
+                endpoint, {'reviewer_name': 'Anh Hùng', 'email': 'hung@partner.vn'}, format='json'
+            )
+            again = self.client.post(
+                endpoint, {'reviewer_name': 'anh hùng', 'email': 'HUNG@partner.vn'}, format='json'
+            )
+            self.assertEqual(emailed.call_count, 1)
+        self.assertTrue(first.data['results'][0]['created'])
+        self.assertFalse(again.data['results'][0]['created'])
+        self.assertEqual(ApplicationReviewLink.objects.count(), 1)
+        link_id = again.data['results'][0]['link']['public_id']
+
+        with patch('apps.applications.services.reviews.enqueue_review_link_email') as emailed:
+            sent = self.client.post(self.url('recruiter-application-review-link-send', link_id))
+            self.assertEqual(sent.status_code, 204, getattr(sent, 'data', None))
+            self.assertEqual(emailed.call_count, 1)
+
+        ApplicationReviewLink.objects.update(emailed_at=timezone.now())
+        resent = self.client.post(self.url('recruiter-application-review-link-send', link_id))
+        self.assertEqual(resent.status_code, 400)
+
+        # Gợi ý chỉ lấy email đã được xác nhận là thật (đã mở link hoặc đã chấm), để email gõ
+        # nhầm không bám mãi trong danh sách.
+        contacts = reverse('recruiter-review-contacts')
+        self.assertEqual(self.client.get(contacts, {'q': 'hùng'}).data, [])
+        ApplicationReviewLink.objects.update(last_opened_at=timezone.now())
+        found = self.client.get(contacts, {'q': 'hùng'})
+        self.assertEqual([row['email'] for row in found.data], ['hung@partner.vn'])
+        self.login(self.outsider)
+        self.assertEqual(self.client.get(contacts).data, [])
+
     def test_legacy_long_token_still_opens(self):
         from ..services.reviews import _derived_token, _token_hash, link_token
 
@@ -158,7 +191,6 @@ class ApplicationReviewLinkTests(APITestCase):
 
         self.assertEqual(response.status_code, 200, response.data)
         self.assertFalse(response.data['has_source_file'])
-        # CV gốc như NTD đọc (không ẩn liên hệ); hồ sơ trích xuất đi kèm khi có.
         submitted = self.application.submitted_cv_version.content_json['personal_info']
         self.assertEqual(response.data['cv']['content_json']['personal_info'], submitted)
         self.assertEqual(response.data['job_title'], 'Data Engineer')
@@ -171,7 +203,6 @@ class ApplicationReviewLinkTests(APITestCase):
 
     def uploaded(self, *, consented=True):
         """Turn the submitted CV into an uploaded file, as `_copy_source_file` stores it."""
-        # Phiên bản CV không sửa được qua model; dựng dữ liệu bằng update trực tiếp.
         CvVersion.objects.filter(pk=self.application.submitted_cv_version_id).update(
             source_file_key='applications/review.pdf'
         )

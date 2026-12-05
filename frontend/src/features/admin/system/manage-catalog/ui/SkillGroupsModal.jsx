@@ -10,7 +10,6 @@ import { Badge, Button, Dialog, Input, Select, Switch } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import InlineEdit from './InlineEdit'
 
-/** Danh sách nhóm kỹ năng sửa ngay trên dòng; hai nhóm hệ thống chỉ xem. */
 export default function SkillGroupsModal({ open, groups, loading, onClose }) {
   const queryClient = useQueryClient()
   const [name, setName] = useState('')

@@ -85,7 +85,6 @@ class CandidateEmailNotificationSettingsApiTests(TestCase):
         self.assertFalse(response.data['suitable_job_recommendations'])
         self.assertFalse(response.data['application_received_web'])
         self.assertTrue(response.data['application_received_email'])
-        # Removed switches are ignored rather than accepted silently into a column.
         self.assertNotIn('important_system_updates', response.data)
         settings = CandidateEmailNotificationSettings.objects.get()
         self.assertEqual(settings.candidate_profile, self.user.candidate_profile)

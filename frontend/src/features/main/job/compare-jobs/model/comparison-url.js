@@ -1,8 +1,5 @@
 import { MAX_COMPARISON_JOBS } from './comparison-state'
 
-// Match Django's <slug:slug> path converter. Production job slugs include the
-// public id suffix (for example `frontend-engineer-job_ab12`), so `_` must be
-// preserved when the comparison link is built.
 const SAFE_SLUG = /^[-a-zA-Z0-9_]{1,255}$/
 
 export function parseComparisonSlugs(value) {

@@ -58,7 +58,6 @@ const USER_TILE_FILTERS = {
   restricted: { status: 'inactive,banned' },
   unverified: { email_verified: 'false' },
 }
-// Lọc nhanh: của ứng viên mỗi chip đặt một bộ lọc; của NTD chọn một việc cần làm.
 const USER_CHIPS = [
   { value: 'pending', label: m.admin_account_list_chip_pending(), filters: { status: 'pending' } },
   { value: 'session', label: m.admin_account_list_chip_session(), filters: { has_active_session: 'true' } },
@@ -68,7 +67,6 @@ const RECRUITER_CHIPS = [
   { value: 'awaiting_submission', label: m.admin_recruiter_list_chip_submission() },
   { value: 'awaiting_onboarding', label: m.admin_recruiter_list_chip_onboarding() },
 ]
-// Tab cũ của trang Người dùng, nay là tab trong Kiểm soát truy cập (link/bookmark cũ vẫn tới đúng chỗ).
 const LEGACY_ADMIN_TABS = { admin: 'admins', invitations: 'invitations' }
 
 function userTile(filters) {
@@ -78,10 +76,6 @@ function userTile(filters) {
   return filters.status || filters.email_verified ? '' : 'all'
 }
 
-/**
- * Danh sách ứng viên (`scope="accounts"`) hoặc khu nhà tuyển dụng (`scope="recruiters"`): danh
- * sách NTD, hàng chờ xác thực và xác minh tên miền trên tab `?tab=` mà menu link tới.
- */
 export default function AdminAccountManagement({ scope = 'accounts' }) {
   const recruiterScope = scope === 'recruiters'
   const apiScope = recruiterScope ? 'recruiters' : 'users'
@@ -97,7 +91,6 @@ export default function AdminAccountManagement({ scope = 'accounts' }) {
   const tabKeys = recruiterScope ? [accountTab, 'verification', 'domain-verification'] : [accountTab]
   const requestedTab = searchParams.get('tab') || accountTab
   const activeTab = tabKeys.includes(requestedTab) ? requestedTab : accountTab
-  // Trang này chỉ quản lý ứng viên và NTD; superuser mở link tab quản trị cũ được chuyển sang Kiểm soát truy cập.
   const legacyTab = !recruiterScope && isSuperuser ? LEGACY_ADMIN_TABS[requestedTab] : undefined
   const invalidTab = searchParams.has('tab') && requestedTab !== activeTab && !legacyTab
 

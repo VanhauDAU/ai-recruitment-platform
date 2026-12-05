@@ -22,7 +22,6 @@ function TrendTooltip({ active, payload, metric }) {
   )
 }
 
-/** Chỉ số theo ngày của kỳ này (vùng) chồng lên kỳ trước (nét đứt); tải lười cùng recharts. */
 export default function TrendChart({ rows, metric }) {
   return (
     <ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{ width: 720, height: 240 }}>

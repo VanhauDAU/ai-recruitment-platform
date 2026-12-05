@@ -23,7 +23,6 @@ const PORTALS = [
   ['admin', LEGACY_ADMIN_PATHS, adminRoutes],
 ]
 
-/** Điền mọi `:param` bằng giá trị mẫu để thử khớp route. */
 const sample = (pattern) => generatePath(pattern, new Proxy({}, { get: () => 'x_1' }))
 
 describe.each(PORTALS)('legacy paths of the %s portal', (_portal, pairs, buildRoutes) => {

@@ -276,8 +276,6 @@ def candidate_detail(recruiter, job, ref, *, request):
     ranked = _ranked(job, searchable_cvs(recruiter, job).filter(pk=cv.pk), None, min_score=0)
     if not ranked:
         raise NotFound
-    # Gắn với CV trong thư viện (không phải bản chụp hồ sơ ứng tuyển): ứng viên xóa CV thì
-    # nhật ký này bị xóa cùng, như mọi dữ liệu thuộc CV đó.
     record_cv_access(
         cv=cv,
         version=cv.latest_version,
@@ -296,7 +294,6 @@ def candidate_detail(recruiter, job, ref, *, request):
         preferences=_preferences([cv.user_id]),
         detail=True,
     )
-    # Lời mời đã được nhận: NTD mở ProCV Connect bằng mã lời mời (ADR-0032).
     row['invitation_public_id'] = (
         CandidateSearchInvitation.objects.filter(
             job=job, candidate_id=cv.user_id, status=CandidateSearchInvitation.Status.ACCEPTED

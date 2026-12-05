@@ -18,11 +18,9 @@ function toValues(category) {
   }
 }
 
-/** Thêm/sửa danh mục. `category` là `{}` khi thêm mới, bản ghi khi sửa, `null` khi đóng. */
 export default function CategoryFormDialog({ category, onClose }) {
   const queryClient = useQueryClient()
   const editing = Boolean(category?.public_id)
-  // `values` đổi theo danh mục đang mở nên form tự nạp lại giá trị mỗi lần mở.
   const form = useAppForm({ values: toValues(category) })
   const save = useMutation({
     mutationFn: (payload) => (editing ? updateAdminBlogCategory(category.public_id, payload) : createAdminBlogCategory(payload)),

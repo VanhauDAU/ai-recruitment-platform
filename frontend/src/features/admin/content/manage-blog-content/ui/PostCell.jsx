@@ -5,7 +5,6 @@ import { m } from '@/shared/config/i18n'
 import { TextLink } from '@/shared/ui/core'
 import { PUBLIC_EDITORIAL_STATES, editPath } from '../model/post-status'
 
-/** URL public: chỉ mở được (tab mới) khi bài đang hiển thị cho ứng viên. */
 function PublicPostUrl({ post }) {
   const path = blogPostPath(post.slug)
   if (!PUBLIC_EDITORIAL_STATES.has(post.editorial_state)) {

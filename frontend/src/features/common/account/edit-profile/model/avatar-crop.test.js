@@ -25,11 +25,8 @@ describe('avatar crop model', () => {
 
   it('resizes from a corner around the opposite anchor and clamps to bounds', () => {
     const crop = { x: 300, y: 50, size: 400 }
-    // Kéo góc dưới-phải ra ngoài: bị chặn bởi mép dưới (500 - 50 = 450).
     expect(resizeCrop(crop, { sx: 1, sy: 1 }, 200, 200, 1000, 500)).toEqual({ x: 300, y: 50, size: 450 })
-    // Kéo góc trên-trái vào trong: góc dưới-phải (700, 450) đứng yên.
     expect(resizeCrop(crop, { sx: -1, sy: -1 }, 100, 100, 1000, 500)).toEqual({ x: 400, y: 150, size: 300 })
-    // Không nhỏ hơn 100px.
     expect(resizeCrop(crop, { sx: 1, sy: 1 }, -1000, -1000, 1000, 500).size).toBe(100)
   })
 })

@@ -9,15 +9,10 @@ import { copyReviewLink, reviewBoardProgress, reviewLinkExpiry } from '../lib/re
 import './review-board.css'
 
 const RECOMMENDATION = Object.fromEntries(REVIEW_RECOMMENDATIONS.map((item) => [item.value, item]))
-const ACCESS_LABELS = {
-  organizer: m.review_role_organizer,
-  interviewer: m.review_role_interviewer,
-}
 const SOURCE_LABELS = { proxy: m.interview_review_proxy_by, link: m.interview_review_via_link }
 
 const initial = (name) => (name || '?').trim().charAt(0).toUpperCase()
 
-/** Điểm trung bình, tiến độ chấm và phân bố đề xuất trong một khối. */
 function Stats({ summary, done, total }) {
   const counted = REVIEW_RECOMMENDATIONS.filter((item) => summary?.by_recommendation?.[item.value])
   return (
@@ -36,7 +31,6 @@ function Stats({ summary, done, total }) {
             ))}
           </span>
         </div>
-        {/* Thanh chia theo đề xuất trên tổng số người chấm; phần trống là người chưa chấm. */}
         <div className="rr-stats__bar" aria-hidden>
           {counted.map((item) => (
             <span key={item.value} data-tone={item.tone} style={{ width: `${(summary.by_recommendation[item.value] / Math.max(total, summary.total)) * 100}%` }} />
@@ -70,16 +64,12 @@ function Card({ review, actions }) {
   )
 }
 
-/**
- * Một người chấm, chia cột: người (tên, vai trò · chức danh) | liên hệ (email, tình trạng
- * link) | trạng thái | thao tác. Tên dễ trùng nên luôn kèm email.
- */
-function Person({ name, me, role, contact = [], status, done, children }) {
+function Person({ name, role, contact = [], status, done, children }) {
   return (
     <li className="rr-person">
       <span className="rr-avatar" aria-hidden>{initial(name)}</span>
       <span className="rr-item__who">
-        <strong>{name}{me && <em className="rr-me"> · {m.review_you()}</em>}</strong>
+        <strong>{name}</strong>
         <small>{role}</small>
       </span>
       <span className="rr-person__contact">
@@ -105,21 +95,12 @@ function linkStatus(link) {
   return m.interview_reviews_pending()
 }
 
-/**
- * Bảng đánh giá của một chặng (Sàng lọc hoặc Vòng N): khối điểm, rồi hai mục Phiếu / Người
- * chấm. `board` = `{ summary, results, hidden_count?, members, links }` (cùng dạng ở cả hai API).
- * `organizer` bật các nút quản lý; `onRemind({member}|{link})`, `onRevoke(link)`,
- * `onEditProxy(review)`, `onDeleteProxy(review)` do nơi dùng gọi API của chặng đó.
- */
 export default function ReviewBoard({ board, organizer, onRemind, remindingKey, onRevoke, onEditProxy, onDeleteProxy }) {
   const [tab, setTab] = useState(null)
   const [reminded, setReminded] = useState(() => new Set())
   const { done, total } = reviewBoardProgress(board)
-  const hidden = board.hidden_count || 0
-  // Link đã thu hồi/hết hạn mà chưa chấm thì không còn là người chấm.
   const links = (board.links || []).filter((link) => link.status === 'active' || link.has_review)
-  // Chưa có phiếu nào để xem thì mở thẳng danh sách người chấm.
-  const view = tab || (!board.results.length && !hidden ? 'people' : 'reviews')
+  const view = tab || (!board.results.length ? 'people' : 'reviews')
 
   async function remind(target, key) {
     if (await onRemind(target)) setReminded((current) => new Set(current).add(key))
@@ -139,14 +120,13 @@ export default function ReviewBoard({ board, organizer, onRemind, remindingKey, 
         value={view}
         onChange={setTab}
         options={[
-          { value: 'reviews', label: m.interview_reviews_cards({ count: board.results.length + hidden }) },
-          { value: 'people', label: m.interview_reviews_people_count({ count: total }) },
+          { value: 'reviews', label: m.interview_reviews_cards({ count: board.results.length }) },
+          { value: 'people', label: m.interview_reviews_people_count({ count: links.length }) },
         ]}
       />
       {view === 'reviews' && (
         <>
-          {hidden > 0 && <p className="rr-hint">{m.interview_reviews_hidden({ count: hidden })}</p>}
-          {!board.results.length && !hidden && <p className="rr-hint">{m.interview_reviews_empty()}</p>}
+          {!board.results.length && <p className="rr-hint">{m.interview_reviews_empty()}</p>}
           <ul className="rr-list">
             {board.results.map((review) => (
               <Card
@@ -172,27 +152,12 @@ export default function ReviewBoard({ board, organizer, onRemind, remindingKey, 
             <span>{m.review_people_col_status()}</span>
             <span />
           </li>
-          {(board.members || []).map((member) => (
-            <Person
-              key={member.public_id}
-              name={member.name}
-              me={member.is_me}
-              role={[ACCESS_LABELS[member.access]?.() || member.access, member.position].filter(Boolean).join(' · ')}
-              contact={[member.email]}
-              done={member.reviewed}
-              status={member.reviewed ? m.interview_reviews_done() : m.interview_reviews_pending()}
-            >
-              {!member.reviewed && !member.is_me && remindButton({ member: member.public_id }, member.public_id)}
-            </Person>
-          ))}
+          {!links.length && <li className="rr-hint">{m.review_people_empty()}</li>}
           {links.map((link) => (
             <Person
               key={link.public_id}
               name={link.reviewer_name}
-              role={[
-                link.recipient ? m.review_role_colleague() : m.review_role_outside(),
-                link.recipient_position,
-              ].filter(Boolean).join(' · ')}
+              role={m.review_role_link()}
               contact={[
                 link.email,
                 <>
@@ -206,7 +171,7 @@ export default function ReviewBoard({ board, organizer, onRemind, remindingKey, 
               {organizer && link.url && link.status === 'active' && (
                 <Button size="sm" variant="ghost" icon={<CopyIcon aria-hidden />} aria-label={m.employer_workspace_share_copy_link()} title={m.employer_workspace_share_copy_link()} onClick={() => copyReviewLink(link.url)} />
               )}
-              {!link.has_review && link.status === 'active' && (link.email || link.recipient) && remindButton({ link: link.public_id }, link.public_id)}
+              {!link.has_review && link.status === 'active' && link.email && remindButton({ link: link.public_id }, link.public_id)}
               {organizer && onRevoke && link.status === 'active' && !link.has_review && (
                 <Button size="sm" variant="ghost" danger onClick={() => onRevoke(link)}>{m.employer_workspace_share_revoke()}</Button>
               )}

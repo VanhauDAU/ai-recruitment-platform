@@ -65,7 +65,7 @@ class SearchBase(MatchingApiBase):
 
 
 class OneSearchableCvTests(SearchBase):
-    def test_turning_on_another_cv_turns_the_previous_one_off(self):  # TC-32
+    def test_turning_on_another_cv_turns_the_previous_one_off(self):
         template = CvTemplate.objects.first()
         second = create_user_cv(actor=self.candidate, title='CV thứ hai', template=template)
 
@@ -107,7 +107,7 @@ class ExtractedProfileTests(SearchBase):
 
     def test_recruiter_search_view_keeps_cv_content_without_evidence_or_unsorted_text(
         self,
-    ):  # TC-33
+    ):
         item = {'title': '', 'subtitle': '', 'start': None, 'end': None}
         profile = {
             'source': 'upload',
@@ -157,7 +157,6 @@ class ExtractedProfileTests(SearchBase):
         self.assertEqual(owner['contacts'], profile['contacts'])
         self.assertEqual(owner['sections'][0]['items'][0]['lines'], lines)
         self.assertEqual(anonymous['contacts'], [])
-        # Repo mang tên người dùng nên bị che; trang demo của dự án giữ nguyên.
         self.assertEqual(
             anonymous['sections'][0]['items'][0]['lines'],
             ['Mã nguồn: [liên kết], demo tại https://shop.vercel.app.'],
@@ -165,7 +164,7 @@ class ExtractedProfileTests(SearchBase):
 
 
 class CandidateSearchTests(SearchBase):
-    def test_results_are_ranked_and_anonymous(self):  # TC-33
+    def test_results_are_ranked_and_anonymous(self):
         row = self.only_candidate()
 
         self.assertEqual(row['title'], 'Frontend Developer')
@@ -178,11 +177,11 @@ class CandidateSearchTests(SearchBase):
             self.assertNotIn(secret, body)
         self.assertNotIn(self.cv.public_id, body)
 
-    def test_candidate_disappears_when_consent_or_the_cv_switch_is_withdrawn(self):  # TC-34
+    def test_candidate_disappears_when_consent_or_the_cv_switch_is_withdrawn(self):
         set_recruiter_visibility(self.profile, enabled=False, source='test')
         self.assertEqual(self.search().data['count'], 0)
 
-    def test_blocked_candidate_is_hidden_and_applicant_is_flagged(self):  # TC-35
+    def test_blocked_candidate_is_hidden_and_applicant_is_flagged(self):
         create_application_record(candidate=self.candidate, job=self.job, cv=self.cv)
         self.assertTrue(self.only_candidate()['applied'])
 
@@ -292,7 +291,7 @@ class CandidateSearchTests(SearchBase):
         self.assertEqual(self.search(page=2, page_size=10).data['results'], [])
         self.assertEqual(self.search(page_size=7).status_code, 400)
 
-    def test_quick_view_is_audited_and_carries_no_contact_or_evidence(self):  # TC-37
+    def test_quick_view_is_audited_and_carries_no_contact_or_evidence(self):
         row = self.only_candidate()
         url = reverse('recruiter-candidate-search-detail', args=[row['ref']])
 
@@ -314,7 +313,6 @@ class CandidateSearchTests(SearchBase):
         row = self.only_candidate()
         url = reverse('recruiter-candidate-search-detail', args=[row['ref']])
         self.client.get(url, {'job': self.job.public_id})
-        # Nhật ký cũ chỉ gắn với phiên bản (không gắn CV) cũng không được chặn việc xóa.
         CvAccessLog.objects.create(
             version=self.cv.latest_version,
             actor_user=self.employer,
@@ -328,7 +326,7 @@ class CandidateSearchTests(SearchBase):
         self.assertFalse(CvAccessLog.objects.exists())
         self.assertEqual(self.search().data['count'], 0)
 
-    def test_invitation_is_sent_once_per_job(self):  # TC-36
+    def test_invitation_is_sent_once_per_job(self):
         row = self.only_candidate()
         url = reverse('recruiter-candidate-search-invite', args=[row['ref']])
 
@@ -379,7 +377,6 @@ class CandidateSearchTests(SearchBase):
         self.assertNotIn(self.candidate.email, notice.message)
         self.client.force_authenticate(self.employer)
         self.assertEqual(self.only_candidate()['invitation_status'], 'accepted')
-        # Chi tiết trả mã lời mời để NTD mở ProCV Connect (ADR-0032).
         detail = self.client.get(
             reverse('recruiter-candidate-search-detail', args=[row['ref']]),
             {'job': self.job.public_id},
@@ -405,7 +402,7 @@ class CandidateSearchTests(SearchBase):
         self.assertEqual(self.client.get(url, {'job': self.job.public_id}).status_code, 404)
         self.assertEqual(self.search(job='job_does_not_exist').status_code, 404)
 
-    def test_disabled_feature_is_reported(self):  # TC-38
+    def test_disabled_feature_is_reported(self):
         SiteSetting.objects.filter(key='ai_candidate_search_enabled').update(value=False)
         cache.clear()
 

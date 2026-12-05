@@ -6,7 +6,6 @@ export async function startAdminMfaEnrollment(mfaToken) {
   return data
 }
 
-/** Hoàn tất đăng nhập quản trị bằng mã TOTP/mã dự phòng; lưu access token của cổng admin. */
 export async function verifyAdminMfa(mfaToken, code) {
   const { data } = await client.post('/auth/admin/mfa/verify/', { mfa_token: mfaToken, code })
   if (data.access) setTokens({ access: data.access }, 'admin')

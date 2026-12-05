@@ -18,14 +18,12 @@ export default function UserCvCard({ cv, onRefresh }) {
   const { setIsMainCv } = actions
   const isUploaded = cv.cv_type === 'uploaded'
 
-  // Quản lý trạng thái hover và mở menu của thẻ CV
   const [hovered, setHovered] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   const { data: detail = null, isLoading: loading } = useQuery({
     queryKey: cvKeys.ownerView(cv.public_id),
     queryFn: () => getCvOwnerView(cv.public_id),
-    // CV tải lên hiển thị biểu tượng tệp, không cần dựng bản version.
     enabled: !isUploaded,
   })
 
@@ -87,7 +85,6 @@ export default function UserCvCard({ cv, onRefresh }) {
     },
   ]
 
-  // Mở CV ở tab mới khi click vào card
   const handleCardClick = () => {
     if (isUploaded || (!loading && documentData)) {
       window.open(`/cv/${cv.public_id}/xem`, '_blank')
@@ -102,12 +99,10 @@ export default function UserCvCard({ cv, onRefresh }) {
       }).replace(/\//g, '-')
     : '15-07-2026'
 
-  // Ngôi sao hiển thị khi là CV chính HOẶC khi đang hover thẻ HOẶC khi đang mở menu
   const showStar = actions.isMainCv || hovered || isMenuOpen
 
   return (
     <div className="flex flex-col space-y-3">
-      {/* Viewport xem trước CV */}
       <div
         ref={previewWrapRef}
         onMouseEnter={() => setHovered(true)}
@@ -118,7 +113,6 @@ export default function UserCvCard({ cv, onRefresh }) {
         onClick={handleCardClick}
         className={`group relative w-full overflow-hidden flex justify-center cursor-pointer ${isUploaded ? 'aspect-[4/3]' : 'aspect-[3/4]'}`}
       >
-        {/* Ngôi sao CV chính ở góc trên bên phải - Ẩn mặc định, hiện khi hover hoặc khi là CV chính */}
         <button
           type="button"
           onClick={(e) => {
@@ -157,7 +151,6 @@ export default function UserCvCard({ cv, onRefresh }) {
           </div>
         )}
 
-        {/* Hover overlay với nút thao tác nằm ở GÓC DƯỚI GIỮA, giữ trạng thái hiển thị khi mở menu */}
         {!loading && (
           <div
             onClick={handleCardClick}
@@ -207,7 +200,6 @@ export default function UserCvCard({ cv, onRefresh }) {
         )}
       </div>
 
-      {/* Thông tin tiêu đề */}
       <div className="space-y-1 px-0.5">
         <h4 className="truncate text-sm font-bold text-slate-800">
           {actions.title}
@@ -219,7 +211,6 @@ export default function UserCvCard({ cv, onRefresh }) {
         {cv.recruiter_searchable && <RecruiterProfileButton cv={cv} className="mt-1" />}
       </div>
 
-      {/* Modal Rename */}
       <Dialog
         title="Đổi tên CV"
         open={actions.rename.open}

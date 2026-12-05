@@ -1,6 +1,5 @@
 const EMPTY_BODY = '<p></p>'
 
-/** Editor luôn hiện bản nháp đang mở; chưa có nháp thì hiện bản mới nhất làm điểm xuất phát cho nháp mới. */
 export function revisionToEditorValues(article) {
   const draft = article?.revisions?.find((item) => item.status === 'DRAFT')
   const revision = draft || article?.revisions?.[0]

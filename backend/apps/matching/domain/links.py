@@ -8,7 +8,6 @@ Dùng ở hai chỗ: bước trích xuất lập danh sách liên hệ của h�
 import re
 from urllib.parse import urlsplit
 
-# Tên miền → loại liên kết. Mọi loại ở đây trỏ tới một người cụ thể.
 PROFILE_SITES = {
     'linkedin.com': 'linkedin',
     'github.com': 'github',
@@ -29,21 +28,17 @@ WEBSITE = 'website'
 REDACTED_LINK = '[liên kết]'
 
 _SITES = '|'.join(re.escape(domain) for domain in sorted(PROFILE_SITES, key=len, reverse=True))
-# Có giao thức hoặc "www.", hoặc tên miền của một trang hồ sơ kèm đường dẫn ("github.com/an").
-# Không bắt đầu ngay sau chữ, "@" hay "." để không cắt vào giữa email hay tên miền khác.
 URL = re.compile(
     rf'(?<![\w@.])(?:https?://|www\.)[^\s<>"\'`]+'
     rf'|(?<![\w@./])(?:[a-z0-9-]+\.)*(?:{_SITES})/[^\s<>"\'`]*',
     re.IGNORECASE,
 )
-# Dấu câu đứng cuối thường là của câu văn, không phải của đường dẫn.
 _TRAILING = '.,;:!?)]}>…'
 
 
 def split_tail(raw):
     """("đường dẫn", "dấu câu dính ở cuối")."""
     url = raw.rstrip(_TRAILING)
-    # Giữ ")" khi đường dẫn có "(" tương ứng (trang Wikipedia, tên dự án có ngoặc).
     while url.count('(') > url.count(')') and raw[len(url) : len(url) + 1] == ')':
         url += ')'
     return url, raw[len(url) :]
@@ -77,7 +72,6 @@ def link_kind(url):
     return WEBSITE
 
 
-# Đường dẫn dưới trang hồ sơ không phải chính trang hồ sơ (bài đăng, video).
 _NOT_PROFILE_PATHS = ('watch', 'video', 'videos', 'reel', 'reels', 'posts', 'p', 'status', 'shorts')
 
 

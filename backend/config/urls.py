@@ -16,9 +16,6 @@ def portal(*routes):
     return [path(prefix, include(module)) for prefix, module in routes]
 
 
-# URL API theo cổng (ADR-0022): /api/{auth,public,candidate,employer,admin,shared}/.
-# Trong một cổng, include có route bắt-tất-cả (`<slug>/`, `<str:public_id>/`) đứng
-# sau include cùng tiền tố có route cố định.
 api_portal_patterns = [
     path('auth/', include('apps.accounts.api.urls.auth')),
     path(
@@ -104,14 +101,11 @@ api_portal_patterns = [
 
 
 urlpatterns = [
-    # Search-visible HTML shell routes live outside /api by design. Order keeps
-    # their explicit public paths ahead of API and Django-admin composition.
     path('', include('apps.jobs.seo.urls')),
     path('', include('apps.blog.seo.urls')),
     path('', include('apps.knowledgebase.seo.urls')),
     path('', include('apps.cv_templates.seo.urls')),
     path('', include('apps.sitecontent.seo.urls')),
-    # After sitecontent: /cong-ty and /cong-ty/tim-kiem must keep resolving there.
     path('', include('apps.employers.seo.urls')),
     path('', include('apps.campaigns.seo.urls')),
     path('api/health/', health_check, name='health-check'),

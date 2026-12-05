@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, FileSpreadsheetIcon, ListIcon } from 'lucide-react'
+import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon, ListIcon } from 'lucide-react'
 import { Suspense, useState } from 'react'
-import { interviewKeys, interviewModeLabel, interviewStatusTag } from '@/entities/messaging/interview'
+import { interviewKeys } from '@/entities/messaging/interview'
 import { ExportInterviewsDialog } from '@/features/employer/interview/export-interviews'
 import { getIntlLocale, m } from '@/shared/config/i18n'
 import { useListParams } from '@/shared/hooks/use-list-params'
@@ -26,26 +26,9 @@ const STATUS_OPTIONS = [
   { value: 'stopped', label: m.interview_filter_stopped() },
 ]
 
-// Bản in: các buổi trong khoảng (hoặc lưới tháng) đang xem, đúng các cột của dòng lịch.
-// Excel do server dựng (2 trang, người đánh giá, link chấm của người nhận).
-const PRINT_COLUMNS = [
-  { key: 'starts_at', label: m.interview_form_time() },
-  { label: m.interview_form_duration(), value: (interview) => m.interview_duration({ minutes: interview.duration_minutes }) },
-  { label: m.interview_csv_candidate(), value: (interview) => interview.candidate?.name },
-  { label: m.interview_csv_job(), value: (interview) => interview.job?.title },
-  { key: 'round_name', label: m.interview_form_round() },
-  { label: m.interview_form_mode(), value: (interview) => interviewModeLabel(interview.mode) },
-  { key: 'location', label: m.interview_form_location() },
-  {
-    label: m.interview_csv_people(),
-    value: (interview) => [interview.organizer, ...(interview.interviewers || [])].filter(Boolean).map((person) => person.name),
-  },
-  { label: m.interview_filter_status(), value: (interview) => interviewStatusTag(interview.display_status).label },
-]
-
 /**
  * Hàng trên: kiểu xem và khoảng thời gian (danh sách) hoặc ‹ tháng › (lịch tháng); hàng dưới:
- * phạm vi công ty, người phỏng vấn, trạng thái và ô tìm (gõ tới đâu lọc tới đó).
+ * phạm vi công ty, người phỏng vấn, trạng thái, ô tìm và nút Xuất lịch (Excel / PDF A4).
  */
 export default function InterviewToolbar({ calendar }) {
   const { view, range, filters, companyScope } = calendar
@@ -54,10 +37,6 @@ export default function InterviewToolbar({ calendar }) {
   const queryClient = useQueryClient()
   const monthTitle = new Intl.DateTimeFormat(getIntlLocale(), { month: 'long', year: 'numeric' }).format(calendar.month)
   const [exporting, setExporting] = useState(false)
-  const shortDate = new Intl.DateTimeFormat(getIntlLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' })
-  const period = dayKey(calendar.from) === dayKey(calendar.to)
-    ? shortDate.format(calendar.from)
-    : `${shortDate.format(calendar.from)} – ${shortDate.format(calendar.to)}`
 
   return (
     <>
@@ -115,12 +94,12 @@ export default function InterviewToolbar({ calendar }) {
         )}
         end={(
           <div className="flex items-center gap-1.5">
-            <Button size="sm" icon={<FileSpreadsheetIcon aria-hidden />} onClick={() => setExporting(true)}>{m.interview_export_open()}</Button>
+            <Button size="sm" icon={<DownloadIcon aria-hidden />} onClick={() => setExporting(true)}>
+              {m.interview_export_open()}
+            </Button>
             <DataActions
-              rows={calendar.interviews}
-              columns={PRINT_COLUMNS}
-              title={`${m.interview_page_title()} · ${period}`}
               allowExport={false}
+              allowPrint={false}
               onRefresh={() => queryClient.invalidateQueries({ queryKey: interviewKeys.all })}
               refreshing={calendar.listQuery.isFetching}
             />
@@ -128,7 +107,6 @@ export default function InterviewToolbar({ calendar }) {
               {exporting && (
                 <ExportInterviewsDialog
                   params={calendar.queryParams}
-                  periodLabel={period}
                   count={calendar.interviews.length}
                   onClose={() => setExporting(false)}
                 />

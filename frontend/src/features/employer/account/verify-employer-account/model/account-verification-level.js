@@ -41,9 +41,6 @@ export function getEmployerAccountVerificationLevel(
   let level = 0
   if (emailVerified) level = 1
   if (emailVerified && phoneVerified && businessDocumentApproved) level = 2
-  // Report/domain/age govern the public trust badge, not the account level.
-  // On compatibility payloads, representative_verified is the backend-derived
-  // equivalent of an approved recruiter verification case.
   if (level === 2 && representativeApproved) level = 3
 
   return {

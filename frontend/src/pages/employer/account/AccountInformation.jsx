@@ -21,7 +21,6 @@ const TABS = [
   { value: 'domain', icon: <GlobeIcon aria-hidden />, label: m.employer_account_tab_domain(), content: <EmployerCompanyDomainVerification /> },
 ]
 
-// Thông tin tài khoản NTD chia tab; `?tab=` giữ tab đang mở khi tải lại hoặc gửi link.
 export default function EmployerAccountInformationPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const requested = searchParams.get('tab')

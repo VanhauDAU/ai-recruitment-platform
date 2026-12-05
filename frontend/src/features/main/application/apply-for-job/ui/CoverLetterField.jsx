@@ -2,11 +2,6 @@ import { SquarePenIcon } from 'lucide-react'
 import { memo, useState } from 'react'
 import { Textarea } from '@/shared/ui/core'
 
-/**
- * Thư giới thiệu giữ chữ đang gõ trong state riêng, chỉ báo giá trị mới nhất qua
- * `valueRef` cho lúc nộp (modal dựng lại mỗi lần mở nên ô bắt đầu rỗng): mỗi phím gõ chỉ vẽ lại ô này, không vẽ lại cả modal
- * (danh sách CV, chọn địa điểm, các ô đồng ý) — trước đây làm gõ giật trên điện thoại.
- */
 function CoverLetterField({ valueRef, lastCoverLetter }) {
   const [value, setValue] = useState('')
   const change = (next) => {

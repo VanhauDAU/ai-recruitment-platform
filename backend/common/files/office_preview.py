@@ -17,33 +17,19 @@ from django.core.cache import cache
 from common.storage.r2 import private_media_storage
 
 DOCX_CONTENT_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-# Chỉ DOCX: .doc (OLE2) không kiểm vỏ được trước khi LibreOffice parse.
 OFFICE_DOCUMENT_SUFFIXES = {DOCX_CONTENT_TYPE: '.docx'}
 PREVIEW_TIMEOUT_SECONDS = 30
 MAX_PREVIEW_BYTES = 25 * 1024 * 1024
-# Bản PDF đã dựng được giữ ngắn hạn: mở lại cùng tệp (link chia sẻ, NTD xem lại)
-# không chạy LibreOffice lần nữa. Trần kích thước để cache không phình vì tệp lớn;
-# TTL ngắn để bản xem trước của tệp đã xóa không sống lâu hơn tệp gốc.
 PREVIEW_CACHE_SECONDS = 10 * 60
 PREVIEW_CACHE_MAX_BYTES = 4 * 1024 * 1024
-# Mỗi lượt render tốn vài trăm MB RAM: giới hạn số lượt chạy cùng lúc trên toàn
-# hệ thống bằng khóa trong cache dùng chung. Hết chỗ thì người gọi trả tệp gốc.
 PREVIEW_MAX_CONCURRENT_RENDERS = 2
-# Dài hơn thời gian chờ tối đa để khóa không hết hạn giữa chừng, và tự nhả nếu
-# worker chết trước khi kịp xóa.
 PREVIEW_SLOT_SECONDS = 2 * PREVIEW_TIMEOUT_SECONDS
-# Thứ tự khớp với _LIMIT_SHIM. RLIMIT_AS đo trong image backend (LibreOffice
-# 25.2, 11/2026): mẫu DPA thật cần ~0,5 GiB, lỗi ở 0,25 GiB; 2 GiB chừa dư cho
-# tệp nặng hơn.
 SOFFICE_RESOURCE_LIMITS = (
-    2 * 1024**3,  # RLIMIT_AS: vùng nhớ ảo
-    PREVIEW_TIMEOUT_SECONDS,  # RLIMIT_CPU: giây CPU
-    100 * 1024**2,  # RLIMIT_FSIZE: tệp ghi ra lớn nhất
-    256,  # RLIMIT_NOFILE
+    2 * 1024**3,
+    PREVIEW_TIMEOUT_SECONDS,
+    100 * 1024**2,
+    256,
 )
-# Chạy bằng ``python -I -S``: đặt giới hạn cho chính tiến trình rồi exec soffice,
-# nên mọi tiến trình con của LibreOffice thừa hưởng giới hạn. Không dùng
-# ``preexec_fn`` vì gunicorn chạy đa luồng (fork trong luồng có thể kẹt khóa).
 _LIMIT_SHIM = """
 import os, resource, sys
 address_space, cpu, file_size, open_files = (int(value) for value in sys.argv[1:5])
@@ -106,7 +92,6 @@ def _soffice_command(source_path: Path) -> list[str]:
 
 
 def _kill_process_group(process: subprocess.Popen) -> None:
-    # soffice là script khởi chạy oosplash → soffice.bin: giết cả nhóm để không sót con.
     try:
         os.killpg(process.pid, signal.SIGKILL)
     except (ProcessLookupError, PermissionError):
@@ -153,7 +138,6 @@ def _acquire_render_slot() -> str | None:
 
 
 def _preview_cache_key(file_url: str) -> str:
-    # Storage key là bí mật nội bộ: chỉ đưa bản băm vào key cache.
     return f'office-preview:v1:{hashlib.sha256(file_url.encode()).hexdigest()}'
 
 

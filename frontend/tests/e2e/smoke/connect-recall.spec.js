@@ -46,7 +46,6 @@ const message = (seq, fields) => ({
 
 async function mockConnect(page) {
   const recalls = []
-  // Tin vừa gửi còn trong 60 giây thu hồi; tin cũ (NOW) đã quá hạn.
   const justNow = new Date().toISOString()
   const messages = [
     message(1, { kind: 'system', sender_role: 'system', mine: false, system: { event: 'started', actor_role: 'candidate' } }),
@@ -89,7 +88,6 @@ test('candidate recalls a message sent less than a minute ago', async ({ page })
 
   const fresh = page.locator('.pc-msg--mine').filter({ hasText: 'gửi nhầm số điện thoại' })
   await expect(fresh).toBeVisible()
-  // Tin cũ hơn 60 giây và tin của bên kia không có nút thu hồi.
   await expect(page.getByRole('button', { name: 'Thu hồi' })).toHaveCount(1)
 
   await fresh.hover()

@@ -1,8 +1,3 @@
-/*
- * Màn bảo trì dùng chung: MaintenanceScreen (SPA, khi admin bật bảo trì) và
- * docker/nginx/errors/50x.html (backend không trả lời). Tệp tĩnh ngoài bundle
- * để trang lỗi của nginx dùng được và CSS khởi tạo của SPA không phình.
- */
 body {
   margin: 0;
 }
@@ -24,7 +19,6 @@ body {
   text-align: center;
 }
 
-/* Vòng tròn trang trí: góc trên phải màu xanh nhạt, góc dưới trái màu xám. */
 .maintenance::before,
 .maintenance::after {
   content: "";

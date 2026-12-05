@@ -26,8 +26,7 @@ from ..domain.social_networks import network_for_channel_kind
 from .social import PostImage
 
 MAX_SIDE = 2048
-MAX_FIT_WIDTH = 1440  # widest image Instagram keeps without rescaling
-# Networks take raster images only: Facebook answers an SVG with Graph error 100.
+MAX_FIT_WIDTH = 1440
 POSTABLE_SUFFIXES = frozenset({'.jpg', '.jpeg', '.png', '.gif', '.webp'})
 
 

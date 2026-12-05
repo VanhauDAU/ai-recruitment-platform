@@ -247,7 +247,6 @@ class AdminVerificationTestCase(APITestCase):
         )
 
     def _complete_recruiter(self, user):
-        # The verified number is also the contact and login number.
         User.objects.filter(pk=user.pk).update(phone=f'09{user.pk:08d}')
         user.phone = f'09{user.pk:08d}'
         recruiter = RecruiterProfile.objects.create(

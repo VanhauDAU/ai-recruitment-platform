@@ -9,7 +9,6 @@ vi.mock('../lazy/layouts.js', () => ({ AuthLayout: () => null, MainLayout: () =>
 
 const FOLLOWED_COMPANIES_PATH = '/tai-khoan/cong-ty-dang-theo-doi'
 
-/** Chuỗi element bọc ngoài route có `path`, từ ngoài vào trong. */
 function wrappersOf(path, routes = mainRoutes(), ancestors = []) {
   for (const route of [routes].flat(Infinity).filter(Boolean)) {
     if (route.props.path === path) return [...ancestors, route.props.element]

@@ -6,8 +6,6 @@ function uniqueLines(lines) {
   return [...new Set(lines.map((line) => line.replace(/\s+/g, ' ').trim()).filter(Boolean))]
 }
 
-// Nội dung tuyển dụng có thể là plain text hoặc HTML từ trình soạn thảo.
-// Chuyển về các dòng thuần văn bản để panel hover không hiển thị thẻ HTML thô.
 export function jobContentLines(content = '') {
   if (Array.isArray(content)) return uniqueLines(content.flatMap(jobContentLines))
   const value = String(content).trim()

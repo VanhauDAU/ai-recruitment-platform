@@ -290,10 +290,6 @@ def employer_badge_payload(state, *, expose_failures):
     ]
     payload = {
         'verified': state['verified'],
-        # Public consumers must never receive trust signals when the response
-        # itself says the recruiter is unverified.  Requiring both bits also
-        # keeps the compatibility ``shadow`` mode from exposing a contradictory
-        # payload during rollout.
         'criteria': (
             criteria if expose_failures or (state['verified'] and state['policy_verified']) else []
         ),

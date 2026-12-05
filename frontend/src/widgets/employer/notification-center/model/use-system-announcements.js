@@ -8,7 +8,6 @@ import {
 } from '@/entities/content/announcement'
 import { getLocale } from '@/shared/config/i18n'
 
-/** Announcements of the employer workspace for the signed-in recruiter. */
 export default function useSystemAnnouncements() {
   const { user } = useSession()
   const surface = ANNOUNCEMENT_SURFACES.EMPLOYER_WORKSPACE

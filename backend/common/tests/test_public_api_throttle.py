@@ -33,6 +33,5 @@ class PublicApiAnonRateThrottleTests(APITestCase):
         self.assertIsNone(throttle.get_cache_key(request, view=None))
 
     def test_views_with_their_own_throttle_keep_it(self):
-        # job-stats khai ClientIPScopedRateThrottle nên không tính vào trần chung.
         for _ in range(3):
             self.assertEqual(self.client.get('/api/public/jobs/stats/').status_code, 200)

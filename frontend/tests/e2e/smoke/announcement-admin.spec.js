@@ -212,7 +212,6 @@ test('announcement admin: create, publish and stale conflict stay responsive', {
   expect(pageErrors).toEqual([])
   await expect(page.getByRole('heading', { name: 'Thông báo đa cổng' })).toBeVisible()
   await expect(page.getByText('Bảo trì hệ thống')).toBeVisible()
-  // Dưới 640px bề ngang, DataTable đổi thành thẻ và ẩn hàng tiêu đề cột.
   if (page.viewportSize().width >= 768) {
     await expect(page.getByRole('columnheader', { name: /Cập nhật/ }))
       .toHaveAttribute('aria-sort', 'descending')
@@ -239,7 +238,6 @@ test('announcement admin: create, publish and stale conflict stay responsive', {
     .click()
   await page.getByRole('option', { name: 'Danh sách việc làm · Công khai — /viec-lam', exact: true })
     .click()
-  // Chọn nhiều giữ danh sách mở; Escape đóng danh sách mà không đóng Sheet.
   await page.keyboard.press('Escape')
   await expect(page.getByRole('listbox')).toBeHidden()
   await expect(page.getByRole('button', { name: 'Bỏ Danh sách việc làm · Công khai — /viec-lam' })).toBeVisible()
@@ -253,7 +251,6 @@ test('announcement admin: create, publish and stale conflict stay responsive', {
   await expect(page.getByRole('region', { name: 'Mô phỏng ưu tiên' })).toBeVisible()
   await page.getByRole('button', { name: 'Tạo bản nháp' }).click()
   await expect(page.getByRole('tab', { name: 'Revision (1)' })).toBeVisible()
-  // Ngăn chi tiết vừa trượt vào trên mobile: click tab đầu tiên có thể bị rơi.
   await selectTab(page, 'Hiệu quả')
   await expect(page.getByRole('region', { name: 'Hiệu quả thông báo' }))
     .toContainText('Số liệu chỉ gồm người dùng đã bật Analytics.')

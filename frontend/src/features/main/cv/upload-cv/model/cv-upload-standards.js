@@ -1,5 +1,3 @@
-// Tiêu chuẩn tệp CV — khớp backend (apps/cvs/services/cv_document.py, imports.py).
-// Trình duyệt chỉ kiểm tra sớm định dạng/dung lượng; máy chủ kiểm tra nội dung.
 const CV_MAX_BYTES = 5 * 1024 * 1024
 export const CV_ACCEPT = '.pdf,.docx'
 

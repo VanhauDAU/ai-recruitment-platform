@@ -10,10 +10,6 @@ import { Panel } from '@/shared/ui/layout'
 
 const PAGE_SIZE = 50
 
-/**
- * Tab "Lịch sử ứng tuyển": mọi tin của công ty mà ứng viên này đang ứng tuyển, mới nhất trước,
- * với trạng thái tin và trạng thái hồ sơ. "Xem chi tiết" chuyển drawer sang hồ sơ đó.
- */
 export default function ApplicationJobHistoryTab({ application, onOpen }) {
   const params = { candidate: application.candidate_public_id, ordering: '-applied_at', page_size: PAGE_SIZE }
   const query = useQuery({

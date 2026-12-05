@@ -15,10 +15,6 @@ const chipClass = (active) => cx(
   active ? 'border-brand-strong bg-brand-strong text-white' : 'border-line bg-subtle text-fg hover:border-brand-strong',
 )
 
-/**
- * Chọn một node: chọn nhiều thì mọi node (cả nhánh) đều tích được; chọn một thì chỉ lá
- * chuyên môn bấm được, các node khác bị khóa.
- */
 function NodeControl({ node, depth, picker, asChip = false, children }) {
   const label = selectLabel(depth, node.name)
   if (picker.multiple) {
@@ -71,7 +67,6 @@ function SearchResults({ picker, query }) {
   )
 }
 
-/** Duyệt cây theo cấp: danh mục nghề bên trái, nghề và vị trí chuyên môn bên phải. */
 export default function CategoryBrowser({ picker, query }) {
   const { tree } = picker
   const [activeId, setActiveId] = useState(picker.initialGroupId ?? tree.groups[0]?.id)

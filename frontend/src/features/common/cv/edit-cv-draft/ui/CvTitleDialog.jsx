@@ -6,8 +6,6 @@ import { Button, Dialog, Input } from '@/shared/ui/core'
 
 const MAX_TITLE_LENGTH = 120
 
-// Hỏi tên CV ở lần lưu đầu: điền sẵn gợi ý đầu tiên (bôi đen để gõ đè ngay), các gợi ý
-// khác bấm một lần là chọn; nhắc mục còn trống ngay trong hộp để chỉ phải xác nhận một lần.
 export default function CvTitleDialog({ request, onClose }) {
   const inputRef = useRef(null)
   const [title, setTitle] = useState(request.suggestions[0] || '')

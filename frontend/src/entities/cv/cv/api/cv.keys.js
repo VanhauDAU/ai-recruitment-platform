@@ -1,5 +1,3 @@
-// Khóa query của CV ứng viên. Mỗi màn hình giữ cache "CV của tôi" riêng nhưng chung
-// tiền tố `mine`, nên một lần invalidate (đổi quyền NTD tìm thấy, tải CV mới…) làm mới tất cả.
 const root = ['cv']
 const mine = ['my-cvs']
 

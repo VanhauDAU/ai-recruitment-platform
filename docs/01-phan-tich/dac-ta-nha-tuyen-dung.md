@@ -309,16 +309,13 @@ uploading → quarantined → scanning → clean | rejected | error (retry → s
   production từ chối bật strict khi quarantine chưa bật. Vận hành:
   [ranh-gioi-luu-tru-upload.md](../06-deployment/ranh-gioi-luu-tru-upload.md).
 
-## 9. Gỡ liên kết công ty chọn nhầm
+## 9. Rời công ty, gỡ thành viên và gỡ liên kết công ty
 
-Áp dụng ER-D27/ER-D49. Admin có `employer_verification.unlink_company` thao tác
-trên trang chi tiết tài khoản: `POST /api/admin/accounts/<id>/company-unlink-impact/`
-(preview ký số) rồi `.../unlink-company/` với lý do. Chỉ áp dụng cho `member`
-chưa có document, update request, lịch sử xác thực/MST, campaign, job hay compliance hold active; owner không thuộc luồng này. Backend
-khóa User → Recruiter → VerificationCase → Company, recheck snapshot, giữ công
-ty, tách case nháp sạch, ghi `EmployerCompanyLinkEvent` append-only và audit
-admin. Không chuyển bằng chứng sang công ty mới. Recruiter nhận thông báo
-`company_link_removed`.
+Áp dụng ER-D27/ER-D49 và [ADR-0046](../adr/adr-0046-company-leave-and-unlink.md):
+
+- **NTD tự xin rời công ty:** `GET/POST/DELETE /api/employer/company/leave/mine/`. Nếu là công ty 1 người hoặc không còn `owner` hoạt động đã xác thực thì hoàn tất ngay (tự đóng tin đang chạy/chiến dịch mở nếu có). Ngược lại tạo `CompanyLeaveRequest` chờ `owner` duyệt (`GET /api/employer/company/leave-requests/`, `POST .../approve/`) và chọn `handover` (chuyển hết tin sang thành viên xác thực) hoặc `close_open` (tự đóng tin/chiến dịch đang mở). Quá 72 giờ không phản hồi thì tác vụ Celery `process-due-company-leave-requests` tự hoàn tất theo `close_open`.
+- **Quản lý gỡ thành viên / Admin gỡ liên kết:** `POST /api/employer/company/members/<member_id>/remove/` hỗ trợ `resource_action ∈ {handover, close_open}`. Admin thao tác qua `POST /api/admin/accounts/<id>/company-unlink-impact/` (preview ký số) và `.../unlink-company/` chỉ bị chặn duy nhất khi `owner` vẫn còn thành viên khác (`COMPANY_OWNER_WITH_MEMBERS`); mọi tin/chiến dịch còn lại tự bàn giao cho `owner` hoặc tự đóng tin đang mở nếu không có người nhận.
+- **Cô lập dữ liệu công ty:** mọi truy vấn tin, chiến dịch, hồ sơ, kho ứng viên, tin nhắn và lịch phỏng vấn phía NTD đều lọc theo `company_id` hiện tại (`recruiter_company_ids`) để NTD sau khi sang công ty mới không xem được dữ liệu công ty cũ. Backend khóa User → Recruiter → VerificationCase → Company, recheck snapshot, giữ công ty, tách case nháp sạch, ghi `EmployerCompanyLinkEvent` append-only và audit admin. Recruiter nhận thông báo `company_link_removed` / `company_leave_approved`.
 
 ## 10. Thông báo và activity
 

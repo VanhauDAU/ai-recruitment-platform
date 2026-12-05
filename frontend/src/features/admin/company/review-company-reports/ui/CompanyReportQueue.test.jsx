@@ -166,7 +166,6 @@ describe('CompanyReportQueue', () => {
     expect(await screen.findByText('Công ty: FPT Software')).toBeVisible()
     expect(screen.queryByRole('button', { name: 'Chỉ xem báo cáo của công ty này' })).not.toBeInTheDocument()
 
-    // Xóa bộ lọc giữ thứ tự sắp xếp đang chọn.
     fireEvent.click(screen.getByRole('button', { name: /Xóa 4 bộ lọc/ }))
     await waitFor(() => expect(lastParams()).toEqual({ status: 'pending', ordering: 'company_name', page: 1 }))
     expect(screen.getByTestId('location')).toHaveTextContent(`${ROUTE}?ordering=company_name`)
@@ -188,7 +187,6 @@ describe('CompanyReportQueue', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Công ty' }))
     await waitFor(() => expect(lastParams().ordering).toBe('-company_name'))
 
-    // Bỏ chọn sorter về mặc định (mới nhất trước); bấm tiếp cột thời điểm để sắp tăng dần.
     fireEvent.click(screen.getByRole('button', { name: 'Công ty' }))
     await waitFor(() => expect(lastParams().ordering).toBe('-created_at'))
     fireEvent.click(screen.getByRole('button', { name: 'Báo cáo lúc' }))

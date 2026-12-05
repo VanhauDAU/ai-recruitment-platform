@@ -529,7 +529,6 @@ class CvJobRecommendationApiTests(APITestCase):
             reverse('cv-job-recommendations', kwargs={'cv_public_id': self.cv.public_id})
         )
 
-        # Tắt gợi ý bằng AI: vẫn có danh sách theo nhu cầu đã khai, không đọc CV.
         self.assertEqual(page_response.status_code, 200)
         body = page_response.data
         self.assertEqual(body['status'], 'ready')

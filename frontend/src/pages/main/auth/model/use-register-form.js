@@ -1,4 +1,3 @@
-// State + nghiệp vụ của form đăng ký ứng viên bằng email; trang Register chỉ ghép UI.
 import { useEffect, useState } from 'react'
 import { useWatch } from 'react-hook-form'
 import { useGoogleReCaptcha } from 'react-google-recaptcha-v3'
@@ -16,10 +15,6 @@ export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const EMPTY = { full_name: '', email: '', password: '', confirm_password: '', terms: false }
 const IDLE_CHECK = { status: 'idle', message: '' }
 
-/**
- * Kiểm tra email còn trống (gõ dừng 500ms mới hỏi máy chủ). Kết quả gắn với email đã hỏi,
- * nên email chưa hợp lệ hoặc chưa kịp hỏi luôn là `idle`, không cần effect đặt lại.
- */
 function useRegistrationEmailCheck(email) {
   const normalized = email.trim().toLowerCase()
   const valid = EMAIL_PATTERN.test(normalized)
@@ -114,7 +109,6 @@ export function useRegisterForm() {
         password: values.password,
       }
       const result = await register({ ...payload, role: 'candidate', captcha_token: captchaToken, portal: 'main' })
-      // Đăng ký xong đăng nhập luôn; email chưa xác thực -> banner nhắc xác thực ở layout.
       setCurrentUser(result.user)
       toast.success('Đăng ký thành công.', toastSoundOptions('celebrate'))
       navigate(getAuthDestination({ user: result.user, returnUrl: getReturnUrl(searchParams) }), { replace: true })
@@ -148,7 +142,6 @@ export function useRegisterForm() {
     focusMascotField,
     blurMascotField: () => setActiveMascotField(null),
     submit: form.handleSubmit(onFinish, onInvalid),
-    // Trạng thái cho linh vật: nhìn ô email / che mắt ở ô mật khẩu, vui khi form đủ điều kiện.
     mascot: {
       activeField: activeMascotField === 'email' ? 'email' : activeMascotField ? 'password' : null,
       error: Boolean(error),

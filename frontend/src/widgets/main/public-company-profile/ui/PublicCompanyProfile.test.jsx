@@ -22,7 +22,6 @@ vi.mock('@/entities/account/session', () => ({
   },
 }))
 vi.mock('@/features/common/account/auth', () => ({ useLoginPrompt: () => ({ promptLogin }) }))
-// Hai feature tự ẩn theo vai trò; ở đây chỉ kiểm tra widget gắn chúng vào đâu.
 vi.mock('@/features/main/company/follow-company', () => ({
   FollowCompanyButton: ({ publicId, onRequireLogin, className }) => (
     <button type="button" className={className} data-company={publicId} onClick={() => onRequireLogin()}>Theo dõi</button>
@@ -106,7 +105,6 @@ function requests(url) {
   return client.get.mock.calls.filter(([calledUrl]) => calledUrl === url)
 }
 
-// Thay cho page: đọc slug và query rồi truyền trạng thái URL đã chuẩn hoá vào widget.
 function RouteHarness() {
   const { slug } = useParams()
   const [searchParams] = useSearchParams()
@@ -180,7 +178,6 @@ describe('PublicCompanyProfile', () => {
     expect(await within(similar).findByRole('link', { name: /CMC Global/ })).toHaveAttribute('href', '/cong-ty/cmc-global')
     expect(within(similar).getByText('3 việc làm đang tuyển')).toBeVisible()
 
-    // Hero chỉ còn nút theo dõi; lối sang tab tin tuyển dụng nằm ở thanh CTA màn hẹp.
     expect(screen.getAllByRole('link', { name: 'Xem tin tuyển dụng (7)' })).toHaveLength(1)
     expect(screen.getByRole('link', { name: 'fpt-software.com' })).toHaveAttribute('href', 'https://fpt-software.com')
     expect(screen.queryByRole('link', { name: /Website/ })).not.toBeInTheDocument()
@@ -207,7 +204,6 @@ describe('PublicCompanyProfile', () => {
     const report = screen.getByRole('button', { name: 'Báo cáo thông tin sai' })
     expect(report.closest('aside')).not.toBeNull()
     expect(report).toHaveAttribute('data-company', 'co_ab12:FPT Software')
-    // Khối chia sẻ và công ty cùng lĩnh vực do nền tảng sinh ra, không báo cáo được.
     expect(report).toHaveAttribute('data-sections', 'about,jobs,general_info')
   })
 
@@ -235,7 +231,6 @@ describe('PublicCompanyProfile', () => {
       stats: { active_public_job_count: 0, company_size: '', company_size_display: '', founded_year: null },
       sections: [{ key: 'jobs', type: 'jobs', title: 'Việc làm đang tuyển' }],
     }
-    // Vai trò không có nút theo dõi: công ty chưa có việc làm thì không còn gì cho thanh CTA.
     session.current = { isAuthenticated: true, user: { role: 'employer' } }
     mockApi({ profile: sparse, jobs: jobsPage(0) })
     const { container } = renderProfile()
@@ -329,19 +324,16 @@ describe('PublicCompanyProfile', () => {
     ))
     expect(within(categories).getByRole('button', { name: 'Giao dịch viên' })).toHaveAttribute('aria-pressed', 'true')
     expect(within(categories).getByRole('checkbox', { name: /Ngân hàng/ })).toBePartiallyChecked()
-    // Chọn thêm nhiều mục: các chip đã chọn cùng sáng, API nhận key lặp.
     await user.click(within(categories).getByRole('checkbox', { name: /Nhân sự/ }))
     expect(screen.getByTestId('location')).toHaveTextContent('category=11%2C20')
     await waitFor(() => expect(client.get.mock.calls.some(([url, config]) => (
       url === '/public/jobs/' && String(config.params) === 'company=co_ab12&page=1&page_size=10&search=node&location=2&category=11&category=20'
     ))).toBe(true))
-    // Chọn đủ chip con thì gộp thành cả nhóm, mọi chip con của nhóm cùng sáng.
     await user.click(within(categories).getByRole('button', { name: 'Tín dụng' }))
     expect(screen.getByTestId('location')).toHaveTextContent('category=20%2C10')
     expect(within(categories).getByRole('checkbox', { name: /Ngân hàng/ })).toBeChecked()
     expect(within(categories).getByRole('button', { name: 'Giao dịch viên' })).toHaveAttribute('aria-pressed', 'true')
     expect(within(categories).getByRole('button', { name: 'Tín dụng' })).toHaveAttribute('aria-pressed', 'true')
-    // Bỏ một chip con khi cả nhóm đang chọn: giữ chip còn lại.
     await user.click(within(categories).getByRole('button', { name: 'Tín dụng' }))
     expect(screen.getByTestId('location')).toHaveTextContent('category=20%2C11')
     await user.click(within(categories).getByRole('checkbox', { name: /Ngân hàng/ }))

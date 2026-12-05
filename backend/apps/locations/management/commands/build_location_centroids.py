@@ -25,7 +25,6 @@ from common.db.search import fold_accents
 DEFAULT_OUTPUT = Path(__file__).resolve().parents[2] / 'seed_data' / 'centroids.json'
 SOURCE = 'ThangLeQuoc/vietnamese-provinces-database (MIT), ranh giới sau 01/07/2025'
 _DROPPED_WORDS = {'phuong', 'xa', 'quan', 'thanh', 'dac', 'khu', 'huyen', 'thi', 'tran', 'pho'}
-# Tên file bị cắt mất cả một từ — ghép tay sau khi đối chiếu báo cáo.
 _FILE_ALIASES = {('thanh_pho_ha_noi', 'cmy'): 'xa_chuyen_my'}
 
 

@@ -128,7 +128,7 @@ class AssignCoordinatesTests(GeoFixture, TestCase):
 
     def test_cached_result_in_another_province_falls_back_to_ward(self):
         probe = JobLocation(location=self.hoan_kiem, address_detail='Số 1 Lê Lợi')
-        self.cache(probe, (10.7740, 106.7010))  # geocoder matched a HCMC street
+        self.cache(probe, (10.7740, 106.7010))
         [row] = self.save_locations(
             self.make_job(), {'location': self.hoan_kiem, 'address_detail': 'Số 1 Lê Lợi'}
         )
@@ -158,7 +158,7 @@ class BackgroundGeocodingTests(GeoFixture, TestCase):
                 job, {'location': self.hoan_kiem, 'address_detail': address}
             )
         self.assertTrue(row.geocode_pending)
-        self.assertEqual(row.coordinate_source, Source.WARD_CENTROID)  # usable right away
+        self.assertEqual(row.coordinate_source, Source.WARD_CENTROID)
         return job, callbacks
 
     def test_uncached_address_is_geocoded_after_commit(self):
@@ -196,7 +196,7 @@ class BackgroundGeocodingTests(GeoFixture, TestCase):
 
     def test_backfill_command_processes_legacy_rows_and_keeps_pins(self):
         job = self.make_job()
-        JobLocation.objects.create(job=job, location=self.hoan_kiem)  # legacy: never processed
+        JobLocation.objects.create(job=job, location=self.hoan_kiem)
         JobLocation.objects.create(
             job=job,
             location=self.ben_thanh,
@@ -231,7 +231,7 @@ class EmployerPinValidationTests(GeoFixture, TestCase):
         cases = [
             {'latitude': 21.02},
             {'latitude': 13.75, 'longitude': 100.5},
-            {'latitude': 10.7713, 'longitude': 106.6937},  # HCMC pin on a Hà Nội ward
+            {'latitude': 10.7713, 'longitude': 106.6937},
         ]
         for pin in cases:
             with self.subTest(pin=pin):

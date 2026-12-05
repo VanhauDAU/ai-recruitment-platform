@@ -51,7 +51,6 @@ class BannerListView(generics.ListAPIView):
 
 
 def _admin_detail(request, banner, response_status=status.HTTP_200_OK):
-    # Đọc lại qua selector để có số tin đang tuyển của công ty gắn kèm.
     [banner] = _with_job_counts(admin_banners(pk=banner.pk))
     return Response(
         AdminBannerSerializer(banner, context={'request': request}).data, status=response_status

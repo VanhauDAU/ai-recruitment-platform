@@ -97,9 +97,6 @@ class _Lookups:
         self.languages = {
             _fold(language.name): language for language in Language.objects.filter(is_active=True)
         }
-        # Tin chỉ hiển thị công khai khi người đăng là recruiter đang hoạt động của
-        # chính công ty đó, đã được duyệt xác thực và còn DPA hiện hành, tức được
-        # mở hồ sơ ứng viên (xem `publicly_available_job_filter`).
         self.publishers = [
             recruiter
             for recruiter in RecruiterProfile.objects.filter(
@@ -114,7 +111,6 @@ class _Lookups:
                 'publish_blockers'
             ]
         ]
-        # Công ty có nhiều recruiter thì tin vào tài khoản chủ công ty trước.
         self.publishers.sort(
             key=lambda recruiter: recruiter.company_role != RecruiterProfile.CompanyRole.OWNER
         )

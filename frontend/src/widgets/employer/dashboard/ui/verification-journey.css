@@ -1,8 +1,3 @@
-/*
- * Khối xác thực Bảng tin NTD: vòng tiến độ, tiêu đề, thẻ bước cuộn ngang (220×74). Bước đang cần
- * làm viền xanh, nút mũi tên đặc; bước xong có dấu tích, chữ nhạt; bước khóa xám. Họa tiết góc
- * phải là ảnh trên R2. CSS riêng (tải lười cùng Bảng tin) để không đội CSS khởi tạo.
- */
 .vj {
   position: relative;
   overflow: hidden;

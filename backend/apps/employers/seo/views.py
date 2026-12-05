@@ -74,8 +74,6 @@ def _organization(request, company, canonical_url, description):
     same_as += [link['url'] for link in public_company_social_links(company)]
     if same_as := [url for url in same_as if url]:
         organization['sameAs'] = same_as
-    # public_company_offices is the only address allowed to leave the portals:
-    # it is empty for household businesses, whose address is the owner's home.
     offices = public_company_offices(company)
     if headquarters := next((item for item in offices if item['is_headquarters']), None):
         address = {
@@ -109,7 +107,6 @@ class CompanySeoShellView(View):
     def get(self, request, slug):
         company = seo_company_by_slug(slug)
         if company is None:
-            # Unknown and held pages answer alike: a real 404 that never indexes.
             return render_seo_shell(
                 request,
                 _metadata(

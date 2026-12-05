@@ -23,7 +23,6 @@ import { Alert, Button, EmptyState, LinkButton, QueryState, SkeletonText } from 
 import EmployerPhoneChallengeForm from './EmployerPhoneChallengeForm'
 
 const ACTIVE_DISPATCH_STATES = new Set(['queued', 'dispatching', 'retry_pending'])
-// Chờ admin duyệt qua Telegram có thể mất vài phút: hỏi thưa hơn SMS.
 const REVIEW_PENDING_STATES = new Set(['queued', 'sent'])
 const BENEFITS = [
   { icon: ShieldCheckIcon, text: m.employer_account_phone_benefit_security },
@@ -36,7 +35,6 @@ const TITLES = {
 }
 
 function Banner() {
-  // Ảnh rộng 1870×841: chặn chiều cao để form nằm trong màn hình đầu; nền hai nửa trùng màu mép ảnh.
   return (
     <div className="overflow-hidden rounded-lg bg-[linear-gradient(90deg,#f9f9f9_50%,#edeef0_50%)]">
       <picture>
@@ -98,10 +96,6 @@ function ContactSupport() {
   )
 }
 
-/**
- * Xác thực số điện thoại NTD: nhận mã SMS, hoặc khi SMS tắt thì gửi yêu cầu để quản trị viên gọi
- * xác nhận và duyệt qua Telegram (ADR-0040). Đã xác thực thì cho đổi số hoặc xác thực lại.
- */
 export default function EmployerPhoneVerification() {
   const { user, refreshSession } = useSession()
   const { siteName } = useSiteSettings()
@@ -134,7 +128,6 @@ export default function EmployerPhoneVerification() {
     const mode = flowMode
     if (mode === 'phone_change') toast.success(m.employer_account_phone_new_verified())
     else toast.success(m.employer_account_phone_verified_toast(), toastSoundOptions('celebrate'))
-    // Tải trạng thái mới trước khi đặt lại luồng, tránh chớp lại form trống.
     const [profileResult] = await Promise.all([
       profileQuery.refetch(),
       refreshSession(),
@@ -156,7 +149,6 @@ export default function EmployerPhoneVerification() {
     onError: (error) => toast.error(getApiErrorMessage(error, m.employer_account_phone_invalid_code())),
   })
 
-  // Admin duyệt qua Telegram: trang đang mở thấy trạng thái "verified" qua lần hỏi định kỳ.
   const approvedId = currentChallenge?.channel === 'admin_review' && currentChallenge.status === 'verified'
     ? currentChallenge.public_id
     : null

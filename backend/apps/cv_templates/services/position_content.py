@@ -65,7 +65,6 @@ def _pick_sample(samples, profile, experience_band):
     def rank(sample):
         is_generic = sample.position_profile_id != profile.pk
         distance = abs(EXPERIENCE_BAND_ORDER.index(sample.experience_band) - wanted)
-        # Cùng khoảng cách thì ưu tiên nhóm cao hơn (nội dung đầy đủ hơn).
         return (distance, is_generic, -EXPERIENCE_BAND_ORDER.index(sample.experience_band))
 
     return min(samples, key=rank, default=None)
@@ -85,8 +84,6 @@ def _apply_section_preset(content, preset):
     enabled.setdefault(POSITION_DETAILS_KEY, True)
     sections = content.setdefault('sections', [])
     present = {section.get('section_key') for section in sections}
-    # Mục vị trí yêu cầu mà nội dung gợi ý chưa có được thêm ở dạng trống để ứng
-    # viên điền: bộ mục của vị trí quyết định CV có mục nào, không phụ thuộc bản mẫu.
     for entry in preset:
         key = entry['section_key']
         contract = get_section_contract(key)
@@ -99,8 +96,6 @@ def _apply_section_preset(content, preset):
     return content
 
 
-# Khung của CV "Tạo từ đầu": các mục chuẩn ở dạng trống để ứng viên điền ngay,
-# thay vì một trang chỉ có tên (bản xem trước khi đó trắng trơn).
 BLANK_CV_SECTION_KEYS = ('summary', 'experience', 'education', 'skills')
 
 

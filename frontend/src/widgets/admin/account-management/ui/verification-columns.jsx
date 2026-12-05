@@ -10,7 +10,6 @@ import { Caption, Readiness, Stack, WaitingTime } from './VerificationCells'
 
 const detailPath = (row) => `${adminPath(`/nha-tuyen-dung/${row.user_public_id}`)}?tab=verification`
 
-/** Cột hàng chờ xác thực NTD; mọi cột dữ liệu sắp xếp phía server. */
 export function verificationColumns(originState) {
   return [
     {
@@ -68,7 +67,6 @@ export function verificationColumns(originState) {
       key: 'readiness',
       title: m.admin_verify_queue_col_readiness(),
       sortField: 'current_document_count',
-      // Vùng bảng 640–960px ẩn cột này (vẫn xem trong hồ sơ xác thực); dưới 640px là thẻ, hiện đủ.
       hideBelow: 'md',
       render: (row) => <Readiness row={row} />,
     },

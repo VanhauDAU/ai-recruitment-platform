@@ -58,8 +58,6 @@ describe('CV document preview', () => {
   })
 
   it('stops re-measuring when page breaks keep flipping instead of crashing the page', () => {
-    // Chiều cao section phụ thuộc số trang đang vẽ: một trang → quá cao, hai trang
-    // → vừa một trang. Không có chốt chặn, đo/chia trang lặp tới lỗi React #185.
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function offsetHeight() {
       if (!this.dataset?.sectionId) return 0
       return globalThis.document.querySelectorAll('[data-cv-page]').length === 1 ? 500 : 100

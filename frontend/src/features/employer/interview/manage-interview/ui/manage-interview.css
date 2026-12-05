@@ -1,34 +1,26 @@
-/* Form đặt lịch phỏng vấn: hàng ngày–giờ–thời lượng, bộ chọn đồng nghiệp, ghi chú. */
 .iv-form { display: flex; flex-direction: column; gap: 16px; }
 .iv-form__when { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 
+.iv-form__place { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px; }
+.iv-form__place > :only-child { grid-column: 1 / -1; }
+.iv-extra { display: flex; flex-direction: column; gap: 12px; }
+.iv-extra__toggle { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; padding: 2px 0; border: 0; background: none; color: var(--ds-fg-muted); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.iv-extra__toggle:hover { color: var(--ds-fg); }
+.iv-extra__chevron { width: 16px; height: 16px; transform: rotate(-90deg); transition: transform 150ms ease; }
+.iv-extra__toggle[aria-expanded="true"] .iv-extra__chevron { transform: none; }
+.iv-extra__panel { display: flex; flex-direction: column; gap: 14px; }
 .iv-form__hint { margin: 0; color: var(--ds-fg-subtle); font-size: 12.5px; }
 .iv-form__notice { margin: 0 0 12px; padding: 8px 12px; border-radius: var(--ds-radius); background: var(--ds-subtle); color: var(--ds-fg-muted); font-size: 13px; }
 .iv-form__notice--quote { white-space: pre-wrap; }
 .iv-form__warning { display: flex; align-items: flex-start; gap: 8px; margin: -6px 0 0; color: var(--ds-warning); font-size: 13px; }
 .iv-form__warning .lucide { margin-top: 3px; }
 
-/* Đồng nghiệp cùng tham gia: nút dáng ô nhập tóm tắt người đã chọn; mở ra danh sách dòng gọn cuộn trong khung. */
-.iv-pick { cursor: pointer; text-align: left; }
-.iv-pick:disabled { cursor: progress; opacity: 0.7; }
-.iv-pick[aria-expanded="true"] { border-color: var(--ds-brand); }
-.iv-pick__icon, .iv-pick__chevron { width: 16px; height: 16px; flex: none; color: var(--ds-fg-subtle); }
-.iv-pick__chevron { margin-left: auto; transition: transform 150ms ease; }
-.iv-pick[aria-expanded="true"] .iv-pick__chevron { transform: rotate(180deg); }
-.iv-pick__value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.iv-pick__value[data-empty] { color: var(--ds-fg-subtle); }
+.iv-reviewers { display: flex; flex-direction: column; gap: 8px; }
+.iv-reviewers__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto; gap: 8px; align-items: start; }
+.iv-reviewers__row > button { margin-top: 4px; }
+.iv-reviewers__add { align-self: flex-start; }
 .iv-pick__count { flex: none; padding: 0 7px; border-radius: 999px; background: var(--ds-brand-soft); color: var(--ds-brand); font-size: 12px; font-weight: 650; line-height: 20px; }
-.iv-pick__panel { margin-top: 6px; border: 1px solid var(--ds-line); border-radius: var(--ds-radius); }
-.iv-pick__list { max-height: 196px; margin: 0; padding: 4px; overflow-y: auto; list-style: none; overscroll-behavior: contain; }
-.iv-pick__row { display: flex; min-width: 0; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 13px; line-height: 1.35; }
-.iv-pick__row:hover { background: var(--ds-subtle); }
-.iv-pick__row input { width: 15px; height: 15px; flex: none; margin: 0; accent-color: var(--ds-brand); }
-.iv-pick__row strong { flex: none; max-width: 45%; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.iv-pick__row small { min-width: 0; overflow: hidden; color: var(--ds-fg-subtle); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-.iv-pick__row[data-blocked] { cursor: not-allowed; opacity: 0.55; }
-.iv-pick__row[data-blocked]:hover { background: none; }
 
-/* Nhiều hồ sơ một lần: hai bước đánh số, hàng giờ 4 ô, danh sách thứ tự có giờ tính sẵn. */
 .iv-steps { display: flex; gap: 6px; margin: 0 0 16px; padding: 0; list-style: none; }
 .iv-steps__item { display: flex; min-width: 0; flex: 1; }
 .iv-steps__item button { display: flex; width: 100%; min-width: 0; align-items: center; gap: 8px; padding: 0 0 8px; border: 0; border-bottom: 2px solid var(--ds-line); background: none; color: var(--ds-fg-subtle); font: inherit; font-size: 13px; font-weight: 600; text-align: left; }
@@ -56,12 +48,12 @@
 .iv-batch__actions { display: flex; flex: none; gap: 2px; }
 
 @media (max-width: 639.98px) {
+  .iv-form__place { grid-template-columns: minmax(0, 1fr); }
   .iv-form__when[data-columns="4"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .iv-batch__time { min-width: 0; }
   .iv-form__when { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .iv-form__when > :first-child { grid-column: 1 / -1; }
-  /* Màn hẹp: chức danh · email xuống dòng dưới tên để không bị cắt mất. */
-  .iv-pick__row { display: grid; grid-template-columns: 15px minmax(0, 1fr); gap: 0 8px; }
-  .iv-pick__row strong { max-width: none; }
-  .iv-pick__row small { grid-column: 2; }
+  .iv-reviewers__row { grid-template-columns: minmax(0, 1fr) auto; padding-bottom: 8px; border-bottom: 1px dashed var(--ds-line); }
+  .iv-reviewers__row > :nth-child(2) { grid-column: 1; grid-row: 2; }
+  .iv-reviewers__row > :last-child { grid-column: 2; grid-row: 1; }
 }

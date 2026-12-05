@@ -9,9 +9,6 @@ from config.env import config
 
 from .core import BASE_DIR
 
-# Python 3.11 trong image không có /etc/mime.types nên không biết .webp; django-storages đoán
-# Content-Type theo đuôi tệp, nên ảnh WebP (ảnh mẫu CV, ảnh người dùng tải lên) lên R2 thành
-# application/octet-stream. Khai báo ở đây vì mọi tiến trình (web, worker, manage.py) đều nạp.
 mimetypes.add_type('image/webp', '.webp')
 
 STATIC_URL = 'static/'
@@ -56,13 +53,9 @@ R2_QUARANTINE_ENABLED = bool(
     and R2_QUARANTINE_BUCKET
 )
 
-# Kept as a compatibility setting for media helpers and deployments that still
-# use local disk.  With R2, URLs are produced by the public storage backend.
 MEDIA_PUBLIC_BASE_URL = R2_PUBLIC_BASE_URL or config('MEDIA_PUBLIC_BASE_URL', default='').strip()
 IMAGE_UPLOAD_MAX_SIZE = config('IMAGE_UPLOAD_MAX_SIZE', default=5 * 1024 * 1024, cast=int)
 
-# Shared upload-session quarantine. The HTTP/service surface remains fail-closed
-# until this flag is enabled with a real scanner and an explicit purpose allowlist.
 UPLOAD_QUARANTINE_ENABLED = config('UPLOAD_QUARANTINE_ENABLED', default=False, cast=bool)
 EMPLOYER_UPLOAD_SESSION_REQUIRED = config(
     'EMPLOYER_UPLOAD_SESSION_REQUIRED',
@@ -147,7 +140,6 @@ if R2_ENABLED:
         'region_name': R2_REGION_NAME,
         'default_acl': None,
         'file_overwrite': False,
-        # boto3 mặc định chờ 60 s mỗi lần + 4 lần thử: R2 chậm là luồng gunicorn treo vài phút.
         'client_config': BotoConfig(
             connect_timeout=5,
             read_timeout=30,
@@ -189,7 +181,5 @@ if R2_ENABLED:
         },
     }
 
-# Default primary key field type
-# https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

@@ -5,7 +5,6 @@ import { afterEach } from 'vitest'
 
 Object.defineProperty(window, 'localStorage', { configurable: true, value: globalThis.localStorage })
 
-// jsdom không có matchMedia/ResizeObserver — Base UI (định vị popup) và use-media-query cần chúng.
 if (typeof window.matchMedia !== 'function') {
   window.matchMedia = (query) => ({
     matches: false,
@@ -26,11 +25,6 @@ if (typeof globalThis.ResizeObserver !== 'function') {
   }
 }
 
-// jsdom intentionally does not implement pseudo-element styles. Ant Design's
-// wave/motion helpers still ask for them after every click, which prints a
-// warning and makes interaction-heavy suites spend most of their time inside
-// jsdom's virtual console. Ignoring the unsupported second argument preserves
-// jsdom's real computed-style behavior while removing that test-only overhead.
 const getComputedStyle = window.getComputedStyle.bind(window)
 window.getComputedStyle = (element) => {
   const styles = getComputedStyle(element)
@@ -48,9 +42,6 @@ window.getComputedStyle = (element) => {
   return styles
 }
 
-// jsdom also logs on every canvas context request before returning null.
-// Returning that same unsupported value directly keeps canvas fallbacks
-// testable without flooding CI output.
 HTMLCanvasElement.prototype.getContext = () => null
 
 afterEach(() => {

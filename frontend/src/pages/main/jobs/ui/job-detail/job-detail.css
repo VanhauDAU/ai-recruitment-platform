@@ -1,10 +1,3 @@
-/*
- * Trang chi tiết tin: bố cục mobile + thanh hành động dưới. Tải cùng route nên
- * không cộng vào CSS khởi tạo. CSS không layer thắng utility Tailwind, nên rule
- * chỉ cho mobile phải nằm trong media query.
- */
-
-/* Khối đầu tin: tiêu đề → lương → 3 thông tin chính → hành động, gọn như thẻ. */
 .job-hero {
   background: #fff;
   border: 1px solid #eef0f3;
@@ -195,20 +188,17 @@
   border-radius: 10px;
 }
 
-/* Nút so sánh ở thanh hành động dưới cùng cỡ nút lưu bên cạnh. */
 .job-mobile-actions__compare {
   height: 44px;
   width: 44px;
 }
 
 @media (max-width: 767px) {
-  /* Đang đọc tin thì không cần thanh tìm kiếm 4 hàng chiếm nửa màn hình. */
-  .job-detail-search {
+    .job-detail-search {
     display: none;
   }
 
-  /* Khối tràn sát mép, vuông góc; khối đầu tin liền với thanh tab ngay dưới. */
-  .job-hero {
+    .job-hero {
     border-inline: 0;
     border-radius: 0;
     box-shadow: none;
@@ -222,8 +212,7 @@
     font-size: 19px;
   }
 
-  /* Ba cột hẹp tốn ~200px chiều cao: chuyển thành 3 dòng "icon · nhãn · giá trị". */
-  .job-hero__facts {
+    .job-hero__facts {
     gap: 8px;
     grid-template-columns: minmax(0, 1fr);
     margin-top: 12px;
@@ -266,8 +255,7 @@
     display: none;
   }
 
-  /* Ứng tuyển / lưu / so sánh đã có ở thanh dưới màn hình. */
-  .job-hero .job-hero__cta {
+    .job-hero .job-hero__cta {
     display: none;
   }
 
@@ -283,8 +271,7 @@
     display: none;
   }
 
-  /* Thanh neo mục: mobile đã có thanh tab dính thay thế. */
-  .job-detail-anchors {
+    .job-detail-anchors {
     display: none;
   }
 
@@ -303,8 +290,6 @@
   }
 }
 
-/* Mobile: tab Thông tin / Công ty / Việc liên quan, dính ngay dưới header
- * (header điện thoại ở trang chi tiết luôn hiện: h-16 + viền 1px). */
 .job-tabs__bar {
   background: #fff;
   border-bottom: 1px solid #e8ecf0;
@@ -364,7 +349,6 @@
   font-weight: 500;
 }
 
-/* Mỗi khối trong tab tràn sát mép, vuông góc, cách nhau một dải nền xám 8px. */
 .job-tabs [role="tabpanel"]:not([hidden]) {
   display: flex;
   flex-direction: column;
@@ -379,7 +363,6 @@
   margin-inline: -16px;
 }
 
-/* Tab Công ty (mobile): giới thiệu + dải việc làm cùng công ty vuốt ngang. */
 .job-company-about__text {
   color: #475569;
   font-size: 14px;
@@ -435,7 +418,6 @@
   gap: 4px;
 }
 
-/* Mỗi lần thấy một tin, hé mép tin sau để gợi ý vuốt. */
 .job-company-rail {
   display: flex;
   gap: 12px;
@@ -492,15 +474,11 @@
   white-space: nowrap;
 }
 
-/* Bản đồ nơi làm việc (ADR-0029) */
 .job-workplace-map {
   height: 260px;
   margin-top: 12px;
 }
 
-/* ── Chia sẻ việc làm (JobShareButton) ──
-   Popover từ md: hàng nút mạng xã hội dùng chung. Dưới md: tấm trượt đáy gồm thẻ tin,
-   nút mở bảng chia sẻ của máy (Zalo/Messenger), lưới nền tảng và ô sao chép liên kết. */
 .job-share-popover {
   display: flex;
   gap: 8px;

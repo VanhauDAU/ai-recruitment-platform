@@ -34,7 +34,6 @@ const APPLICATION = {
   candidate_email: 'binh@example.com', applied_at: NOW, submission_number: 1, ai_match_status: '',
 }
 
-// Route ở cấp context để tab Connect mở ra cũng dùng chung mock.
 async function mockEmployerConnect(context) {
   await context.route(API_PATTERN, async (route) => {
     const { pathname } = new URL(route.request().url())
@@ -78,14 +77,12 @@ test('employer opens ProCV Connect in its own full-screen tab and reuses it', { 
   await expect(connectTab).toHaveURL(/\/tuyendung\/app\/procv-connect$/)
   await expect(page).toHaveURL(/\/tuyendung\/app\/thong-bao$/)
 
-  // Toàn màn hình: thanh gọn của Connect thay cho sidebar/thanh trên của workspace.
   await expect(connectTab.getByRole('link', { name: 'Về trang quản lý' })).toBeVisible()
   await expect(connectTab.getByText('Nguyễn Bình').first()).toBeVisible()
   await expect(connectTab.getByTestId('employer-workspace')).toHaveCount(0)
   expect(await connectTab.evaluate(() => window.name)).toBe('procv-connect')
   if (process.env.E2E_SHOT) await connectTab.screenshot({ path: `${process.env.E2E_SHOT}/employer-connect-tab.png` })
 
-  // Bấm lại từ workspace: dùng lại tab Connect, không mở thêm tab.
   await Promise.all([connectTab.waitForEvent('framenavigated'), connectButton.click()])
   expect(context.pages()).toHaveLength(2)
 })
@@ -97,9 +94,7 @@ test('application sheet keeps the workspace layout on the full-screen Connect pa
   const sheet = page.getByRole('dialog').filter({ has: page.getByTestId('application-inspector') })
   const steps = sheet.getByRole('list', { name: 'Các bước của hồ sơ' })
   await expect(steps).toBeVisible()
-  // Trang ngoài layout workspace vẫn phải có utility của cổng NTD: các bước nằm một hàng.
   expect(await steps.evaluate((element) => getComputedStyle(element).gridAutoFlow)).toBe('column')
-  // Màn rộng (hộp thư ba cột): Sheet chừa cột danh sách hội thoại, như workspace chừa sidebar.
   const box = await sheet.boundingBox()
   const width = page.viewportSize().width
   expect(box.x).toBeCloseTo(width >= 1200 ? Math.min(Math.max(280, width / 4), 440) : 0, 0)

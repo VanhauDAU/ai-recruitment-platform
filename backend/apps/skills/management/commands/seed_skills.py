@@ -6,13 +6,8 @@ from django.core.management.base import BaseCommand
 from apps.skills.models import Skill, SkillGroup
 from apps.skills.services import apply_skill_merge
 
-# Nhóm, tên gọi khác và các chỗ sửa cho phần danh mục ngoài SEED_SKILLS (kỹ năng nhập
-# từ tin thật). Chạy lại an toàn; xem apply_skill_merge.
 CATALOG = Path(__file__).resolve().parents[2] / 'seed_data' / 'skill_catalog.json'
 
-# Alias chỉ là cách viết khác của cùng một kỹ năng. Công cụ cụ thể (PyTorch, Jenkins,
-# Jest…) là kỹ năng riêng, không phải alias của khái niệm chung (Deep Learning, CI/CD,
-# Unit Testing): tin cần công cụ này không khớp với CV chỉ có công cụ khác.
 SEED_SKILLS = [
     ('ReactJS', 'Frontend', ['React', 'React.js']),
     ('Vue.js', 'Frontend', ['VueJS', 'Vue']),
@@ -70,7 +65,6 @@ class Command(BaseCommand):
             skill, was_created = Skill.objects.update_or_create(
                 name=name, defaults={'group': group, 'is_active': True}
             )
-            # Cộng thêm, không ghi đè: giữ tên gọi khác admin hay bảng gộp đã thêm.
             missing = [alias for alias in aliases if alias not in (skill.aliases or [])]
             if missing:
                 skill.aliases = [*(skill.aliases or []), *missing]

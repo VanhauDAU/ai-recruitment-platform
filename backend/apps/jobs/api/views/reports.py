@@ -30,11 +30,7 @@ from ..serializers import (
     tags=['jobs'],
 )
 class JobReportCreateView(APIView):
-    # Bắt buộc đăng nhập: báo cáo ẩn danh không truy vết được và dễ bị lạm dụng
-    # để hạ huy hiệu của đối thủ.
     permission_classes = [IsCandidate]
-    # Separate account and trusted-IP buckets prevent both one-account spam and
-    # one-origin account rotation.
     throttle_classes = with_account_write_cap(ScopedRateThrottle, ClientIPScopedRateThrottle)
     throttle_scope = 'job_report'
 

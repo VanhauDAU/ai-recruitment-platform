@@ -5,7 +5,6 @@ import { getCandidateJobRecommendations, jobKeys } from '@/entities/job/job'
 const HOME_RECOMMENDATION_PARAMS = Object.freeze({ page: 1, page_size: 8 })
 export const MATCHING_PATH = '/tai-khoan/viec-lam-phu-hop'
 
-/** Query gợi ý của khối trang chủ; dùng chung key nên banner và khối gợi ý chỉ gọi API một lần. */
 export function useHomeRecommendationQuery() {
   const { isAuthenticated, user } = useSession()
   const enabled = Boolean(isAuthenticated && user?.role === 'candidate')
@@ -18,7 +17,6 @@ export function useHomeRecommendationQuery() {
   return { enabled, query }
 }
 
-/** `{ status, total, href }` cho slide AI; `null` với khách hoặc khi AI gợi ý đang tắt. */
 export function useHomeRecommendationSummary() {
   const { enabled, query } = useHomeRecommendationQuery()
   const data = query.data

@@ -38,7 +38,6 @@ const STATUS_ICONS = {
   ended: <CircleCheck aria-hidden />,
 }
 const LIST_PATH = employerAppPath('/chien-dich')
-// Chỉ số đếm như bảng; không xuất tên ứng viên của ảnh đại diện.
 const EXPORT_COLUMNS = [
   { key: 'name', label: m.employer_campaign_list_col_campaign() },
   { label: m.employer_campaign_list_col_period(), value: campaignPeriodLabel },
@@ -54,7 +53,6 @@ const EXPORT_COLUMNS = [
 ]
 const detailPath = (campaign, suffix = '') => employerAppPath(`/chien-dich/${campaign.public_id}${suffix}`)
 
-// Việc kế tiếp hợp với trạng thái của dòng; dòng nào cũng mở được chi tiết bằng tên.
 function nextAction(campaign, candidateDataAccess) {
   if (CAMPAIGN_SETUP_STATUSES.includes(campaign.status)) {
     return { label: m.employer_campaign_list_action_setup(), to: detailPath(campaign) }
@@ -66,7 +64,6 @@ function nextAction(campaign, candidateDataAccess) {
   return null
 }
 
-/** Cột bảng chiến dịch; tên cột sắp xếp được khớp `campaignTableOrdering`. */
 function campaignColumns({ candidateDataAccess }) {
   return [
     {
@@ -107,11 +104,9 @@ function campaignColumns({ candidateDataAccess }) {
   ]
 }
 
-/** Danh sách chiến dịch; `creating` (route …/tao-moi) mở sẵn hộp thoại tạo chiến dịch. */
 export default function CampaignList({ creating = false }) {
   const navigate = useNavigate()
   const [createOpen, setCreateOpen] = useState(creating)
-  // Đóng hộp thoại mở từ link …/tao-moi thì về đúng URL danh sách.
   const closeCreate = () => {
     setCreateOpen(false)
     if (creating) navigate(LIST_PATH, { replace: true })
@@ -121,7 +116,6 @@ export default function CampaignList({ creating = false }) {
   const campaignsQuery = useQuery({
     queryKey: campaignKeys.list(list.params),
     queryFn: () => getCampaigns(list.params),
-    // Giữ dòng và số đếm trên màn trong lúc tải bộ lọc/trang kế tiếp.
     placeholderData: keepPreviousData,
   })
   const data = campaignsQuery.data

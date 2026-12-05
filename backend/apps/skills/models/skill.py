@@ -60,7 +60,6 @@ class Skill(models.Model):
     )
     description = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
-    # Ai đưa kỹ năng vào danh mục, để admin rà các kỹ năng nhà tuyển dụng tự thêm.
     source = models.CharField(max_length=20, choices=Source.choices, default=Source.SEED)
     created_at = models.DateTimeField(auto_now_add=True)
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { dayKey, groupByDay, listRange, monthGrid, parseMonth } from './calendar-range'
 
-const today = new Date(2026, 11, 2) // Thứ Tư 02/12/2026
+const today = new Date(2026, 11, 2)
 
 describe('calendar ranges', () => {
   it('computes the list ranges from today', () => {

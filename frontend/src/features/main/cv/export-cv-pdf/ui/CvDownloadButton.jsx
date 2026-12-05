@@ -6,15 +6,11 @@ import { toast } from '@/shared/lib/toast'
 import { Alert, Button, Dialog, Progress } from '@/shared/ui/core'
 import { m } from '@/shared/config/i18n'
 
-
-/** Tạo PDF từ phiên bản đã lưu rồi tải về; `renderTrigger` đổi kiểu nút theo nơi đặt. */
 export default function CvDownloadButton({ publicId, versionPublicId, title, renderTrigger }) {
   const [open, setOpen] = useState(false)
   const [job, setJob] = useState(null)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  // Mỗi lần bấm "Tải về" là một lượt; trong một lượt mỗi bản PDF chỉ tải một lần
-  // (poll chồng nhau có thể trả "completed" hai lần).
   const [attempt, setAttempt] = useState(0)
   const downloadedRef = useRef(null)
 

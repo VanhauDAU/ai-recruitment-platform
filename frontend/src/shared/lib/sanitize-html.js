@@ -17,7 +17,6 @@ const ALLOWED_STYLES = new Set([
   'line-height', 'list-style-type', 'margin-left', 'text-align', 'text-decoration',
 ])
 
-// Chỉ giữ khai báo CSS thuộc allowlist và không chứa cấu trúc nguy hiểm.
 function safeStyle(styleText) {
   return styleText
     .split(';')
@@ -34,11 +33,9 @@ let hookRegistered = false
 function ensureHook() {
   if (hookRegistered) return
   DOMPurify.addHook('afterSanitizeAttributes', (node) => {
-    // Link mở tab mới phải có rel chống reverse-tabnabbing.
     if (node.tagName === 'A' && node.getAttribute('target') === '_blank') {
       node.setAttribute('rel', 'noopener noreferrer')
     }
-    // Ép style qua allowlist thay vì tin vào bộ lọc CSS ngầm.
     if (node.hasAttribute?.('style')) {
       const style = safeStyle(node.getAttribute('style') || '')
       if (style) node.setAttribute('style', style)

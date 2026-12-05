@@ -22,8 +22,6 @@ from ..policy import (
     job_max_public_lifetime_days,
 )
 
-# The commitment a recruiter accepts each time a job goes public. Change the
-# version together with the text so stored acknowledgements stay attributable.
 RESPONSIBILITY_STATEMENT_VERSION = '2026-11'
 RESPONSIBILITY_STATEMENT_TEXT = gettext_lazy(
     'Tôi cam kết nội dung tin tuyển dụng là đúng sự thật, tuân thủ pháp luật và quy định '

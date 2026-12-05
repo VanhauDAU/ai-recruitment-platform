@@ -1,7 +1,3 @@
-// Cắt ảnh đại diện phía trình duyệt: người dùng chọn một vùng vuông trên ảnh gốc,
-// chỉ phần đã cắt (JPEG vuông) được gửi lên `/auth/avatar/`. Mọi toạ độ tính theo
-// pixel thật của ảnh gốc nên vùng cắt không phụ thuộc kích thước hiển thị.
-
 import { m } from '@/shared/config/i18n'
 
 export const AVATAR_ACCEPT = 'image/jpeg,image/png,image/webp'
@@ -13,14 +9,12 @@ const INITIAL_CROP_RATIO = 0.8
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
 
-/** Lỗi về định dạng/dung lượng (kiểm tra trước khi đọc ảnh), hoặc '' nếu hợp lệ. */
 export function validateAvatarFile(file) {
   if (!AVATAR_ACCEPT.split(',').includes(file?.type)) return m.account_avatar_error_type()
   if (file.size > AVATAR_MAX_BYTES) return m.account_avatar_error_size()
   return ''
 }
 
-/** Lỗi về kích thước ảnh sau khi đọc được, hoặc '' nếu hợp lệ. */
 export function validateAvatarDimensions(width, height) {
   if (Math.min(width, height) < AVATAR_MIN_SIDE) {
     return m.account_avatar_error_too_small({ width, height, min: AVATAR_MIN_SIDE })
@@ -41,10 +35,6 @@ export function moveCrop(crop, dx, dy, width, height) {
   }
 }
 
-/**
- * Kéo một góc (`sx`, `sy` = ±1, hướng từ góc đối diện tới góc đang kéo); góc đối
- * diện đứng yên, vùng cắt giữ hình vuông và không vượt khỏi ảnh.
- */
 export function resizeCrop(crop, { sx, sy }, dx, dy, width, height) {
   const anchorX = sx > 0 ? crop.x : crop.x + crop.size
   const anchorY = sy > 0 ? crop.y : crop.y + crop.size
@@ -66,7 +56,6 @@ export function loadImageFile(file) {
   })
 }
 
-/** Vẽ vùng cắt ra JPEG vuông (nền trắng cho ảnh PNG/WebP trong suốt). */
 export function cropToFile(image, crop) {
   const output = Math.min(AVATAR_OUTPUT_SIZE, crop.size)
   const canvas = document.createElement('canvas')

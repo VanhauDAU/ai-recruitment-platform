@@ -22,7 +22,6 @@ const dayLabel = (date) => {
   return day && month ? `${day}/${month}` : date
 }
 
-/** Xu hướng dự báo theo ngày: dự báo, số trúng tuyển và chỉ tiêu (nét đứt). Có bản tóm tắt cho trình đọc màn hình. */
 export default function HealthTrendChart({ history, headcount }) {
   const reducedMotion = useReducedMotion()
   if (history.length < 2) return <p className="text-[13px] text-fg-muted">{m.employer_campaign_health_chart_empty()}</p>

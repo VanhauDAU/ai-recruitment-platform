@@ -13,8 +13,6 @@ RECAPTCHA_VERIFY_URL = 'https://www.google.com/recaptcha/api/siteverify'
 
 def verify_request_captcha(request, action):
     """Verify the token submitted with an HTTP request for the given action."""
-    # Behind nginx REMOTE_ADDR is the proxy itself; Google scores the token
-    # against the end user's address, so resolve it through the trusted hops.
     token = request.data.get('captcha_token') if request else None
     try:
         verify_recaptcha(token, action, client_ip(request))
@@ -62,7 +60,6 @@ def verify_recaptcha(token, action, remote_ip=None):
     if not result.get('success'):
         raise ValidationError({'captcha_token': _('Xác thực captcha thất bại.')})
     if not _hostname_allowed(result.get('hostname')):
-        # Token xin được ở một site khác dùng chung site key (bị sao chép).
         raise ValidationError({'captcha_token': _('Captcha không hợp lệ cho trang này.')})
     if 'action' in result and result.get('action') != action:
         raise ValidationError({'captcha_token': _('Captcha không hợp lệ cho hành động này.')})

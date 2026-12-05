@@ -1,4 +1,3 @@
-// Toàn bộ state + nghiệp vụ của form ứng tuyển; UI chỉ compose và render.
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { getCandidateApplications, submitJobApplication } from '@/entities/application/application'
@@ -60,13 +59,9 @@ export function useApplyForm({
   candidatePhone,
 }) {
   const queryClient = useQueryClient()
-  // Tin chỉ có một tỉnh/thành: chọn sẵn, ứng viên không phải mở danh sách.
   const onlyProvinceId = workplaceGroups.length === 1 ? workplaceGroups[0].province_id : null
-  // Trang dựng lại modal (đổi `key`) mỗi lần mở, nên mọi state dưới đây bắt đầu từ
-  // giá trị khởi tạo cho từng lần ứng tuyển, không cần effect đặt lại.
   const [cvs, setCvs] = useState([])
   const [selectedCvId, setSelectedCvId] = useState()
-  // Lần ứng tuyển gần nhất: gợi ý CV đã dùng và thư giới thiệu để dùng lại.
   const [lastAppliedCvId, setLastAppliedCvId] = useState(null)
   const [lastCoverLetter, setLastCoverLetter] = useState('')
   const [preferredLocationIds, setPreferredLocationIds] = useState(() => (onlyProvinceId == null ? [] : [onlyProvinceId]))
@@ -81,9 +76,6 @@ export function useApplyForm({
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const fileInputRef = useRef(null)
-  // Ô thư giới thiệu và ô liên hệ tự giữ chữ khi gõ (xem CoverLetterField,
-  // ContactFields): mỗi phím không vẽ lại cả modal. Form đọc ref lúc nộp, chỉ nhận
-  // `contactComplete` khi nó đổi.
   const coverLetterRef = useRef('')
   const contactRef = useRef(contactValues(candidateName, candidateEmail, candidatePhone))
   const [contactComplete, setContactComplete] = useState(() => isContactComplete(contactValues(candidateName, candidateEmail, candidatePhone)))
@@ -95,7 +87,6 @@ export function useApplyForm({
   useEffect(() => {
     if (!open) return undefined
     let active = true
-    // Lịch sử ứng tuyển chỉ để gợi ý; lỗi tải không được chặn việc nộp hồ sơ.
     Promise.all([getMySavedCvs(), getCandidateApplications().catch(() => [])])
       .then(([items, applications]) => {
         if (!active) return
@@ -104,9 +95,7 @@ export function useApplyForm({
         setCvs(ordered)
         setLastAppliedCvId(lastCvId)
         setLastCoverLetter(applications.find((item) => item.cover_letter?.trim())?.cover_letter.trim() || '')
-        // Đồng ý phân tích AI: giữ lựa chọn của lần ứng tuyển gần nhất; lần đầu để trống.
         setAllowAiAnalysis(applications[0]?.allow_ai_analysis === true)
-        // Mặc định: CV vừa dùng, rồi CV chính, rồi CV đầu tiên nộp được.
         const usable = ordered.filter(isCvApplicationReady)
         const initial = usable.find((cv) => cv.public_id === lastCvId) || usable.find((cv) => cv.is_default) || usable[0]
         setSelectedCvId(initial?.public_id || UPLOAD_CHOICE_ID)
@@ -162,8 +151,6 @@ export function useApplyForm({
         targetCv = uploadedCv
         if (!targetCv) {
           setUploading(true)
-          // Tệp đã qua kiểm tra (virus, định dạng, đọc được chữ) là nộp được ngay:
-          // nhà tuyển dụng nhận đúng tệp này, không có bước phân tích phải chờ.
           targetCv = await importCvFile(uploadFile, uploadFile.name, {
             onUploadStateChange: setUploadState,
           })
@@ -185,7 +172,6 @@ export function useApplyForm({
         campaignRef: readCampaignRef(),
       })
       toast.success('Chúc mừng bạn đã ứng tuyển thành công!', toastSoundOptions('celebrate'))
-      // The confirmation notice is already in the inbox; refresh the bell now.
       queryClient.invalidateQueries({ queryKey: candidateNotificationKeys.all })
       onSubmitted?.(application)
       onClose()
@@ -206,7 +192,6 @@ export function useApplyForm({
   const selectedCv = cvs.find((cv) => cv.public_id === selectedCvId)
   const isUploadChoice = selectedCvId === UPLOAD_CHOICE_ID
   const needsLocation = locationOptions.length > 0
-  // CV dạng tệp (mới tải hoặc đã có trong thư viện) được nộp nguyên tệp, nên cần thông tin liên hệ.
   const needsContact = isUploadChoice || selectedCv?.cv_type === 'uploaded'
   const cvChosen = isUploadChoice
     ? Boolean(uploadFile || uploadedCv)

@@ -9,11 +9,6 @@ import { Button, Dialog, Field, Textarea } from '@/shared/ui/core'
 
 const NOTE_MAX = 500
 
-/**
- * Candidate answer on a proposed interview (accept, ask for another time, decline) as
- * the action row of an `InterviewStub` — in the Connect thread (`conversationId`) and
- * on the candidate's interview page.
- */
 export default function InterviewResponse({ interview, conversationId = '' }) {
   const queryClient = useQueryClient()
   const [asking, setAsking] = useState(null)

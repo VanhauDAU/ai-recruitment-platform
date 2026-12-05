@@ -6,14 +6,6 @@ import { followCompany, getCompanyFollow, unfollowCompany } from '../api/follow-
 import { followCompanyKeys } from '../api/follow-company.keys'
 import { restoreFollowCaches, snapshotFollowCaches, writeFollowSurfaces } from './follow-cache'
 
-/**
- * Trạng thái theo dõi một công ty của ứng viên đang đăng nhập; khách và vai trò
- * khác không phát request đọc. `knownStatus` là trạng thái đã có sẵn trong một
- * dòng của danh sách "đang theo dõi", khi đó hook không tải lại từng công ty.
- *
- * Mọi thay đổi được áp ngay vào cache (lạc quan), hoàn tác khi máy chủ từ chối
- * và thay bằng số liệu máy chủ khi thành công.
- */
 export function useCompanyFollow(publicId, knownStatus) {
   const queryClient = useQueryClient()
   const isCandidate = useCandidateAudience() === 'candidate'
@@ -35,7 +27,6 @@ export function useCompanyFollow(publicId, knownStatus) {
       const snapshot = snapshotFollowCaches(queryClient, publicId)
       const delta = Number(next.following) - Number(following)
       const followerCount = (count) => Math.max(0, (Number(count) || 0) + delta)
-      // Lần theo dõi đầu tiên mặc định nhận email việc làm mới.
       const optimistic = {
         following: next.following,
         notify_new_jobs: next.following && (next.notify_new_jobs ?? true),
@@ -63,7 +54,6 @@ export function useCompanyFollow(publicId, knownStatus) {
   return {
     following,
     notifyNewJobs: Boolean(status?.notify_new_jobs),
-    // Ứng viên chưa có trạng thái thì nút chưa biết nên theo dõi hay bỏ theo dõi.
     isLoading: statusQuery.isLoading,
     isPending: mutation.isPending,
     setFollowing: (next) => mutation.mutate({ following: next }),

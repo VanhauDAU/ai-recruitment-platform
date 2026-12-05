@@ -24,10 +24,6 @@ const skillValues = (skill) => ({
 
 const notBlank = (value) => Boolean(value?.trim()) || m.admin_catalog_name_required()
 
-/**
- * Ngăn thêm/sửa kỹ năng. `skill` là `{}` khi thêm mới. "Lưu & tiếp" mở luôn
- * kỹ năng kế tiếp trong danh sách đang lọc để dọn liên tục.
- */
 export default function SkillDrawer({ skill, groups, nextSkill, canMerge, onClose, onSaved, onMerge }) {
   const formId = useId()
   const form = useAppForm({ defaultValues: skillValues(skill ?? {}) })
@@ -35,7 +31,6 @@ export default function SkillDrawer({ skill, groups, nextSkill, canMerge, onClos
   const { confirmationModal, requestConfirmation } = useConfirmAction()
   const editing = Boolean(skill?.id)
 
-  // Cùng một form được dùng lại khi "Lưu & tiếp" đổi kỹ năng: nạp lại giá trị đầu, xóa trạng thái đã sửa.
   useEffect(() => {
     if (skill) form.reset(skillValues(skill))
   }, [form, skill])

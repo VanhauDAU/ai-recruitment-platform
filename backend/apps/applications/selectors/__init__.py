@@ -15,6 +15,7 @@ from .applications import (
     recruiter_is_company_owner,
     recruiter_review_links_queryset,
     recruiter_reviews_queryset,
+    review_contacts,
 )
 from .flash_badge import flash_badge_stats_for_job, recruiter_flash_badge_state
 from .talent_pool import (
@@ -47,6 +48,7 @@ __all__ = [
     'application_cv_reader_queryset',
     'recruiter_candidate_blocks_queryset',
     'recruiter_is_company_owner',
+    'review_contacts',
     'recruiter_review_links_queryset',
     'recruiter_reviews_queryset',
 ]

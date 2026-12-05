@@ -52,7 +52,6 @@ test('public smoke: home and jobs routes load', { tag: '@responsive' }, async ({
   await page.goto('/viec-lam')
   await expect(page.getByRole('heading', { name: /Tuyển dụng/ })).toBeVisible()
 
-  // Mobile: thanh tìm kiếm cuộn theo trang (không dính che kết quả), gọn trong 2 hàng.
   const searchBar = page.locator('.job-search-bar')
   if (testInfo.project.name === 'mobile-chromium') {
     await expect(searchBar).toHaveCSS('position', 'static')
@@ -309,7 +308,6 @@ test('public smoke: featured companies keep platform stats, the company page lin
 
   await page.goto('/')
 
-  // Khối dưới màn đầu chỉ dựng khi cuộn tới (HomeSection): cuộn dần như người dùng.
   const featuredBlock = page.getByTestId('featured-employers-block')
   await expect(async () => {
     await page.mouse.wheel(0, 900)
@@ -407,8 +405,6 @@ function companyPageProfile(overrides = {}) {
   }
 }
 
-// Mock đúng contract CP-1: chi tiết theo slug, similar/job-facets theo public_id,
-// tin lọc bằng `company=<public_id>`. Trả về danh sách query của request việc làm.
 async function mockCompanyPage(page, { profile = companyPageProfile(), jobCount = 12, similar = [] } = {}) {
   const jobRequests = []
   const json = (body, status = 200) => ({ status, contentType: 'application/json', body: JSON.stringify(body) })
@@ -446,7 +442,6 @@ async function mockCompanyPage(page, { profile = companyPageProfile(), jobCount 
   return jobRequests
 }
 
-// Chờ bố cục ổn định (ảnh, font, panel lazy) thay vì đo đúng một khoảnh khắc.
 async function expectNoHorizontalOverflow(page) {
   await expect.poll(() => page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
@@ -455,7 +450,6 @@ async function expectNoHorizontalOverflow(page) {
 
 test('public smoke: company page renders from a direct URL with overview, jobs and similar companies', { tag: '@responsive' }, async ({ page }, testInfo) => {
   await mockPublicApi(page)
-  // CP-6: phúc lợi dạng thẻ và video nhấp-để-tải; trình phát của nhà cung cấp được mock.
   await page.route(/^https:\/\/(?:i\.ytimg\.com|www\.youtube-nocookie\.com)\//, (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>player</title>' }))
   const baseProfile = companyPageProfile()
   const jobRequests = await mockCompanyPage(page, {
@@ -516,7 +510,6 @@ test('public smoke: company page renders from a direct URL with overview, jobs a
   const jobs = page.getByRole('region', { name: 'Việc làm đang tuyển' })
   await expect(jobs.getByRole('article')).toHaveCount(5)
   await expect(jobs.getByRole('article').first().getByText('20 - 35 triệu')).toBeVisible()
-  // Thẻ tin trang công ty dùng chung bố cục thẻ danh sách việc làm: có tên công ty.
   await expect(jobs.getByRole('article').first().getByText('Công ty TNHH Phần mềm FPT')).toBeVisible()
   expect(jobRequests).toEqual([{ company: 'co_ab12', page: '1', page_size: '10' }])
 
@@ -557,7 +550,6 @@ test('public smoke: company page keeps the jobs tab, keyword and location in the
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow')
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/cong-ty\/fpt-software$/)
   await expect(jobs.getByRole('status')).toHaveText('Tìm thấy 25 tin tuyển dụng phù hợp')
-  // Tab tin tuyển dụng thay cả khối tổng quan lẫn sidebar bằng cột danh mục nghề.
   await expect(page.getByRole('heading', { name: 'Giới thiệu công ty' })).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Thông tin chung' })).toHaveCount(0)
   await expect(page.getByRole('complementary', { name: 'Danh mục nghề' })).toBeVisible()
@@ -639,7 +631,6 @@ test('public smoke: company page stays complete for a sparse company and shows a
   await expectNoHorizontalOverflow(page)
 })
 
-// Phiên ứng viên đặt sau mockPublicApi: route đăng ký sau được ưu tiên.
 async function mockCandidateSession(page) {
   await page.route(/\/api\/auth\/(?:refresh|me)\/$/, (route) => route.fulfill({
     contentType: 'application/json',
@@ -680,7 +671,6 @@ test('public smoke: company page follow asks guests to sign in and toggles for a
   await page.goto('/cong-ty/fpt-software')
   const hero = page.getByRole('region', { name: 'FPT Software' })
   await expect(hero.getByText('12 người theo dõi')).toBeVisible()
-  // Hero (desktop) và thanh CTA dính đáy (màn hẹp) mỗi nơi một nút; chỉ một nút hiển thị.
   const followButton = page.getByRole('button', { name: 'Theo dõi', exact: true })
   await followButton.click()
   await expect(page.getByTestId('login-submit')).toBeVisible()
@@ -947,7 +937,6 @@ test('public smoke: CV template colors change preview and detail offers the crea
     await route.fulfill({ contentType: 'application/json', body: JSON.stringify(body) })
   })
 
-  // Ảnh mẫu theo màu (ảnh lỗi sẽ được thay bằng khung minh họa).
   await page.route('**/*.png', (route) => route.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }))
   await page.goto('/mau-cv')
   await expect(page.getByRole('heading', { name: /Mẫu CV xin việc/ })).toBeVisible()
@@ -957,9 +946,6 @@ test('public smoke: CV template colors change preview and detail offers the crea
   const cardText = page.getByText('Modern', { exact: true })
   await cardText.hover()
   const useTemplateButton = page.getByRole('button', { name: 'Dùng mẫu' })
-  // Nút nằm trong overlay có transition CSS (opacity/translate) khi hover;
-  // đợi nó thực sự visible trước khi click để tránh click rơi giữa lúc
-  // transition chưa ổn định (nguồn gốc flaky trước đây khi dùng force click).
   await expect(useTemplateButton).toBeVisible()
   await useTemplateButton.click()
   await expect(page.getByText('Mẫu CV Modern')).toBeVisible()
@@ -975,21 +961,17 @@ test('public smoke: CV template colors change preview and detail offers the crea
 
   await page.goto('/mau-cv/chi-tiet/modern')
   await expect(page.getByRole('heading', { level: 1, name: 'Mẫu CV Nhân viên CSKH tiếng Việt - Modern' })).toBeVisible()
-  // Nút "Tạo CV" của trang (menu đầu trang cùng tên chỉ hiện trên desktop và đứng trước).
   await expect(page.getByRole('button', { name: 'Tạo CV', exact: true }).filter({ visible: true }).last()).toBeVisible()
   await expect(page.locator('[data-cv-page="1"]')).toBeVisible()
-  // Vị trí mặc định không ghi lên URL; chọn vị trí khác thì URL, H1, <title> đổi theo.
   await expect(page).toHaveURL(/\/mau-cv\/chi-tiet\/modern$/)
   const mobileSheet = page.getByRole('button', { name: /Nhân viên CSKH/ })
   const sidePanelPicker = page.locator('aside').getByRole('combobox')
-  // isVisible() không chờ: runner chậm có lúc kiểm trước khi panel/nút sheet render.
   await expect(mobileSheet.or(sidePanelPicker).first()).toBeVisible()
   if (await mobileSheet.isVisible()) await mobileSheet.click()
   const options = page.getByRole('dialog', { name: 'Bạn muốn tạo CV từ?' }).or(page.locator('aside'))
   await options.getByRole('combobox').click()
   await page.getByRole('option', { name: 'Frontend Developer' }).click()
   await expect(page).toHaveURL(/vi-tri=frontend-developer/)
-  // Tấm đáy (dưới lg) là hộp thoại modal: đóng để đọc nội dung trang phía sau.
   const optionsSheet = page.getByRole('dialog', { name: 'Bạn muốn tạo CV từ?' })
   if (await optionsSheet.isVisible()) await optionsSheet.getByRole('button', { name: 'Đóng hộp thoại' }).click()
   await expect(page.getByRole('heading', { level: 1, name: /Frontend Developer/ })).toBeVisible()
@@ -997,7 +979,6 @@ test('public smoke: CV template colors change preview and detail offers the crea
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
   await page.reload()
   await expect(page.getByRole('heading', { level: 1, name: /Frontend Developer/ })).toBeVisible()
-  // Trang CV xem trước co theo khung sau khi render; đo tràn ngang khi nó đã hiện.
   await expect(page.locator('[data-cv-page="1"]')).toBeVisible()
   await expectNoHorizontalOverflow(page)
 })

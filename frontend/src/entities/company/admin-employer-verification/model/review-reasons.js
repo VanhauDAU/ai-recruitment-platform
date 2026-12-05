@@ -1,9 +1,5 @@
 import { m } from '@/shared/config/i18n'
 
-/**
- * Quick-pick reasons for verification, company-update and domain decisions.
- * They only pre-fill the reason field; the admin can always edit the text.
- */
 export const DOCUMENT_REVIEW_REASONS = {
   changes_requested: [
     m.admin_reason_doc_blurry(),

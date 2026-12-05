@@ -26,7 +26,6 @@ class AnalysisListCreateView(APIView):
     throttle_scope = 'match_analysis'
 
     def get_throttles(self):
-        # Chỉ giới hạn lượt yêu cầu phân tích; xem lại kết quả không tốn lượt.
         if self.request.method != 'POST':
             return []
         return [throttle() for throttle in with_account_write_cap(ScopedRateThrottle)]

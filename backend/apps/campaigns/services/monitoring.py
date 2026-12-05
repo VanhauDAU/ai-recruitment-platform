@@ -179,7 +179,7 @@ def send_weekly_reports(*, now=None):
                 CampaignReportDelivery.objects.create(campaign=campaign, week_start=local.date())
                 _send_weekly_report(campaign, now=now)
         except IntegrityError:
-            continue  # already sent this week
+            continue
         except Exception:  # noqa: BLE001 - one failing mailbox must not stop the others
             logger.exception(
                 'campaign_weekly_report_failed', extra={'campaign': campaign.public_id}

@@ -38,12 +38,10 @@ export default function JobDetail() {
   const { job, relatedJobs, loading, notFound } = useJobDetailPageData({ slug, companySlug, navigate })
   const [saved, toggleSaved, savePending] = useSavedJob(job?.public_id, job)
   const [applyOpen, setApplyOpen] = useState(false)
-  // Mỗi lần mở form ứng tuyển là một phiên mới: đổi `key` để modal bắt đầu từ state rỗng.
   const [applySession, setApplySession] = useState(0)
   const [createAlertOpen, setCreateAlertOpen] = useState(false)
   const [reportOpen, setReportOpen] = useState(false)
   const isMobile = useMediaQuery('(max-width: 767.98px)')
-  // Tab gắn với id tin: sang tin khác (bấm việc liên quan) thì tự về tab Thông tin.
   const [tabState, setTabState] = useState({ jobId: null, key: 'info' })
   const jobAlertInitialValues = useMemo(() => buildJobDetailAlertPrefill(job), [job])
   const canCreateJobAlert = !sessionLoading && (!isAuthenticated || user?.role === 'candidate')
@@ -84,7 +82,6 @@ export default function JobDetail() {
     setApplyOpen(true)
   }
 
-  // Nút "Ứng tuyển" ở danh sách gợi ý dẫn tới `?ung-tuyen=1`: mở form một lần khi đã đủ dữ liệu.
   useEffect(() => {
     if (!applyRequested || !job || sessionLoading || applicationStatus.isLoading) return
     setSearchParams((params) => {
@@ -127,7 +124,6 @@ export default function JobDetail() {
 
   function showTab(key) {
     setActiveTab(key)
-    // Đang đọc giữa panel dài: đưa đầu panel mới lên ngay dưới thanh tab.
     const tabs = document.getElementById('job-detail-tabs')
     if (tabs && tabs.getBoundingClientRect().top < 0) tabs.scrollIntoView({ block: 'start' })
   }
@@ -247,7 +243,6 @@ function ApplyButtonLabel({ status }) {
 }
 
 function MobileActions({ isMobile, onShowRelated, job, saved, applicationStatus, onApply, onSave, savePending }) {
-  // Thanh chỉ hiện dưới md: báo cho thanh tab dưới nhường chỗ và nút nổi nâng lên.
   useEffect(() => {
     if (!isMobile) return undefined
     document.body.classList.add('has-bottom-action-bar')

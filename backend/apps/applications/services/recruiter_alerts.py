@@ -41,9 +41,7 @@ from .policy import new_application_email_cooldown
 
 logger = logging.getLogger(__name__)
 EMPLOYER_SETTINGS_PATH = employer_app_path('/thong-bao')
-# Chuông cũ hơn khoảng này không email nữa (vd. NTD vừa bật lại email).
 NEW_APPLICATION_WINDOW = timedelta(hours=48)
-# Giãn cách tối thiểu kể cả khi cấu hình 0: hai lượt chạy sát nhau không gửi trùng.
 MIN_COOLDOWN = timedelta(minutes=1)
 _LAST_EMAILED = 'recipient__employer_notification_preference__new_application_emailed_at'
 
@@ -90,7 +88,6 @@ def alert_recruiter_of_application(application):
     recruiter_id = recruiter.pk
 
     def enqueue():
-        # Imported here: tasks depend on services, not the other way round.
         from ..tasks import send_new_application_emails
 
         try:
@@ -154,7 +151,6 @@ def send_new_application_emails(recruiter_id=None, *, now=None, batch_size=200):
         .order_by('applied_at')
     ):
         jobs[owner_of[application.public_id]][application.job].append(application)
-    # Nhận diện và người gửi không theo ngôn ngữ: đọc một lần cho cả lượt.
     brand, sender = email_brand_context(), email_sender()
     sent = 0
     for recruiter in get_user_model().objects.filter(pk__in=jobs).order_by('pk'):

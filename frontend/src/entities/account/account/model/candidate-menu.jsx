@@ -1,14 +1,6 @@
 import { FileTextIcon, IdCardIcon, MailIcon, ShieldIcon } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
 
-/**
- * Nguồn dữ liệu DUY NHẤT cho menu tài khoản ứng viên — dùng chung bởi:
- * - Dropdown avatar trên header (`CandidateUserMenu`)
- * - Sidebar trái của cụm trang tài khoản 3 cột (`AccountSidebar`)
- * Route con của layout 3 cột cũng sinh từ đây (xem main.routes.jsx) nên thêm/sửa
- * một trang chỉ cần đổi đúng file này.
- */
-
 export const ACCOUNT_ROOT = '/tai-khoan'
 const accountPath = (slug) => `${ACCOUNT_ROOT}/${slug}`
 
@@ -49,10 +41,8 @@ export const CANDIDATE_MENU = [
   },
 ]
 
-// Mọi trang trong menu đều nằm trong layout 3 cột — nguồn sinh route con.
 export const ACCOUNT_LAYOUT_ITEMS = CANDIDATE_MENU.flatMap((group) => group.items)
 
-// Trang mặc định khi vào thẳng /tai-khoan.
 export const ACCOUNT_DEFAULT_PATH = accountPath('thong-tin-ca-nhan')
 
 export function findActiveAccountItem(pathname) {

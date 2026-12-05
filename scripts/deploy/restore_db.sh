@@ -1,22 +1,4 @@
 #!/usr/bin/env bash
-# Khôi phục PostgreSQL production từ bản của backup_db.sh (.dump.age) hoặc một dump
-# thô -Fc (.dump, ví dụ dump máy dev cho lần nạp đầu). GHI ĐÈ toàn bộ dữ liệu hiện có.
-#   scripts/deploy/restore_db.sh --identity /dev/shm/procv-age.key backups/procv-20261201-030000.dump.age
-#   scripts/deploy/restore_db.sh --from-dev procv-initial.dump
-#
-# Tùy chọn:
-#   --identity FILE     khóa riêng age để giải mã (hoặc biến BACKUP_AGE_IDENTITY). Khóa
-#                       KHÔNG nằm thường trực trên VPS: chép vào /dev/shm (RAM) ngay trước
-#                       khi chạy và `shred -u` ngay sau đó.
-#   --from-dev          dump lấy từ máy dev: chạy purge_demo_accounts --confirm sau khi nạp.
-#   --skip-safety-dump  không dump DB hiện tại trước khi ghi đè (DB trống tự bỏ qua).
-#   --yes               không hỏi xác nhận (diễn tập theo kịch bản).
-#
-# Trình tự: giải mã → kiểm tra dump → xác nhận → dump an toàn DB hiện tại
-# (backup_db.sh --label pre-restore) → dừng app, giữ web để nginx trả trang bảo trì →
-# dropdb/createdb → pg_restore --exit-on-error --single-transaction → FLUSHALL mọi
-# redis → up -d (migrate chạy trước) → chờ sẵn sàng → đối soát sau khôi phục.
-# Runbook: docs/06-deployment/sao-luu-va-khoi-phuc.md.
 set -euo pipefail
 # shellcheck source=scripts/deploy/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -96,14 +78,11 @@ mapfile -t STOP < <(app_services | grep -vx web || true)
 log "==> Bảo trì: dừng ${STOP[*]:-(không có)}; web giữ chạy để trả trang bảo trì"
 ((${#STOP[@]} == 0)) || "$COMPOSE" stop "${STOP[@]}"
 
-# Tạo DB mới thay vì pg_restore --clean: không sót bảng/sequence/extension của schema
-# cũ mà dump không biết tới.
 log "==> dropdb/createdb"
 # shellcheck disable=SC2016 # $POSTGRES_* nở trong container.
 "$COMPOSE" exec -T db sh -c \
   'dropdb -U "$POSTGRES_USER" --if-exists --force "$POSTGRES_DB" && createdb -U "$POSTGRES_USER" "$POSTGRES_DB"'
 
-# --no-owner/--no-privileges: dump từ dev có thể thuộc user khác DB_USER.
 log "==> pg_restore"
 # shellcheck disable=SC2016
 if ! "$COMPOSE" exec -T db sh -c \
@@ -114,7 +93,6 @@ if ! "$COMPOSE" exec -T db sh -c \
   exit 1
 fi
 
-# Cache và hàng đợi Celery đang trỏ vào dữ liệu cũ (ID, phiên, task chờ).
 for svc in "${REDIS[@]}"; do
   log "==> FLUSHALL $svc"
   [[ "$("$COMPOSE" exec -T "$svc" redis-cli FLUSHALL)" == OK ]] || die "FLUSHALL $svc thất bại."
@@ -127,7 +105,6 @@ wait_ready 300 || die "Backend chưa sẵn sàng; xem scripts/deploy/compose.sh 
 manage() { "$COMPOSE" exec -T backend python manage.py "$@"; }
 has_command() { manage help "$1" >/dev/null 2>&1; }
 
-# Chỉ đọc: in số lệch giữa trạng thái tài khoản và policy hold để quản trị duyệt.
 if has_command reconcile_account_status_holds; then
   log "==> Đối soát policy hold (chỉ đọc)"
   manage reconcile_account_status_holds

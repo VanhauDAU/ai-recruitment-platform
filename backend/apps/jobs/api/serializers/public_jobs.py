@@ -101,9 +101,7 @@ class JobDetailSerializer(JobSerializer):
     """
 
     category_name = serializers.SerializerMethodField()
-    # Legacy HTTP name paired with ``company_verified``; payload is recruiter-scoped.
     company_verification = serializers.SerializerMethodField()
-    # Mã công ty để lọc "việc làm cùng công ty" (?company=) mà không phải gọi trang công ty.
     company_public_id = serializers.CharField(source='company.public_id', read_only=True)
     company_size = serializers.CharField(source='company.company_size', read_only=True)
     company_address = serializers.CharField(source='company.public_headquarters', read_only=True)
@@ -121,7 +119,6 @@ class JobDetailSerializer(JobSerializer):
     job_locations = PublicJobLocationSerializer(many=True, read_only=True)
     work_schedules = PublicJobWorkScheduleSerializer(many=True, read_only=True)
     language_requirements = PublicJobLanguageRequirementSerializer(many=True, read_only=True)
-    # A stopped job stays readable but shows "Hết hạn ứng tuyển" instead of apply.
     accepting_applications = serializers.BooleanField(read_only=True, default=True)
     stopped_at = serializers.DateTimeField(read_only=True)
     flash_badge_stats = serializers.SerializerMethodField()
@@ -273,7 +270,6 @@ class JobDetailSerializer(JobSerializer):
             tags.append(
                 _('Giới tính: %(gender)s') % {'gender': obj.get_gender_requirement_display()}
             )
-        # Kỹ năng không nằm ở hàng tag tóm tắt nữa: đã có khối riêng dưới "Yêu cầu ứng viên".
         return tags
 
     def get_benefit_tags(self, obj) -> list[str]:

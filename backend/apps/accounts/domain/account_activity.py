@@ -30,9 +30,6 @@ DANGER = 'danger'
 DEFAULT_LIMIT = 30
 MAX_LIMIT = 100
 
-# Admin audit rows whose target is the account itself. Status changes and the
-# company unlink also write audit rows, but their own tables are the richer
-# source, so they are left out here to avoid showing the same event twice.
 AUDIT_ACTION_META = {
     'revoke_account_sessions': (SECURITY, gettext_lazy('Thu hồi phiên đăng nhập'), WARNING),
     'send_account_password_reset': (SECURITY, gettext_lazy('Gửi email đặt lại mật khẩu'), NEUTRAL),
@@ -133,14 +130,18 @@ _COMPANY_UPDATE_TONES = {
     'changes_requested': WARNING,
     'rejected': DANGER,
 }
-_COMPANY_LINK_TONES = {'admin_unlinked': WARNING, 'member_removed': WARNING}
+_COMPANY_LINK_TONES = {
+    'admin_unlinked': WARNING,
+    'member_removed': WARNING,
+    'member_left': WARNING,
+    'member_auto_left': WARNING,
+}
 DECISION_LABELS = {
     'approved': gettext_lazy('Đạt'),
     'changes_requested': gettext_lazy('Cần bổ sung'),
     'rejected': gettext_lazy('Từ chối'),
 }
 
-# Recruiter feed events already shown by a richer source are skipped.
 EMPLOYER_ACTIVITY_DUPLICATES = frozenset(
     {
         'verification_approved',
@@ -151,6 +152,7 @@ EMPLOYER_ACTIVITY_DUPLICATES = frozenset(
         'document_changes_requested',
         'document_rejected',
         'company_link_removed',
+        'company_leave_approved',
         'company_ownership_changed',
     }
 )
@@ -159,6 +161,8 @@ EMPLOYER_ACTIVITY_COMPANY_EVENTS = frozenset(
         'company_join_requested',
         'company_join_approved',
         'company_join_rejected',
+        'company_leave_requested',
+        'company_leave_approved',
         'company_page_editor_granted',
         'company_page_editor_revoked',
         'company_content_reverted',
@@ -221,13 +225,6 @@ def parse_limit(value):
     except (TypeError, ValueError):
         return DEFAULT_LIMIT
     return max(1, min(limit, MAX_LIMIT))
-
-
-# ---------------------------------------------------------------- cursor ----
-# Entries are totally ordered by (occurred_at, source rank, source pk), newest
-# first. The cursor is the key of the last entry already shown; each source
-# continues strictly after it, so equal timestamps are never skipped or shown
-# twice.
 
 
 def entry_sort_key(entry):

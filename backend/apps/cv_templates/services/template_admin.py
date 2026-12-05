@@ -21,7 +21,6 @@ from .template_config import (
     set_template_colors,
 )
 
-# Mẫu mới nhận sẵn vài màu đầu của thư viện để xem trước và xuất bản được ngay.
 STARTER_COLOR_COUNT = 6
 
 COPIED_FIELDS = (

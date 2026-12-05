@@ -11,11 +11,6 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
 
-/**
- * Messages of one conversation, newest page first, older pages on demand.
- * Every mount reloads the newest page and merges it with the cache, so a thread
- * reopened later never misses messages; socket events keep it live meanwhile.
- */
 export function useConversationThread(portal, conversationId) {
   const queryClient = useQueryClient()
   const [loadingOlder, setLoadingOlder] = useState(false)

@@ -6,8 +6,6 @@ function isHtmlResponse(value) {
   return normalized.startsWith('<!doctype html') || normalized.startsWith('<html') || normalized.includes('<body')
 }
 
-// Khoá máy-đọc trong payload lỗi (vd SimpleJWT trả {detail, code}) — không ghép
-// vào chuỗi hiển thị, nếu không người dùng thấy "... no_active_account".
 const MACHINE_READABLE_KEYS = new Set(['code', 'codes', 'error_code', 'error'])
 
 function flattenMessages(value) {
@@ -22,8 +20,6 @@ function flattenMessages(value) {
   return []
 }
 
-// Một số lỗi mặc định của thư viện xác thực phía backend là tiếng Anh.
-// Giữ mapping ở đây để frontend vẫn hiển thị đúng ngôn ngữ khi backend cũ chưa deploy.
 const API_ERROR_MESSAGES = {
   'No active account found with the given credentials': m.api_error_invalid_credentials(),
   'No active account found with the given credentials.': m.api_error_invalid_credentials(),
@@ -108,7 +104,6 @@ export function getApiErrorMessage(error, fallback = m.api_error_generic()) {
   return messages.length ? messages.map(translateApiErrorMessage).join(' ') : fallback
 }
 
-// Mã lỗi máy-đọc từ luồng OAuth (backend redirect về ?error=<code>).
 const OAUTH_ERRORS = {
   access_denied: m.api_error_oauth_access_denied(),
   provider_not_configured: m.api_error_oauth_provider_not_configured(),

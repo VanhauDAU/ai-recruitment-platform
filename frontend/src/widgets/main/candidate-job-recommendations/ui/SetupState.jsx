@@ -7,7 +7,6 @@ const MY_CVS_PATH = '/tai-khoan/cv-cua-toi'
 
 function setupCopy({ consentRequired, cvEnabled }) {
   if (consentRequired) return [m.candidate_reco_consent_title(), m.candidate_reco_consent_text()]
-  // Gợi ý theo CV bật: thiếu cả CV lẫn nhu cầu mới tới đây, lưu một CV là đủ.
   if (cvEnabled) return [m.candidate_reco_cv_title(), m.candidate_reco_cv_text()]
   return [m.candidate_reco_preferences_title(), m.candidate_reco_preferences_text()]
 }

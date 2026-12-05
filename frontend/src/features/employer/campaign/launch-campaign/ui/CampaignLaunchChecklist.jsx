@@ -23,7 +23,6 @@ function readCollapsed() {
   }
 }
 
-// Nút sửa của từng điều kiện chưa đạt, dẫn tới đúng chỗ trên trang chiến dịch.
 function FixAction({ code, actions }) {
   const fix = {
     end_date: [m.employer_campaign_checklist_fix_info, actions.onEditInfo],
@@ -36,12 +35,6 @@ function FixAction({ code, actions }) {
   return null
 }
 
-/**
- * Việc còn thiếu để kích hoạt chiến dịch chưa chạy, theo danh sách kiểm tra của máy chủ; mỗi mục
- * chưa đạt có nút sửa ngay trên trang. Kênh tuyển dụng là mục khuyên làm, không bắt buộc.
- * Thu gọn được (chỉ còn tiêu đề "Còn N việc"); lựa chọn nhớ trên trình duyệt cho mọi chiến dịch.
- * `actions`: `{ onEditInfo, onAddJob, onOpenTab(tab) }`.
- */
 export default function CampaignLaunchChecklist({ campaign, overview, channelCount = 0, actions }) {
   const items = overview.check?.items || []
   const passed = items.filter((item) => item.ok).length
@@ -54,7 +47,6 @@ export default function CampaignLaunchChecklist({ campaign, overview, channelCou
     try {
       window.localStorage.setItem(COLLAPSED_KEY, collapsed ? '0' : '1')
     } catch {
-      // Trình duyệt chặn lưu trữ: chỉ nhớ trong phiên này.
     }
   }
   const rows = [

@@ -28,7 +28,6 @@ from sklearn.metrics import roc_auc_score
 
 MODEL = MODELS_DIR / 'multilingual-e5-base' / 'zs-v1'
 MODEL_VERSION = 'e5-base-zs-v1'
-# Cùng quy tắc với backend (scoring.criteria.EXPERIENCE_SECTIONS, documents.document_text).
 EXPERIENCE_SECTIONS = ('experience', 'projects', 'summary', 'other')
 DOCUMENT_SECTIONS_EXCLUDED = ('skill',)
 DOCUMENT_TEXT_MAX_CHARS = 2000
@@ -82,7 +81,7 @@ def measures(cv, jd, encode):
         'chức danh': float(encode([jd_title], 'query')[0] @ encode([cv_title], 'passage')[0]) if jd_title and cv_title else None,
         'requirement_max': [],
         'skills': [],
-    }  # fmt: skip
+    }
     if requirements and experience:
         best = (encode(requirements, 'query') @ encode(experience, 'passage').T).max(axis=1)
         row['MaxSim yêu cầu'] = float(best.mean())

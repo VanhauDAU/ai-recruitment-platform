@@ -21,7 +21,6 @@ export function StatusCell({ article }) {
   return (
     <div className="flex flex-col gap-1">
       <StatusDot tone={revision?.tone}>{revision?.label || m.admin_knowledge_list_no_revision()}</StatusDot>
-      {/* Đang hoạt động là mặc định; chỉ bài đã lưu trữ mới ghi ra. */}
       {article.lifecycle_state !== 'ACTIVE' && lifecycle && <StatusDot tone={lifecycle.tone}>{lifecycle.label}</StatusDot>}
     </div>
   )

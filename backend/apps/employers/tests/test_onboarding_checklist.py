@@ -22,7 +22,6 @@ class VerificationChecklistInvalidationTests(APITestCase):
 
     def _set_case_status(self, status):
         EmployerVerificationCase.objects.filter(recruiter=self.recruiter).update(status=status)
-        # Drop the cached reverse one-to-one so the selector reads the new status.
         self.recruiter = type(self.recruiter).objects.get(pk=self.recruiter.pk)
 
     def test_approved_case_marks_the_document_step_done(self):
@@ -46,8 +45,6 @@ class VerificationChecklistInvalidationTests(APITestCase):
                 self.assertFalse(steps['business_doc_current'])
                 self.assertFalse(steps['business_doc_approved'])
                 self.assertFalse(steps['representative_verified'])
-                # Workspace readiness still sees the earlier submission, so an
-                # expired employer keeps read access to their workspace.
                 self.assertTrue(steps['business_doc_submitted'])
 
     def test_expired_case_reaches_the_employer_profile_payload(self):

@@ -49,7 +49,6 @@ class ClosedAfterRejectionTests(ConnectFixture, APITestCase):
         self.assertEqual(self.detail(self.recruiter, 'employer')['locked_reason'], 'closed')
         self.assertEqual(self.send(self.candidate, 'candidate', 'Xin phản hồi').status_code, 403)
         self.assertEqual(self.send(self.recruiter, 'employer', 'Cảm ơn bạn').status_code, 403)
-        # Vẫn xem được lịch sử.
         self.login(self.candidate)
         history = self.client.get(
             reverse('candidate-conversation-messages', args=[self.conversation_id])

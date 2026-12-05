@@ -1,4 +1,3 @@
-/* Cột lọc nhóm của trang thông báo/nhật ký: trên desktop là một khối nền như Panel bên cạnh. */
 @media (min-width: 64rem) {
   .ef-nav {
     gap: 2px;

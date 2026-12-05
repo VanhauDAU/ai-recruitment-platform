@@ -110,7 +110,6 @@ describe('AccountProfilePanel', () => {
     expect(screen.queryByText('Hồ sơ nhà tuyển dụng')).not.toBeInTheDocument()
     expect(screen.getByText('Doanh nghiệp')).toBeInTheDocument()
     expect(screen.getByText('500 - 1000 nhân viên')).toBeInTheDocument()
-    // Mảng từng bị lọc bỏ vì `typeof value === 'object'`.
     expect(screen.getByText('Nội địa, Châu Á')).toBeInTheDocument()
     expect(screen.getByText('B2B')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Logo FPT Software' })).toHaveAttribute('src', PROFILE.employer.company.logo_url)

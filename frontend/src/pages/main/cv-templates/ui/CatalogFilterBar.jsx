@@ -2,10 +2,6 @@ import { ChevronLeftIcon, ChevronRightIcon, CodeIcon, CompassIcon, CrownIcon, Fi
 import { useCallback, useEffect, useRef, useState } from 'react'
 import LocaleDropdown from './LocaleDropdown'
 
-/**
- * Mỗi entry: [keywords[], iconName]
- * Tránh khai báo JSX trực tiếp trong mảng tĩnh để không bị lỗi thiếu key.
- */
 const ICON_RULES = [
   [['it', 'tech', 'cong-nghe', 'developer', 'software', 'lap-trinh', 'backend', 'frontend'], 'code'],
   [['marketing', 'truyen-thong', 'digital', 'quang-cao'], 'rocket'],
@@ -24,8 +20,6 @@ const ICON_RULES = [
   [['kinh-te', 'economy', 'thuong-mai', 'commerce'], 'compass'],
 ]
 
-// Danh mục cùng loại đứng cạnh nhau và ngăn nhau bằng vạch mờ, để một hàng
-// cuộn ngang vẫn đọc được như nhiều nhóm thay vì một chuỗi chip rời rạc.
 const GROUP_ORDER = ['style', 'audience', 'position', 'feature']
 
 function getCategoryIcon(slug, name) {
@@ -124,7 +118,6 @@ export default function CatalogFilterBar({ categories, activeSlug, onSelect, loc
     return () => observer.disconnect()
   }, [syncEdges, categories])
 
-  // Vào trang bằng URL danh mục thì chip tương ứng có thể nằm ngoài tầm nhìn.
   useEffect(() => {
     trackRef.current
       ?.querySelector('[data-active="true"]')
@@ -136,8 +129,6 @@ export default function CatalogFilterBar({ categories, activeSlug, onSelect, loc
     track?.scrollBy({ left: direction * Math.round(track.clientWidth * 0.8), behavior: 'smooth' })
   }
 
-  // Mask thay cho gradient màu nền: dải mờ ở mép báo còn nội dung để cuộn mà
-  // không phải biết trang đang dùng nền gì.
   const fade = [
     edges.start ? null : 'transparent 0, black 2.5rem',
     edges.end ? null : 'black calc(100% - 2.5rem), transparent 100%',

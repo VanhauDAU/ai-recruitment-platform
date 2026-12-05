@@ -12,11 +12,6 @@ export function positionLabelKey(value) {
   return normalizePositionLabel(value).toLocaleLowerCase('vi-VN')
 }
 
-/**
- * Canonicalize both the new array contract and the legacy scalar contract.
- * Delimiters are accepted because the UI lets candidates paste several titles
- * at once; preserving the first spelling keeps the chips familiar to them.
- */
 export function normalizeDesiredPositionOthers(value = []) {
   const entries = (Array.isArray(value) ? value : [value])
     .flatMap((item) => String(item || '').split(POSITION_DELIMITER))

@@ -75,7 +75,6 @@ class TextTests(SimpleTestCase):
             'Worked at Công ty Hà Nội and graduated from Đại học Bách Khoa.'
         )
         self.assertEqual(detect_language(english), 'en')
-        # Chữ có dấu của tiếng khác không làm văn bản thành tiếng Việt.
         self.assertEqual(detect_language('Español señor niño über größe 日本語'), 'en')
 
     def test_job_listing_lines_are_not_subheadings(self):
@@ -93,16 +92,12 @@ class FactsTests(SimpleTestCase):
             'FPT (Sep 2020 > Jun 2021)': [(2020 * 12 + 8, 2021 * 12 + 5)],
             'Oct 2025   Present': [(2025 * 12 + 9, NOW)],
             'Công ty A 04/2026 - Hiện tại': [(2026 * 12 + 3, NOW)],
-            # Dấu nối viết liền hoặc lặp lại.
             'Công ty B    04/2023-12/2024': [(2023 * 12 + 3, 2024 * 12 + 11)],
             'Dec 2024 >> Mar 2026': [(2024 * 12 + 11, 2026 * 12 + 2)],
-            # Cách ghi tháng của tiếng Việt.
             'Tháng 9 năm 2021 - tháng 3 năm 2022': [(2021 * 12 + 8, 2022 * 12 + 2)],
             'T9/2021 - T3/2022': [(2021 * 12 + 8, 2022 * 12 + 2)],
-            # Chỉ ghi năm: từ giữa năm này tới giữa năm kia, ít nhất nửa năm.
             '2019 - 2020': [(2019 * 12 + 6, 2020 * 12 + 5)],
             '2020 - 2020': [(2020 * 12 + 6, 2020 * 12 + 11)],
-            # Hai năm đứng cạnh nhau không có dấu nối không phải một khoảng.
             'IELTS 2019 2021': [],
             'Hotline 0123 456 789': [],
         }
@@ -113,7 +108,6 @@ class FactsTests(SimpleTestCase):
         self.assertIsNone(facts.open_start_date('Từ 2026-03'))
 
     def test_date_range_printed_on_two_lines(self):
-        # Mẫu CV hai cột in mốc đầu và mốc cuối chồng lên nhau bên lề.
         lines = ['11/2023', '11/2024', 'CÔNG TY A', '12/2024 CÔNG TY B', 'Hiện tại Manual Tester']
         self.assertEqual(facts.stacked_range(lines, 0, NOW), ((2023 * 12 + 10, 2024 * 12 + 10), 1))
         self.assertEqual(facts.stacked_range(lines, 3, NOW), ((2024 * 12 + 11, NOW), 4))
@@ -121,14 +115,12 @@ class FactsTests(SimpleTestCase):
             facts.stacked_range(['02/2024', '- 08/2024'], 0, NOW),
             ((2024 * 12 + 1, 2024 * 12 + 7), 1),
         )
-        # Dòng dưới không phải một mốc thời gian đứng riêng thì không ghép.
         self.assertIsNone(facts.stacked_range(['2026-03', 'Kế toán viên', 'Công ty C'], 0, NOW))
 
     def test_date_span_keeps_what_the_cv_wrote(self):
         cases = {
             'Công ty A  03/2022 - Nay': ('2022-03', None, (11, 24)),
             'Backend Developer | Sep 2019 – Jul 2020': ('2019-09', '2020-07', (20, 39)),
-            # CV chỉ ghi năm thì giữ năm, không bịa ra tháng như khi tính số tháng kinh nghiệm.
             'Đại học B 2015 - 2019': ('2015', '2019', (10, 21)),
             '2026-03': ('2026-03', None, (0, 7)),
         }
@@ -170,7 +162,6 @@ class FactsTests(SimpleTestCase):
         self.assertEqual(
             facts.education_level("Master's in Artificial Intelligence"), 'postgraduate'
         )
-        # "Scrum Master" là chứng chỉ nghề, "Master Data" là kỹ năng, "samba" không chứa "mba".
         self.assertEqual(
             facts.education_level('Certified Scrum Master, FPT University'), 'university'
         )
@@ -295,7 +286,6 @@ class UploadedProfileTests(SimpleTestCase):
             'Hai năm phát triển giao diện web cho thương mại điện tử, thành thạo ReactJS và JavaScript.',
         )
         self.assertEqual(skills['Java']['evidence'], '')
-        # "Giao tiếp" ở mục ngoại ngữ là mức độ, không phải kỹ năng giao tiếp.
         self.assertNotIn('Giao tiếp', skills)
         self.assertIn(
             'thành thạo ReactJS và JavaScript.',
@@ -308,7 +298,6 @@ class UploadedProfileTests(SimpleTestCase):
             'Người giới thiệu\nTrần Bình\n© topcv.vn\nHoạt động\nTình nguyện viên'
         )
 
-        # Dòng mở đầu bằng "Kỹ năng" dưới tiêu đề Kỹ năng là một kỹ năng; nhãn con chỉ giữ giá trị.
         self.assertEqual(
             layout.section('skills'), ['Kỹ năng giao tiếp', 'Kỹ năng ngoại ngữ', 'Git, Docker']
         )
@@ -323,8 +312,6 @@ class UploadedProfileTests(SimpleTestCase):
             '► Dự án\nỨng dụng quản lý kho'
         )
 
-        # "• Website dự án:" giữa các gạch đầu dòng là nội dung việc làm, không mở mục Dự án;
-        # tiêu đề trang trí bằng ký hiệu đứng một mình vẫn là tiêu đề.
         self.assertIn('Công ty B  05/2022 - 01/2023', layout.section('experience'))
         self.assertIn('• https://b.vn', layout.section('experience'))
         self.assertEqual(layout.section('projects'), ['Ứng dụng quản lý kho'])
@@ -385,9 +372,7 @@ class UploadedProfileTests(SimpleTestCase):
         self.assertEqual(
             [(i['title'], i['subtitle'], i['start'], i['end']) for i in sections['experience']],
             [
-                # Chữ số in giãn cách vẫn đọc được ngày; "Nay" là đang làm.
                 ('Kế toán viên', 'Công ty A', '2022-03', None),
-                # Nhãn "Position:", "Duration:" được bỏ; dòng dự án ở dưới vẫn là nội dung.
                 ('Kế toán tổng hợp', 'Công ty B', '2020-01', '2022-02'),
                 ('Backend Developer', 'Công ty C · Remote', '2018-09', '2019-12'),
             ],
@@ -442,7 +427,6 @@ class UploadedProfileTests(SimpleTestCase):
                     'linkedin.com/in/an-nguyen-123456789',
                     'https://linkedin.com/in/an-nguyen-123456789',
                 ),
-                # Repo và trang demo của dự án không phải liên hệ.
                 ('github', 'github.com/annguyen', 'https://github.com/annguyen'),
                 ('website', 'an-portfolio.dev', 'https://www.an-portfolio.dev'),
             ],
@@ -497,10 +481,9 @@ class UploadedProfileTests(SimpleTestCase):
     def test_profiles_follow_the_published_schema(self):
         uploaded = text_cv_profile(UPLOADED_CV, catalog(), today=TODAY)
         self.assertEqual(schema_errors(uploaded), [])
-        # Hồ sơ thiếu khóa hoặc mang giá trị ngoài danh sách thì bị bắt.
         broken = {**uploaded, 'position_level': 'senior'}
         del broken['quality']
-        self.assertEqual(len(schema_errors(broken)), 1)  # `oneOf`: không khớp dạng CV lẫn dạng tin
+        self.assertEqual(len(schema_errors(broken)), 1)
 
     def test_title_is_the_header_line_that_names_a_role(self):
         profile = text_cv_profile(UPLOADED_CV, catalog(), today=TODAY)

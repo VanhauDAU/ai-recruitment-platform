@@ -44,12 +44,6 @@ function ensureFaviconLink() {
   return link
 }
 
-/**
- * Cấu hình công khai cho cả ứng dụng (màu thương hiệu, favicon, công tắc tính năng). Provider nằm
- * ở bundle đầu nên đọc qua `queryClient.fetchQuery` (lõi QueryClient vốn đã tải) thay vì
- * `useQuery`, để không kéo QueryObserver vào trang đầu; vẫn dùng chung cache và cách thử lại với
- * các nơi khác đọc `siteSettingsQueries.public()`.
- */
 export default function SiteSettingsProvider({ children }) {
   const queryClient = useQueryClient()
   const [state, setState] = useState({ data: undefined, error: null, loading: true })

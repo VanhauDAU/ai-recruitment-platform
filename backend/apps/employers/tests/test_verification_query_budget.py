@@ -22,8 +22,6 @@ from ..selectors import admin_verification_cases_queryset
 from ..services import verification_decision_impact, verification_lifecycle_impact
 from .factories import make_employer_ready
 
-# Measured on PostgreSQL. These are total-query ceilings as well as flatness
-# regressions; changing one requires explaining the additional query owner.
 ADMIN_VERIFICATION_LIST_QUERY_BUDGET = 4
 ADMIN_VERIFICATION_DETAIL_QUERY_BUDGET = 5
 VERIFICATION_DECISION_IMPACT_QUERY_BUDGET = 7
@@ -167,9 +165,6 @@ class EmployerVerificationQueryBudgetTests(APITestCase):
                 reason='',
             )
 
-        # The detail selector has its own five-query contract above. Impact
-        # owns only the snapshot queries after that read, so RBAC/read overhead
-        # cannot be hidden by inflating this budget.
         baseline = self._query_count(lambda: preview(selected_case))
         self._add_resources(49)
         selected_case = self._selected_case()

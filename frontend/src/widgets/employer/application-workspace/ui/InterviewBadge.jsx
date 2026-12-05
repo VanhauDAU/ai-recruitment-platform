@@ -10,11 +10,6 @@ const TONES = {
 }
 const BASE = 'inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs tabular-nums hover:border-line-strong focus-visible:outline-2 focus-visible:outline-brand [&>svg]:size-3.5 [&>svg]:shrink-0'
 
-/**
- * Next interview of a row or a Kanban card ("PV Th 5, 03/12 · 10:30"); an application in
- * "Phỏng vấn" without a time reads "Chưa có lịch". A click opens the interviews tab, or
- * the form when there is nothing to show yet.
- */
 export default function InterviewBadge({ application, onOpen, onSchedule }) {
   const next = application.next_interview
   if (next) {

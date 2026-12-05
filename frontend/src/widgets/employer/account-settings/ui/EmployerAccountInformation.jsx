@@ -24,7 +24,6 @@ function Verified() {
   return <Badge tone="success" icon={<CircleCheckIcon aria-hidden />}>{m.employer_account_info_verified()}</Badge>
 }
 
-/** Ai đang dùng tài khoản: ảnh, tên, vai trò, liên hệ và công ty. */
 function ProfileSummary({ user, profile, onChangeAvatar, onExport }) {
   const company = profile?.company
   const phone = profile?.verified_phone || user?.phone
@@ -68,7 +67,6 @@ function ProfileSummary({ user, profile, onChangeAvatar, onExport }) {
   )
 }
 
-/** Thông tin cá nhân của tài khoản NTD: tóm tắt hồ sơ, sửa họ tên/số điện thoại, xuất dữ liệu. */
 export default function EmployerAccountInformation() {
   const { user, setCurrentUser } = useSession()
   const profileQuery = useQuery({ queryKey: employerProfileKeys.profile, queryFn: getEmployerProfile })

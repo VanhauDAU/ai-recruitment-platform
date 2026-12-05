@@ -5,13 +5,6 @@ import { employerAppPath } from '@/shared/config/portals'
 import { DRAWER_TABS } from './application-workspace'
 import useCachedApplication from './use-cached-application'
 
-/**
- * The application drawer outside the applications page (interview calendar, ProCV Connect).
- * Reads `application` / `tab` from the URL like the workspace does, so Back closes it.
- * `siblings` (`[{ public_id, job, candidate }]`, in screen order) drive ‹ ›. A row no list
- * holds yet is fetched by its id and cached as a one-row page under the list keys, so
- * status changes patch it like any list.
- */
 export default function useStandaloneDrawer({ siblings = [], scheduleInterview } = {}) {
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
@@ -63,7 +56,6 @@ export default function useStandaloneDrawer({ siblings = [], scheduleInterview }
       if (nextTab === 'info') next.delete('tab')
       else next.set('tab', nextTab)
     }, { replace: true, state: location.state }),
-    // "N tin đang ứng tuyển" mở danh sách hồ sơ của ứng viên ở trang hồ sơ.
     setListFilters: ({ candidate }) => navigate(employerAppPath(`/ho-so-ung-tuyen?candidate=${encodeURIComponent(candidate)}`)),
     scheduleInterview,
   }

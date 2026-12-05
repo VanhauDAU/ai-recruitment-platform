@@ -1,7 +1,5 @@
 import { formatPositionValue } from './position-details'
 
-// Quy tắc ẩn/hiện dùng chung cho bản in (preview, PDF) và editor: editor ẩn đúng
-// những gì bản in ẩn để hai bên có cùng chiều cao và cùng điểm ngắt trang.
 export const CONTACT_FIELDS = Object.freeze(['email', 'phone', 'date_of_birth', 'address', 'website'])
 
 export function contactValues(personal) {

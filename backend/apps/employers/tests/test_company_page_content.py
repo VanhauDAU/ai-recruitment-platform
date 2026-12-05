@@ -229,7 +229,6 @@ class PageContentValidationTests(CompanyPageWorkspaceTestCase):
 class PageContentEndpointTests(CompanyPageWorkspaceTestCase):
     def setUp(self):
         super().setUp()
-        # These cases exercise the review-first path an administrator can turn on.
         Company.objects.filter(pk=self.company.pk).update(content_review_required=True)
         self.content_url = reverse('employer-company-page-content')
         self.update_requests_url = reverse('employer-company-update-requests')
@@ -314,7 +313,6 @@ class PageContentEndpointTests(CompanyPageWorkspaceTestCase):
         )
 
         self.assertEqual((first.status_code, second.status_code), (201, 200))
-        # The profile form dropped its phone change; culture from the page stays.
         self.assertEqual(second.data['changes'], {'headline': 'Hai', 'culture': CULTURE})
 
     def test_merge_keeps_unrelated_keys_and_returns_the_workspace(self):
@@ -485,7 +483,6 @@ class PageContentEndpointTests(CompanyPageWorkspaceTestCase):
 
         self.assertEqual(marked.status_code, 200, marked.data)
         self.assertEqual(marked.data['content_form']['pending'], {'logo_pending': True})
-        # A delegate is not the owner, so cancelling is not theirs to offer.
         self.assertEqual(
             marked.data['content_form']['request']['allowed_actions'],
             ['edit', 'withdraw'],
@@ -528,7 +525,6 @@ class PageContentEndpointTests(CompanyPageWorkspaceTestCase):
 class PageContentApprovalTests(CompanyPageWorkspaceTestCase):
     def setUp(self):
         super().setUp()
-        # These cases exercise the review-first path an administrator can turn on.
         Company.objects.filter(pk=self.company.pk).update(content_review_required=True)
         self.admin = User.objects.create_superuser(
             email='content-approver@example.com', password='x'
@@ -717,7 +713,6 @@ class PageContentApprovalTests(CompanyPageWorkspaceTestCase):
             workspace['content_form']['published']['offices'][0],
             {**self.offices[0], 'province_name': 'Hà Nội'},
         )
-        # Logo and cover are still missing.
         self.assertEqual(workspace['completeness']['score'], 80)
 
     def test_a_later_approval_replaces_the_lists(self):

@@ -1,5 +1,3 @@
-/* Khung xem ảnh giấy tờ: nền caro để thấy vùng trong suốt, cao cố định để tính "vừa khung",
-   và chế độ toàn màn hình. */
 @layer components {
   .document-viewer__canvas {
     display: flex;

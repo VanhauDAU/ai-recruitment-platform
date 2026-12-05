@@ -3,7 +3,6 @@ import { m } from '@/shared/config/i18n'
 import { EMPLOYER_FORGOT_PASSWORD_URL, employerAppPath, MAIN_LOGIN_URL } from '@/shared/config/portals'
 import { TextLink } from '@/shared/ui/core'
 
-// Cổng NTD. Điện thoại: form email lên trước, Google xuống dưới để ô nhập nằm trong màn hình đầu.
 export default function EmployerLogin() {
   return (
     <div className="flex w-full flex-col gap-5">

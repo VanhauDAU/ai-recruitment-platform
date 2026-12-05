@@ -63,8 +63,6 @@ class RetryingStructuredOutputProvider:
         self._sleep = sleep
         self._monotonic = monotonic
 
-    # ---- SDK-specific hooks ----
-
     @staticmethod
     def _default_client(config: AiRuntimeConfig):
         raise NotImplementedError
@@ -87,8 +85,6 @@ class RetryingStructuredOutputProvider:
     @staticmethod
     def _provider_request_id(response) -> str:
         return ''
-
-    # ---- shared ----
 
     @property
     def client(self):
@@ -192,7 +188,6 @@ class RetryingStructuredOutputProvider:
         if status_code in {401, 403}:
             return AiGenerationError('provider_authentication_failed', status_code=status_code)
         if status_code == 402:
-            # Hết credit/chưa thanh toán: thử lại vô ích, tính năng chuyển sang dự phòng.
             return AiGenerationError('provider_quota_exhausted', status_code=status_code)
         if status_code == 404:
             return AiGenerationError('model_not_found', status_code=status_code)

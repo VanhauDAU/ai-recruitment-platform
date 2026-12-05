@@ -22,7 +22,6 @@ function PostThumb({ post, className = '' }) {
   )
 }
 
-// Card đứng: dùng trong lưới danh sách
 export default function BlogCard({ post }) {
   const newTab = useNewTabLinkProps()
   return (
@@ -53,7 +52,6 @@ export default function BlogCard({ post }) {
   )
 }
 
-// Card ngang: thumbnail nhỏ bên phải, text bên trái — dùng cho cột phải khối nổi bật
 export function BlogCardRow({ post, large = false, fill = false }) {
   const newTab = useNewTabLinkProps()
   return (
@@ -63,7 +61,6 @@ export function BlogCardRow({ post, large = false, fill = false }) {
       className={`group block ${fill ? 'lg:min-h-0 lg:flex-1' : ''}`}
     >
       <article className="flex h-full items-stretch overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition-all duration-300 group-hover:-translate-y-0.5 group-hover:shadow-lg group-hover:shadow-slate-200/80">
-        {/* Nội dung bên trái */}
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 p-3.5 sm:p-4">
           {post.category && (
             <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--brand-primary)]">
@@ -85,7 +82,6 @@ export function BlogCardRow({ post, large = false, fill = false }) {
           </div>
         </div>
 
-        {/* Thumbnail bên phải */}
         <PostThumb
           post={post}
           className={`shrink-0 ${large ? 'w-[38%] sm:w-[42%]' : 'w-[34%] sm:w-[38%]'} aspect-[4/3]`}
@@ -95,7 +91,6 @@ export function BlogCardRow({ post, large = false, fill = false }) {
   )
 }
 
-// Hero card: ảnh đầy + overlay gradient + text đè lên dưới — dùng cho khối nổi bật.
 export function BlogCardHero({ post, size = 'default' }) {
   const newTab = useNewTabLinkProps()
   const heightClass = size === 'compact'
@@ -107,13 +102,10 @@ export function BlogCardHero({ post, size = 'default' }) {
   return (
     <Link to={blogPostPath(post.slug)} {...newTab} className="group block h-full">
       <article className={`relative flex h-full flex-col overflow-hidden rounded-2xl shadow-md transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-2xl group-hover:shadow-slate-300/60 ${heightClass}`}>
-        {/* Full-bleed thumbnail */}
         <PostThumb post={post} className="absolute inset-0 h-full w-full" />
 
-        {/* Gradient overlay bottom */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
 
-        {/* Category badge top-left */}
         {post.category && (
           <div className="relative z-10 p-4">
             <span className="inline-block rounded-full bg-[var(--brand-primary)] px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-white shadow-sm">
@@ -122,7 +114,6 @@ export function BlogCardHero({ post, size = 'default' }) {
           </div>
         )}
 
-        {/* Text block anchored to bottom */}
         <div className="relative z-10 mt-auto p-4 sm:p-5">
           <h3 className="line-clamp-3 text-lg font-extrabold leading-6 text-white drop-shadow-sm transition-colors duration-300 group-hover:text-[color-mix(in_srgb,var(--brand-primary)_40%,#fff)] sm:text-xl sm:leading-7">
             {post.title}

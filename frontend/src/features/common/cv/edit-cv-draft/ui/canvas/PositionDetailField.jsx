@@ -2,8 +2,6 @@ import { formatPositionValue, getCvUiText } from '@/entities/cv/cv'
 import InlineText from './InlineText'
 import { Combobox } from '@/shared/ui/core'
 
-// Một trường riêng của vị trí (section `position_details`): nhãn cố định do vị trí
-// quy định, ứng viên chỉ điền giá trị theo đúng kiểu mà backend kiểm tra.
 const TEXT_LIMITS = { text: 200, long_text: 2000, url: 300 }
 const YEAR_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
 const NUMBER = /^-?\d+(?:[.,]\d+)?$/
@@ -22,8 +20,6 @@ export default function PositionDetailField({ item, sectionId, locale, onChange,
   const choice = ['select', 'multi_select', 'tags'].includes(item.field_type)
   const multiple = item.field_type !== 'select'
   const printed = formatPositionValue(item)
-  // Cùng markup với bản in (dl > div > dt + dd). Trường chọn hiện chữ như bản in,
-  // chỉ đổi thành ô chọn khi đang chọn mục, để builder không cao hơn PDF.
   return <div className={`cv-editor-item ${printed ? '' : 'cv-empty-field'}`} data-cv-item-id={`${sectionId}:${item.item_id}`}>
     <dt className="text-xs font-semibold text-slate-500">{item.label}</dt>
     {choice

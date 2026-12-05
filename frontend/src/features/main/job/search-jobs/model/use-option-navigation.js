@@ -2,11 +2,6 @@ import { useEffect, useRef } from 'react'
 
 const OPTION_SELECTOR = '[data-search-option]'
 
-/**
- * Phím ↑/↓ duyệt mọi lựa chọn trong popup (theo thứ tự DOM), Enter chọn, Esc đóng.
- * Gắn ở pha capture của khung ô tìm kiếm nên Enter khi đang chọn một mục không
- * chạy tiếp handler "tìm kiếm" của ô nhập.
- */
 export default function useOptionNavigation({ anchorRef, listRef, isOpen, onClose, resetKey }) {
   const activeRef = useRef(-1)
 

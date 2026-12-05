@@ -18,7 +18,6 @@ import { Panel } from '@/shared/ui/layout'
 const CALENDAR_PATH = employerAppPath('/lich-phong-van')
 const DAYS_AHEAD = 14
 const LIMIT = 4
-// Buổi còn giữ giờ: chờ ứng viên, đã chốt, hoặc ứng viên xin đổi giờ.
 const LIVE_STATUSES = 'proposed,accepted,reschedule_requested'
 
 function upcomingParams() {
@@ -27,7 +26,6 @@ function upcomingParams() {
   return { date_from: localDayKey(today), date_to: localDayKey(last), status: LIVE_STATUSES }
 }
 
-/** Vài buổi phỏng vấn gần nhất của NTD; bấm một buổi mở đúng buổi đó trên trang lịch. */
 export default function UpcomingInterviewsPanel() {
   const [params] = useState(upcomingParams)
   const query = useQuery({ queryKey: interviewKeys.list(params), queryFn: () => getInterviews(params) })

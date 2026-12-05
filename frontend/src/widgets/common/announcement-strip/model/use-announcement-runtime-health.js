@@ -12,7 +12,6 @@ function failureReason(error) {
 
 export function reportAnnouncementRuntimeIssue(payload) {
   void reportAnnouncementRuntimeEvent(payload).catch(() => {
-    // Operational telemetry is best-effort and must never affect the header.
   })
 }
 

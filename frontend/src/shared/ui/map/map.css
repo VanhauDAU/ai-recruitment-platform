@@ -1,4 +1,3 @@
-/* Bản đồ dùng chung (ADR-0029): nạp cùng chunk lazy của MapView, không vào CSS khởi tạo. */
 .map-view {
   position: relative;
   width: 100%;

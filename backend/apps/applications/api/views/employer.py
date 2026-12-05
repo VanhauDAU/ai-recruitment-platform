@@ -87,7 +87,6 @@ class EmployerApplicationSummaryView(APIView):
         )
 
 
-# One request changes at most this many; each keeps its own undo window.
 BULK_STATUS_LIMIT = 100
 
 
@@ -120,7 +119,6 @@ class EmployerApplicationBulkStatusView(APIView):
 
 
 XLSX_CONTENT_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-# Một tệp Excel có định dạng dựng trong bộ nhớ: giới hạn để request không kéo dài.
 EXPORT_ROW_LIMIT = 5000
 
 
@@ -201,7 +199,6 @@ class EmployerApplicationExportView(APIView):
         return response
 
 
-# One request deletes at most this many; the client repeats for the rest.
 BULK_DELETE_LIMIT = 200
 
 

@@ -14,7 +14,6 @@ import {
 } from '@/shared/ui/mascot'
 import { pickNudge } from '../lib/mascot-messages'
 
-// Nhịp tự diễn khi không ai đụng tới; hết một vòng thì lặn qua ô tìm kiếm sang mép bên kia.
 const ROUTINE = [
   { emotion: 'happy', pose: 'wave' },
   { emotion: 'neutral', pose: 'neutral' },
@@ -22,7 +21,7 @@ const ROUTINE = [
   { emotion: 'success', pose: 'thumbsUp' },
 ]
 const STEP_MS = 3800
-const TRAVEL_MS = 2400 // khớp transition/keyframes .home-hero-mascot trong home-mascot.css
+const TRAVEL_MS = 2400
 const TYPING_IDLE_MS = 900
 const BUBBLE_MS = 3600
 const ACTION_BUBBLE_MS = 7000
@@ -35,7 +34,6 @@ const TIPS = [
   m.candidate_home_mascot_tip_cv,
 ]
 
-/** Theo dõi gõ phím: true trong lúc gõ, tắt sau một nhịp dừng tay. */
 function useTyping(keyword) {
   const [typing, setTyping] = useState(false)
   const first = useRef(true)
@@ -51,10 +49,6 @@ function useTyping(keyword) {
   return typing
 }
 
-/**
- * Màn mở đầu một lần mỗi phiên: chờ phiên đăng nhập tải xong → chào theo tên và giờ →
- * lời mời bấm được (nudge) → hết. Trả giai đoạn hiện tại, câu chào và hàm bỏ qua.
- */
 function useIntro({ loading, fullName, paused }) {
   const [intro, setIntro] = useState(() => ({ stage: hasGreetedThisSession() ? 'done' : 'pending', greeting: '' }))
   const { stage } = intro
@@ -98,7 +92,6 @@ export default function HomeHeroMascot({ keyword = '', searchFocused = false, su
   const typing = useTyping(keyword)
   const hasKeyword = keyword.trim() !== ''
   const picked = pickNudge({ summary, lastSearch, isAuthenticated })
-  // Lời mời "tìm tiếp" chạy lại tìm kiếm ở trang chủ; các lời mời khác là đường dẫn.
   const nudge = picked?.search
     ? { text: picked.text, onClick: () => onResumeSearch?.(picked.search.q, picked.search.by) }
     : picked
@@ -108,7 +101,6 @@ export default function HomeHeroMascot({ keyword = '', searchFocused = false, su
   const busy = searchFocused || hovered || bubbleHovered || tip !== null || introBubble !== null
   useLookAtPointer(rigRef)
 
-  // Đang được chú ý (ô tìm kiếm, rê chuột, đang nói) thì đứng yên tại chỗ, không đổi nhịp.
   useEffect(() => {
     if (busy || prefersReducedMotion()) return undefined
     const timer = window.setInterval(() => {
@@ -140,7 +132,6 @@ export default function HomeHeroMascot({ keyword = '', searchFocused = false, su
     setHopping(true)
   }
 
-  // Mỗi vòng nhịp đổi mép một lần.
   const side = Math.floor(step / ROUTINE.length) % 2 ? 'right' : 'left'
   let look = ROUTINE[step % ROUTINE.length]
   let bubble = null
@@ -171,7 +162,6 @@ export default function HomeHeroMascot({ keyword = '', searchFocused = false, su
       data-travelling={travelling || undefined}
       aria-hidden="true"
     >
-      {/* Trang trí cho chuột: không vào thứ tự Tab, trình đọc màn hình bỏ qua cả khối. */}
       <button
         ref={rigRef}
         type="button"

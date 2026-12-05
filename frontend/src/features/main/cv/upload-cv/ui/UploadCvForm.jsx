@@ -4,7 +4,6 @@ import { useUploadCv } from '../model/use-upload-cv'
 import { Alert, Button, FileDrop } from '@/shared/ui/core'
 import { m } from '@/shared/config/i18n'
 
-/** Chọn/kéo thả một tệp CV, kiểm tra sớm rồi tải lên; báo `onUploaded(cv)` khi xong. */
 export default function UploadCvForm({ onUploaded, disabled = false }) {
   const { file, error, uploading, uploadStatus, choose, submit } = useUploadCv({ onUploaded })
 

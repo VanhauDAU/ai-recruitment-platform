@@ -152,8 +152,6 @@ class RecruiterApplicationSnapshotView(APIView):
         try:
             application = application_cv_reader_queryset(request.user).get(public_id=public_id)
         except Application.DoesNotExist as error:
-            # A 404 deliberately avoids confirming the existence of an application
-            # outside the poster's (or the invited interviewers') scope.
             raise Http404 from error
         ensure_recruiter_candidate_data_access(request.user)
         application = open_application_snapshot(application, actor=request.user, request=request)

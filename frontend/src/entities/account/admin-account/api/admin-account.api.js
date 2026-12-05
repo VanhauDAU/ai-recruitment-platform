@@ -43,7 +43,6 @@ export function getAdminAccountSessions(publicId, { signal } = {}) {
   return data(client.get(`/admin/accounts/${publicId}/sessions/`, { signal }))
 }
 
-/** Merged activity timeline, newest first; `before` is the previous page's `next_cursor`. */
 export function getAdminAccountActivity(publicId, { before, category, limit } = {}, { signal } = {}) {
   const params = Object.fromEntries(
     Object.entries({ before, category, limit }).filter(([, value]) => value),
@@ -97,7 +96,6 @@ export function revokeAccountSessions(publicId, reason, impactToken) {
   }))
 }
 
-/** Admin xác minh SĐT nhà tuyển dụng sau khi gọi xác nhận; trả chi tiết tài khoản mới. */
 export function verifyAdminEmployerPhone(publicId, payload) {
   return data(client.post(`/admin/accounts/${publicId}/verify-phone/`, payload))
 }

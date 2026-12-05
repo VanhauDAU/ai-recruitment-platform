@@ -82,7 +82,6 @@ class RecruiterApplicationCvExportView(APIView):
     def post(self, request, public_id):
         application = _snapshot_application(request, public_id)
         if application.submitted_cv_version.source_file_key:
-            # Rendering the empty structured document would hand over a blank PDF.
             raise ValidationError({'detail': _('CV này là tệp tải lên, hãy tải tệp gốc.')})
         try:
             export, reused = request_application_snapshot_export(
@@ -158,14 +157,12 @@ class RecruiterApplicationCvFileView(APIView):
     def get(self, request, public_id):
         application = _cv_reader_application(request, public_id)
         download = parse_bool(request.query_params.get('download'), False)
-        # Người phỏng vấn được mời chỉ đọc tại chỗ; tải về vẫn riêng người đăng tin.
         if download and application.job.posted_by_id != request.user.pk:
             raise PermissionDenied
         stream = open_application_cv_file(application)
         if stream is None:
             raise Http404
         if download:
-            # Reading inline is already logged when the snapshot is opened.
             record_application_cv_download(application, actor=request.user, request=request)
         response = FileResponse(
             stream,

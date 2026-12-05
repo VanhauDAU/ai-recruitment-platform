@@ -159,7 +159,6 @@ class SchedulePickerFilterTests(TwoApplicationsFixture, APITestCase):
 
     def test_min_score_without_ai_scores_returns_nothing(self):
         self.assertEqual(self.list(min_score=65), [])
-        # Giá trị không hợp lệ bị bỏ qua thay vì lỗi.
         self.assertEqual(len(self.list(min_score='abc')), 2)
 
     def test_list_rows_carry_phone_and_preferred_locations(self):

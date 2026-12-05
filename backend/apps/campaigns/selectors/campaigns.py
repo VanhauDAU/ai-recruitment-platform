@@ -20,6 +20,7 @@ from django.utils.translation import gettext as _
 
 from apps.applications.models import Application
 from apps.campaigns.models import CampaignActivity, RecruitmentCampaign
+from apps.employers.models import recruiter_company_ids
 from apps.jobs.models import (
     Job,
     JobEngagementDaily,
@@ -31,7 +32,6 @@ from apps.jobs.models import (
 )
 from common.vietnam_time import VIETNAM_TZ, vietnam_day_start, vietnam_today
 
-# Default list order: what needs attention first, finished campaigns last.
 STATUS_DISPLAY_ORDER = (
     RecruitmentCampaign.Status.ACTIVE,
     RecruitmentCampaign.Status.PAUSED,
@@ -40,7 +40,6 @@ STATUS_DISPLAY_ORDER = (
     RecruitmentCampaign.Status.COMPLETED,
     RecruitmentCampaign.Status.CANCELLED,
 )
-# ``status=ended`` groups both terminal states in the list filter.
 ENDED_STATUS_FILTER = 'ended'
 
 
@@ -50,8 +49,14 @@ def _status_filter(status):
     return Q(status=status)
 
 
-# ``scope`` values the list offers as attention chips, counted inside the open tab.
 CAMPAIGN_ATTENTION_SCOPES = ('needs_review', 'expired_jobs')
+
+
+def _recruiter_campaigns(user):
+    return RecruitmentCampaign.objects.filter(
+        Q(company__isnull=True) | Q(company_id__in=recruiter_company_ids(user)),
+        owner__user=user,
+    )
 
 
 def campaign_list_counts(user, *, status=None, q=None):
@@ -60,7 +65,7 @@ def campaign_list_counts(user, *, status=None, q=None):
     Tabs count every status under the search (``ended`` groups the terminal
     ones); chips count inside the open tab so they never promise hidden rows.
     """
-    queryset = RecruitmentCampaign.objects.filter(owner__user=user)
+    queryset = _recruiter_campaigns(user)
     if q:
         term = q.strip()
         queryset = queryset.filter(Q(name__icontains=term) | Q(public_id__icontains=term))
@@ -132,7 +137,7 @@ def campaign_list_queryset(user, *, status=None, scope=None, q=None, ordering=No
         .annotate(total=Sum('number_of_vacancies'))
         .values('total')[:1]
     )
-    queryset = RecruitmentCampaign.objects.filter(owner__user=user)
+    queryset = _recruiter_campaigns(user)
     if status:
         queryset = queryset.filter(_status_filter(status))
     if q:
@@ -253,7 +258,7 @@ def attach_campaign_candidate_previews(campaigns, *, limit=5):
 
 def owned_campaign_queryset(user):
     """Lean tenant-scoped campaign query for campaign endpoints."""
-    return RecruitmentCampaign.objects.filter(owner__user=user)
+    return _recruiter_campaigns(user)
 
 
 def campaign_options(user):

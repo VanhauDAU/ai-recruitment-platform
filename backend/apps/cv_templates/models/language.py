@@ -24,8 +24,8 @@ class CatalogLanguage:
 
     code: str
     path: str
-    label: str  # Dạng viết thường giữa câu: "Mẫu CV tiếng Việt".
-    field_suffix: str  # Hậu tố trường song ngữ trên CvTemplate.
+    label: str
+    field_suffix: str
 
 
 CATALOG_LANGUAGES = (

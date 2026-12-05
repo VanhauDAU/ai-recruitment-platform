@@ -34,7 +34,6 @@ const EXPORT_COLUMNS = [
   { key: 'ends_at', label: m.admin_banner_schedule_end() },
 ]
 
-/** Danh sách banner theo vị trí: bật/tắt, kéo thả hoặc nút lên/xuống để sắp thứ tự, sửa trong sheet. */
 export default function BannerManager({ renderPreview }) {
   const queryClient = useQueryClient()
   const [placement, setPlacement] = useState(HOME_HERO_PLACEMENT)

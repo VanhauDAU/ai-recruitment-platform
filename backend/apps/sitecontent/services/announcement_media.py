@@ -61,7 +61,6 @@ def upload_announcement_background(*, upload, request=None):
     if width > ANNOUNCEMENT_BG_MAX_WIDTH:
         raise DrfValidationError({'file': f'Chiều rộng tối đa {ANNOUNCEMENT_BG_MAX_WIDTH} px.'})
 
-    # GIF animation không phù hợp strip; chặn sau khi biết format.
     upload.seek(0)
     header = upload.read(6)
     upload.seek(0)

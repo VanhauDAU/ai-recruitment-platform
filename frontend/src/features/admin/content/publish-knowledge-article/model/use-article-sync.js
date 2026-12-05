@@ -1,7 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { adminKnowledgeKeys } from '@/entities/content/knowledgebase'
 
-/** Đẩy bài vừa ghi vào cache chi tiết và làm mới danh sách/KPI. */
 export default function useArticleSync() {
   const queryClient = useQueryClient()
   return (saved) => {

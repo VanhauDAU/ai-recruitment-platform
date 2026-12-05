@@ -1,4 +1,3 @@
-/* Scoped reset: tránh button/a UA + Ant icon kế thừa màu link xanh mặc định. */
 .blog-share-rail {
   --blog-share-fg: #64748b;
   --blog-share-fg-hover: var(--brand-primary);
@@ -12,8 +11,7 @@
 }
 
 @media (min-width: 1024px) {
-  /* header 4rem + category nav ~3.25rem — luôn dính dưới thanh danh mục, không đè lên. */
-  .blog-share-rail {
+    .blog-share-rail {
     position: sticky;
     top: 7.25rem;
     flex-direction: column;
@@ -75,7 +73,6 @@
   transform: scale(0.96);
 }
 
-/* Ant Design icons kế thừa màu nút, không còn xanh link. */
 .blog-share-rail__button .lucide {
   color: inherit !important;
   font-size: 1rem;

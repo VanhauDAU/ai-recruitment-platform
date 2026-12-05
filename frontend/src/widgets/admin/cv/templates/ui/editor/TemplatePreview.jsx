@@ -10,7 +10,6 @@ import { Alert, Combobox, Segmented, Select } from '@/shared/ui/core'
 
 const LOCALES = [{ value: 'vi-VN', label: m.admin_cv_locale_vi() }, { value: 'en-US', label: m.admin_cv_locale_en() }]
 const BAND_OPTIONS = CV_EXPERIENCE_BANDS.map(({ value, label }) => ({ value, label }))
-// Lựa chọn "CV trống": Combobox cần giá trị khác rỗng.
 const BLANK = 'blank'
 
 function ColorDots({ colors, value, onChange }) {
@@ -32,15 +31,12 @@ function ColorDots({ colors, value, onChange }) {
   )
 }
 
-// Xem trước bản đang sửa với nội dung gợi ý của một vị trí — đúng thứ ứng viên
-// nhận. Đổi màu chỉ thay màu chủ đạo phía client, không gọi lại API.
 export default function TemplatePreview({ template, version }) {
   const [locale, setLocale] = useState('vi-VN')
   const [band, setBand] = useState(DEFAULT_CV_EXPERIENCE_BAND)
   const [position, setPosition] = useState(null)
   const [color, setColor] = useState(null)
   const positions = useQuery({ queryKey: cvTemplateKeys.positionOptions(locale), queryFn: () => getCvPositionOptions(locale), staleTime: 10 * 60_000 })
-  // Chưa chọn: lấy vị trí đầu tiên để bản xem trước có nội dung thật.
   const positionId = position ?? positions.data?.[0]?.public_id ?? BLANK
   const payload = { version_id: version.id, locale, experience_band: band, ...(positionId !== BLANK ? { position_public_id: positionId } : {}) }
   const revision = { renderer: version.renderer_key, layout: version.default_layout_json, style: version.default_style_json, sections: version.sections }

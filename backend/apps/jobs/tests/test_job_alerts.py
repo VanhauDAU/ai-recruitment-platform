@@ -316,7 +316,6 @@ class CandidateJobAlertApiTests(APITestCase):
         self.assertEqual(five_response.status_code, 200)
         self.assertEqual(len(five_response.data['results']), 5)
         self.assertEqual(len(five_alert_queries), len(one_alert_queries))
-        # 3 + 1: đọc hạn mức thông báo việc làm từ cấu hình (ADR-0026).
         self.assertLessEqual(len(five_alert_queries), 4)
 
     def test_limit_and_foreign_detail_use_stable_contract(self):

@@ -1,8 +1,6 @@
 import { Link } from 'react-router'
 import { m } from '@/shared/config/i18n'
 
-// Bảng phải khớp kho thật: thêm khóa tùy chọn mới thì thêm cả vào
-// OPTIONAL_STORAGE_KEYS (entities/system/consent/lib/consent-storage.js).
 function cookieRows() {
   const necessary = m.cookie_policy_group_necessary()
   const preferences = m.cookie_policy_group_preferences()

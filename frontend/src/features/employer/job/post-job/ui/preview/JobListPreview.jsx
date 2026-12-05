@@ -2,7 +2,6 @@ import { HeartIcon, MapPinIcon, UserIcon } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
 import { Chip, CompanyMark } from './preview-parts'
 
-// Tin như ứng viên thấy trong danh sách việc làm.
 function JobListCard({ data, full = false }) {
   const requirementSummary = [
     data.experienceLabel,

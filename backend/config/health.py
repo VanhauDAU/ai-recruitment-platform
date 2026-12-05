@@ -17,7 +17,6 @@ from django.views.decorators.cache import never_cache
 
 logger = logging.getLogger(__name__)
 
-# Tổng ba lần kiểm phải nằm gọn trong timeout 5 giây của healthcheck compose.
 REDIS_PING_TIMEOUT_SECONDS = 1
 
 

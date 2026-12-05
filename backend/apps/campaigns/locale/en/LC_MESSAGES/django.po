@@ -420,6 +420,9 @@ msgstr "Could not activate because some job postings could not be published or a
 msgid "Không dùng được các tin: %(jobs)s."
 msgstr "These job postings cannot be used: %(jobs)s."
 
+msgid "Chiến dịch đã qua ngày kết thúc. Sửa thời gian chiến dịch trước khi đăng tin."
+msgstr "The recruitment campaign is past its end date. Update its dates before publishing the job."
+
 msgid "Thời gian: ngày kết thúc hoặc tuyển liên tục"
 msgstr "Timing: an end date or continuous hiring"
 

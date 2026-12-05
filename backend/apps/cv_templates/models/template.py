@@ -21,8 +21,6 @@ class CvTemplate(models.Model):
     public_id = models.CharField(max_length=50, unique=True, editable=False)
     name = models.CharField(max_length=255)
     slug = models.SlugField(max_length=255, unique=True, blank=True)
-    # Nội dung song ngữ. Template chỉ xuất hiện ở kho mẫu của ngôn ngữ có
-    # `display_name_<ngôn ngữ>` khác rỗng.
     display_name_vi = models.CharField(max_length=255, blank=True)
     display_name_en = models.CharField(max_length=255, blank=True)
     description_vi = models.TextField(blank=True)
@@ -34,9 +32,6 @@ class CvTemplate(models.Model):
     is_premium = models.BooleanField(default=False)
     sort_order = models.IntegerField(default=0)
     usage_count = models.IntegerField(default=0)
-    # Nguồn sự thật duy nhất cho việc hiển thị công khai: chỉ template
-    # `published` có version đang published mới vào kho mẫu. Ảnh xem trước nằm ở
-    # `CvTemplateColorLink` của từng màu.
     lifecycle_status = models.CharField(
         max_length=20,
         choices=LifecycleStatus.choices,

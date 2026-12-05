@@ -44,7 +44,6 @@ describe('FeedbackMascot', () => {
     expect(bubble(first.container)).toBeNull()
     first.unmount()
 
-    // Cùng loại trang trong phiên: không chào, không nhắc lại.
     const again = renderAt('/viec-lam/tai/ha-noi')
     act(() => vi.advanceTimersByTime(1500))
     expect(bubble(again.container)).toBeNull()

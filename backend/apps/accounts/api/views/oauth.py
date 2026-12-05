@@ -38,7 +38,7 @@ def _bind_browser(response, provider, binding):
     return response
 
 
-@extend_schema(exclude=True)  # endpoint redirect toàn trang, không dùng qua Swagger
+@extend_schema(exclude=True)
 class OAuthStartView(APIView):
     """Bắt đầu luồng OAuth: dựng state + redirect sang trang consent của provider."""
 
@@ -51,7 +51,7 @@ class OAuthStartView(APIView):
         params = request.query_params
         nonce = oauth.popup_nonce(params.get('mode'), params.get('nonce'))
         portal = params.get('portal', 'main')
-        if portal not in oauth.PORTAL_PROVIDERS:  # admin & giá trị lạ: không có social login
+        if portal not in oauth.PORTAL_PROVIDERS:
             return _oauth_error_redirect('main', 'portal_not_supported', nonce)
         if provider not in oauth.portal_providers(portal):
             return _oauth_error_redirect(portal, 'provider_not_allowed', nonce)
@@ -88,13 +88,12 @@ class OAuthCallbackView(APIView):
             request.query_params.get('state'),
             request.COOKIES.get(oauth.OAUTH_BROWSER_COOKIE, ''),
         )
-        # State hỏng/giả không cho biết chế độ popup: trang callback tự báo lỗi tại chỗ.
         if not state_data or state_data.get('provider') != provider:
             return _oauth_error_redirect('main', 'invalid_state')
 
         portal = state_data['portal']
         nonce = state_data.get('nonce', '')
-        if request.query_params.get('error'):  # user bấm Huỷ/Từ chối ở provider
+        if request.query_params.get('error'):
             return _oauth_error_redirect(portal, 'access_denied', nonce)
         code = request.query_params.get('code')
         if not code:
@@ -130,7 +129,6 @@ class OAuthCompleteView(APIView):
 
     def post(self, request):
         user, provider = oauth.redeem_one_time_code(request.data.get('code'))
-        # Social providers have completed their own identity verification.
         user_data = SessionUserSerializer(user, context={'request': request}).data
         tokens = issue_tokens(user, request, auth_method='oauth', oauth_provider=provider)
         response = Response({'user': user_data, 'access': tokens['access']})

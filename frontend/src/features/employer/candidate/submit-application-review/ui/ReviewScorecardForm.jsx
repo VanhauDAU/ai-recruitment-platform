@@ -14,7 +14,6 @@ import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
 import { toast } from '@/shared/lib/toast'
 import { Alert, Button } from '@/shared/ui/core'
 
-/** Phiếu chấm của người được mời đánh giá; gửi lại là cập nhật phiếu cũ. */
 export default function ReviewScorecardForm({ token, review }) {
   const queryClient = useQueryClient()
   const form = useAppForm({ defaultValues: scorecardDefaults(review) })

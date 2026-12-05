@@ -11,10 +11,7 @@ from .listing import filter_job_list_queryset, publicly_available_job_filter
 
 DEFAULT_BEST_JOBS_ROTATION_SEED = 'homepage-best-jobs'
 
-# Điểm "Việc làm nổi bật" chỉ từ dữ liệu thật của tin, không hạng trả phí hay nhãn
-# gán tay (ADR-0030). Giữ ít tiêu chí để giải thích được; tin cũ mà tốt vẫn có lượt.
 SALARY_DISCLOSED_POINTS = 3
-# Huy hiệu Sấm Chớp: người đăng thật sự trả lời ứng viên đúng hạn (ADR-0027).
 FLASH_BADGE_POINTS = 2
 FRESH_WEEK_POINTS = 2
 FRESH_MONTH_POINTS = 1

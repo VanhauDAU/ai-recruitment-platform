@@ -14,7 +14,6 @@ import {
 import { markTipShown, pageTipFor, tipShownThisSession } from '../lib/page-tips'
 import './feedback-mascot.css'
 
-// Nhịp tự diễn nhẹ ở góc màn hình (không vẫy tay để khỏi gây chú ý khi đang đọc).
 const ROUTINE = [
   { emotion: 'neutral', pose: 'neutral' },
   { emotion: 'happy', pose: 'neutral' },
@@ -28,23 +27,15 @@ const TIP_MS = 6000
 const ACTION_MS = 7000
 const BOTTOM_GAP_PX = 160
 
-/** Đã cuộn gần hết trang (trang đủ dài để cuộn). */
 function nearPageBottom() {
   const { scrollHeight } = document.documentElement
   return scrollHeight > window.innerHeight * 1.5 && window.innerHeight + window.scrollY >= scrollHeight - BOTTOM_GAP_PX
 }
 
-/**
- * Robot đứng trên nút "Góp ý & báo lỗi" ở mọi trang ứng viên (trừ trang chủ đã có robot
- * hero). Nhìn theo chuột, chạm vào thì nảy và nói gợi ý, chào theo tên một lần mỗi phiên
- * (dùng chung cờ với robot hero), tự nói một gợi ý theo loại trang đang đứng, cuộn hết
- * trang thì mời góp ý. Nhìn xuống nút khi người dùng rê chuột lên nút.
- */
 export default function FeedbackMascot({ bottom, launcherHovered = false, onOpenFeedback }) {
   const { pathname } = useLocation()
   const { loading, user } = useSession()
   const rigRef = useRef(null)
-  // Lời nói gắn với trang: đổi trang thì hàng của trang cũ tự bỏ, không cần xóa trong effect.
   const [say, setSay] = useState({ path: pathname, items: [] })
   const [step, setStep] = useState(0)
   const [hovered, setHovered] = useState(false)
@@ -68,8 +59,6 @@ export default function FeedbackMascot({ bottom, launcherHovered = false, onOpen
     [onOpenFeedback],
   )
 
-  // Vào trang mới: bỏ lời của trang cũ; chờ một nhịp rồi chào (lần đầu trong phiên) và
-  // nói gợi ý của loại trang này nếu phiên này chưa nói.
   useEffect(() => {
     if (loading) return undefined
     const timer = window.setTimeout(() => {
@@ -88,7 +77,6 @@ export default function FeedbackMascot({ bottom, launcherHovered = false, onOpen
     return () => window.clearTimeout(timer)
   }, [pathname, loading, user?.full_name, feedbackBubble, setQueue])
 
-  // Cuộn hết trang: mời góp ý một lần cho mỗi trang.
   useEffect(() => {
     let asked = false
     let frame = 0
@@ -142,7 +130,6 @@ export default function FeedbackMascot({ bottom, launcherHovered = false, onOpen
 
   return (
     <div className="feedback-mascot" style={{ bottom }} aria-hidden="true">
-      {/* Trang trí cho chuột: không vào thứ tự Tab, trình đọc màn hình bỏ qua cả khối. */}
       <button
         ref={rigRef}
         type="button"

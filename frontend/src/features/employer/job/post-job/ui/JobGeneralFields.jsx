@@ -22,7 +22,6 @@ const INCOME_LABEL_OPTIONS = [
 ]
 const PATH_LABELS = [m.employer_job_form_path_group(), m.employer_job_form_path_occupation(), m.employer_job_form_path_specialization()]
 
-/** Đường đi của chuyên môn đã chọn: nơi ứng viên tìm thấy tin. */
 function SpecializationPath({ categories }) {
   const value = useWatch({ name: 'category_assignments.0.category' })
   const tree = useMemo(() => buildCategoryTree(categories), [categories])

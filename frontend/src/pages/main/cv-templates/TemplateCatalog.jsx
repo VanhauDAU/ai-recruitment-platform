@@ -34,7 +34,6 @@ export default function TemplateCatalog() {
   const [params, setParams] = useSearchParams()
   const { locale, shortLabel: localeLabel, path: basePath } = catalogLocaleFromPath(pathname)
   const [selection, setSelection] = useState(null)
-  // Năm hiện tại trong tiêu đề/H1: đọc đồng hồ một lần khi mở trang, không mỗi lần render.
   const [year] = useState(() => new Date().getFullYear())
   const sentinelRef = useRef(null)
   const layoutFilter = { anh: PHOTO_PARAMS[params.get('anh')] ? params.get('anh') : null, cot: ['1', '2'].includes(params.get('cot')) ? params.get('cot') : null }
@@ -48,7 +47,6 @@ export default function TemplateCatalog() {
     ...(layoutFilter.anh ? { has_photo: PHOTO_PARAMS[layoutFilter.anh] } : {}),
     ...(layoutFilter.cot ? { columns: layoutFilter.cot } : {}),
   }
-  // Có slug danh mục trên URL thì chờ danh sách danh mục để lọc đúng ngay lần đầu.
   const waitingCategory = Boolean(categorySlug) && categoriesQuery.isPending
   const templatesQuery = useInfiniteQuery({
     queryKey: cvTemplateKeys.list(locale, filter),
@@ -65,7 +63,6 @@ export default function TemplateCatalog() {
 
   useDocumentMetadata(
     {
-      // Khớp H1 của CatalogHeader và SEO shell server.
       title: ['Mẫu CV xin việc', localeLabel, activeCategory?.name, 'chuẩn', year]
         .filter(Boolean).join(' '),
       description: activeCategory
@@ -78,7 +75,6 @@ export default function TemplateCatalog() {
     },
   )
 
-  // Cuộn vô hạn: tải trang kế khi gần chạm cuối danh sách.
   useEffect(() => {
     const sentinel = sentinelRef.current
     if (!sentinel || !hasNextPage) return undefined
@@ -96,12 +92,10 @@ export default function TemplateCatalog() {
     return next
   }, { replace: true })
 
-  // Khi người dùng chọn filter → cập nhật URL và reset page
   const selectFilter = (category) => {
     navigate({ pathname: catalogPathForCategory(basePath, category?.slug || null), search: params.toString() }, { replace: true })
   }
 
-  // Khi đổi ngôn ngữ → navigate đến basePath ngôn ngữ mới (giữ category slug nếu có)
   const changeLocale = (nextLocale) => {
     if (nextLocale === locale) return
     const newBase = catalogPathForLocale(nextLocale)

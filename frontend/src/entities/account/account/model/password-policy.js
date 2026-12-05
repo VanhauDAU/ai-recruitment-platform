@@ -1,7 +1,5 @@
 import { m } from '@/shared/config/i18n'
 
-// Quy tắc mật khẩu khớp backend. Tài khoản ứng viên/quản trị dùng `default`; NTD thêm ký tự
-// đặc biệt. `error` là thông báo khi quy tắc đó chưa đạt.
 const RULES = {
   length: {
     test: (value) => value.length >= 8 && value.length <= 25,
@@ -30,19 +28,16 @@ const POLICIES = {
   employer: ['length', 'letterCase', 'number', 'special'],
 }
 
-/** Từng quy tắc của chính sách kèm trạng thái đạt với mật khẩu đang gõ. */
 export function passwordChecks(password = '', policy = 'default') {
   return POLICIES[policy].map((key) => ({ key, label: RULES[key].label(), passed: RULES[key].test(password) }))
 }
 
-/** Thông báo của quy tắc đầu tiên chưa đạt; mật khẩu trống hoặc hợp lệ trả `undefined`. */
 export function passwordError(password, policy = 'default') {
   if (!password) return undefined
   const failed = POLICIES[policy].find((key) => !RULES[key].test(password))
   return failed ? RULES[failed].error() : undefined
 }
 
-/** Rule `validate` cho react-hook-form. */
 export function validatePassword(policy = 'default') {
   return (value) => passwordError(value, policy) ?? true
 }

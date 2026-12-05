@@ -30,11 +30,12 @@ from ..views.employer import (
     EmployerApplicationSummaryView,
 )
 from ..views.reviews import (
-    RecipientReviewLinkView,
     RecruiterApplicationReviewListView,
+    RecruiterReviewContactsView,
     RecruiterReviewLinkListCreateView,
     RecruiterReviewLinkRemindView,
     RecruiterReviewLinkRevokeView,
+    RecruiterReviewLinkSendView,
     RecruiterScreeningProxyReviewView,
     RecruiterScreeningReviewView,
 )
@@ -162,9 +163,7 @@ urlpatterns = [
         name='recruiter-application-cv-export-download',
     ),
     path(
-        'review-links/<str:link_public_id>/',
-        RecipientReviewLinkView.as_view(),
-        name='employer-recipient-review-link',
+        'review-contacts/', RecruiterReviewContactsView.as_view(), name='recruiter-review-contacts'
     ),
     path(
         'applications/<str:public_id>/review-links/',
@@ -180,6 +179,11 @@ urlpatterns = [
         'applications/<str:public_id>/review-links/<str:link_public_id>/remind/',
         RecruiterReviewLinkRemindView.as_view(),
         name='recruiter-application-review-link-remind',
+    ),
+    path(
+        'applications/<str:public_id>/review-links/<str:link_public_id>/send/',
+        RecruiterReviewLinkSendView.as_view(),
+        name='recruiter-application-review-link-send',
     ),
     path(
         'applications/<str:public_id>/reviews/',

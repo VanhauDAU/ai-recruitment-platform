@@ -27,7 +27,6 @@ class CvExport(models.Model):
         FAILED = 'failed', 'Failed'
 
     public_id = models.CharField(max_length=50, unique=True, editable=False)
-    # NULL for application-snapshot exports, which outlive the library CV.
     cv = models.ForeignKey(
         UserCv,
         on_delete=models.PROTECT,
@@ -45,8 +44,6 @@ class CvExport(models.Model):
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
     renderer_key = models.CharField(max_length=100)
     renderer_version = models.CharField(max_length=50)
-    # Declarative worker inputs only (page/renderer/schema), never canonical CV
-    # content. The immutable ``version`` row remains the only document source.
     render_config = models.JSONField(default=dict)
     render_config_hash = models.CharField(max_length=64)
     storage_key = models.TextField(blank=True)

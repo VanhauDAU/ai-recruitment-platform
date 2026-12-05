@@ -68,7 +68,6 @@ export function applyDocumentMetadata(metadata, titleOptions) {
   setMeta('meta[property="og:description"]', { property: 'og:description' }, description)
   setMeta('meta[property="og:url"]', { property: 'og:url' }, canonicalUrl)
   setMeta('meta[property="og:image"]', { property: 'og:image' }, imageUrl)
-  // Gợi ý kích thước card lớn khi có ảnh thumb (crawler vẫn ưu tiên SEO shell server).
   setMeta('meta[property="og:image:alt"]', { property: 'og:image:alt' }, imageUrl ? title : '')
   setMeta(
     'meta[name="twitter:card"]',

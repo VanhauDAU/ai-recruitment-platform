@@ -1,11 +1,6 @@
 import { useEffect } from 'react'
 import { prefersReducedMotion } from '@/shared/lib/motion'
 
-/**
- * Mắt và đầu robot nhìn theo con trỏ: ghi `--look-x`/`--look-y` (−1…1) thẳng lên phần tử
- * `ref`, không render lại. `reach` là khoảng cách (px) để nhìn hết cỡ theo từng trục.
- * CSS của nơi dùng đọc hai biến này (xem home-mascot.css, feedback-mascot.css).
- */
 export function useLookAtPointer(ref, { reachX = 420, reachY = 320 } = {}) {
   useEffect(() => {
     if (prefersReducedMotion() || !window.matchMedia?.('(hover: hover)').matches) return undefined

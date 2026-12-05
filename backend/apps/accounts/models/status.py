@@ -105,8 +105,6 @@ def account_status_resource_snapshot(user):
     compute exactly the same snapshot or every impact token would look stale,
     so both layers read it from here.
     """
-    # Imported lazily: campaigns/employers models import accounts.models, so a
-    # module-level import would be circular during app loading.
     from apps.applications.models import Application
     from apps.campaigns.models import RecruitmentCampaign
     from apps.jobs.models import Job

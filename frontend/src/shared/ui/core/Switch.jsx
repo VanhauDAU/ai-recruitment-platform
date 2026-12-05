@@ -2,10 +2,6 @@ import { Switch as BaseSwitch } from '@base-ui/react/switch'
 import { useFieldControlProps } from './field-context'
 import './choice.css'
 
-/**
- * Công tắc bật/tắt có hiệu lực ngay. `checked` + `onChange(checked)`; nhãn đặt bằng Field.
- * `size="sm"` nhỏ; `labels={[bật, tắt]}` chữ ngắn bên trong công tắc.
- */
 export default function Switch({ checked, onChange, name, loading = false, size, labels, className, invalid, disabled, id, ref, ...props }) {
   const field = useFieldControlProps({ id, invalid, disabled, ...props })
   return (

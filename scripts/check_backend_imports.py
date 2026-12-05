@@ -60,8 +60,6 @@ def imported_modules(tree: ast.AST, current: str, is_package: bool):
         elif isinstance(node, ast.ImportFrom):
             target = resolve(node, current, is_package)
             for alias in node.names:
-                # `from apps.b import services` nghĩa là module apps.b.services.
-                # `from apps.b.services import pdf_renderer` là deep-import submodule.
                 if target.startswith('apps.') and (
                     target.count('.') == 1 or is_submodule(target, alias.name)
                 ):
@@ -74,7 +72,6 @@ def is_submodule(package: str, name: str) -> bool:
     base = BACKEND.joinpath(*package.split('.'))
     if not base.is_dir():
         return False
-    # So tên chính xác: hệ thống file macOS không phân biệt hoa thường.
     entries = {entry.name for entry in base.iterdir()}
     return f'{name}.py' in entries or (name in entries and (base / name / '__init__.py').exists())
 
@@ -103,13 +100,13 @@ def init_has_code(tree: ast.Module) -> bool:
         if isinstance(stmt, (ast.Import, ast.ImportFrom)):
             continue
         if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant):
-            continue  # docstring
+            continue
         if isinstance(stmt, (ast.Assign, ast.AnnAssign)):
             targets = stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]
             if all(isinstance(t, ast.Name) and t.id == '__all__' for t in targets):
                 continue
             if is_signal_declaration(stmt.value):
-                continue  # signals/__init__.py khai báo Signal công khai (ADR-0022)
+                continue
         return True
     return False
 
@@ -122,7 +119,7 @@ def collect() -> set[str]:
         rel = path.relative_to(BACKEND).as_posix()
         app_parts = path.relative_to(APPS_DIR).parts
         if len(app_parts) == 1:
-            continue  # apps/__init__.py
+            continue
         owner = app_parts[0]
         if len(app_parts) == 2 and path.name not in ROOT_ALLOWED:
             violations.add(f'root-module\t{rel}\t-')

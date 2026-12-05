@@ -1,7 +1,3 @@
-/* Khung tab của trang workspace (chi tiết chiến dịch, trang công ty): thanh tab dính trên cùng nền
-   trắng, vùng nội dung nền nhạt gắn liền bên dưới để mọi khối của tab đọc như một vùng. Gắn
-   `className="ds-tab-frame"` cho Tabs. Không import trong shared: trang dùng tự import file này để
-   CSS chỉ tải cùng trang (giữ ngân sách CSS khởi tạo). */
 .ds-tab-frame {
   border: 1px solid var(--ds-line);
   border-radius: 16px;

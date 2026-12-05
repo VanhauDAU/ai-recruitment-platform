@@ -76,7 +76,6 @@ class MatchAnalysis(models.Model):
         ]
         indexes = [
             models.Index(fields=['user', 'job', '-created_at'], name='idx_match_analysis_user_job'),
-            # Danh sách hồ sơ của một tin tra kết quả xếp hạng theo bản CV đã nộp.
             models.Index(
                 fields=['cv_version', 'purpose', '-created_at'],
                 name='idx_match_analysis_ranking',

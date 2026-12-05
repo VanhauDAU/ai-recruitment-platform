@@ -40,8 +40,6 @@ function SourceOption({ value, current, onSelect, title, note, disabled, childre
   )
 }
 
-// Chỉ hiển thị: trạng thái và hành động đến từ `useCvSource` (cha giữ lựa chọn).
-// `showActions=false` khi cha tự đặt nút Tạo CV (thanh dưới cùng trên mobile).
 export default function CvSourcePanel({ cv, onBack, showActions = true }) {
   const { siteName } = useSiteSettings()
   const {

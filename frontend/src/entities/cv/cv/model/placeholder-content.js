@@ -2,7 +2,6 @@ import { getCvUiText, getSectionDisplayName } from './section-registry'
 import { hasValue } from './visibility'
 
 const PERSONAL_FIELDS = ['full_name', 'headline', 'email', 'phone', 'address']
-// Trường không phải chữ hiển thị (mức kỹ năng, ngày) giữ nguyên.
 const SKIPPED_FIELDS = new Set(['item_id', 'level', 'start_date', 'end_date'])
 const DESCRIPTION_HINTS = {
   experience: 'description_hint_experience',
@@ -21,11 +20,6 @@ function placeholderFor(sectionKey, field, value, locale) {
   return getCvUiText(field, locale)
 }
 
-/**
- * Bản xem trước của CV trống: ô chưa có nội dung hiện chữ gợi ý ("Họ và tên", "Vị trí
- * công việc"…) để thấy bố cục của mẫu — bản in ẩn mọi mục trống nên nếu không trang trắng.
- * Chỉ dùng để xem; CV tạo ra vẫn trống.
- */
 export function withPlaceholderContent(document) {
   const content = document.content_json
   const locale = content.locale

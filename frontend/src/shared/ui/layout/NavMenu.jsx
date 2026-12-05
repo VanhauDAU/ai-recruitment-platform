@@ -48,7 +48,6 @@ function NavGroup({ item, activeKey, open, onToggle }) {
   return (
     <>
       {item.to ? (
-        // Nhóm có trang riêng: bấm tên vào trang, chỉ mũi tên mới mở/thu mục con.
         <div className="ds-nav__row">
           <Link
             to={item.to}
@@ -75,31 +74,23 @@ function NavGroup({ item, activeKey, open, onToggle }) {
           <ChevronDownIcon aria-hidden className="ds-nav__chevron" />
         </button>
       )}
-      {/* Luôn gắn để thu/mở trượt mượt; `inert` khi thu để mục con không nhận focus. */}
       <div className="ds-nav__collapse" data-open={open || undefined} inert={!open}>
-        <ul className="ds-nav__children">
-          {item.children.map((child) => (
-            <li key={child.key}>
-              <Link to={child.to} className="ds-nav__item" aria-current={child.key === activeKey ? 'page' : undefined} onClick={closeDrawer}>
-                <ItemContent item={child} />
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="ds-nav__collapse-body">
+          <ul className="ds-nav__children">
+            {item.children.map((child) => (
+              <li key={child.key}>
+                <Link to={child.to} className="ds-nav__item" aria-current={child.key === activeKey ? 'page' : undefined} onClick={closeDrawer}>
+                  <ItemContent item={child} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </>
   )
 }
 
-/**
- * Menu điều hướng của AppShell. `items`: `[{ key, label, icon, to, count?, countLabel?, countMuted?, countTone? }]`
- * (`countMuted`: số xám cho việc chưa gấp; `countTone="brand"`: số màu thương hiệu cho việc mới, không khẩn), nhóm mở/thu `{ key, label, icon, children: [...] }` (tự
- * mở khi đang ở trang con, đang mở thì ẩn số tổng; sidebar thu gọn thì thành menu bật ra). Nhóm có
- * trang riêng thêm `to` + `activeKey` (khóa trang đó): bấm tên là vào trang, mũi tên mới mở/thu,
- * `{ type: 'divider' }`. `activeKey` là mục đang mở (nơi dùng tự quy trang chi tiết về mục cha).
- * `accordion`: mỗi lúc chỉ mở một nhóm, mở nhóm này thì nhóm kia tự thu (menu nhiều nhóm vẫn gọn).
- * `defaultOpenKey`: nhóm mở sẵn khi trang hiện tại không thuộc nhóm nào (kể cả khi nhóm hiện ra sau).
- */
 export default function NavMenu({ items, activeKey, accordion = false, defaultOpenKey }) {
   const activeGroup = items.find((item) => item.children?.some((child) => child.key === activeKey))?.key
   const [openKeys, setOpenKeys] = useState(() => {
@@ -108,12 +99,10 @@ export default function NavMenu({ items, activeKey, accordion = false, defaultOp
   })
   const [seenGroup, setSeenGroup] = useState(activeGroup)
   const [seenDefault, setSeenDefault] = useState(defaultOpenKey)
-  // Vào trang con của nhóm khác thì mở nhóm đó (cập nhật trong render khi trang đổi).
   if (seenGroup !== activeGroup) {
     setSeenGroup(activeGroup)
     if (activeGroup) setOpenKeys((current) => (accordion ? new Set([activeGroup]) : new Set([...current, activeGroup])))
   }
-  // Nhóm mở sẵn xuất hiện muộn (như hàng chờ chỉ hiện khi có việc) thì mở nếu chưa nhóm nào mở.
   if (seenDefault !== defaultOpenKey) {
     setSeenDefault(defaultOpenKey)
     if (defaultOpenKey && !activeGroup) setOpenKeys((current) => (current.size ? current : new Set([defaultOpenKey])))

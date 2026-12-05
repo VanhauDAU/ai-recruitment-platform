@@ -55,7 +55,6 @@ class DocxContainerTests(SimpleTestCase):
         self.assertRejected(_docx(extra=extra))
 
     def test_main_document_part_over_its_own_cap_is_rejected(self):
-        # Nén STORED để tỉ lệ nén không phải lý do bị chặn.
         self.assertRejected(_docx(document=b'a' * 2048, compression=ZIP_STORED))
 
     def test_total_uncompressed_size_over_the_cap_is_rejected(self):
@@ -79,7 +78,6 @@ class DocxContainerTests(SimpleTestCase):
 
     def test_encrypted_entry_is_rejected(self):
         payload = bytearray(_docx().getvalue())
-        # Bật cờ "encrypted" (bit 0) trong cả local header và central directory.
         for signature, offset in ((b'PK\x03\x04', 6), (b'PK\x01\x02', 8)):
             start = payload.find(signature)
             while start >= 0:

@@ -109,13 +109,10 @@ class DataRequestTests(APITestCase):
         )
         self.assertEqual(self.client.post(_admin_url(erasure, 'complete')).status_code, 400)
 
-        # Đã ẩn danh hóa: tài khoản không gọi được API nữa.
         self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {candidate_access}')
         self.assertIn(self.client.get(LIST_URL).status_code, {401, 403})
 
     def test_erasure_removes_snapshot_no_application_holds_with_its_export(self):
-        # A recruiter's PDF export has no ``cv``, only the snapshot version; it
-        # must not block the deletion once no application points at the snapshot.
         orphan = create_application_snapshot(self.cv, self.candidate)
         export, _reused = request_application_snapshot_export(version=orphan, actor=self.admin)
         self._submit(self.candidate, 'erasure')
@@ -278,29 +275,24 @@ class AdminDataRequestManagementTests(APITestCase):
         self.assertEqual(summary.data['sla_hours'], 72)
 
         list_url = reverse('admin-privacy-request-list')
-        # SLA overdue filter
         res_overdue = self.client.get(list_url, {'sla': 'overdue'})
         self.assertEqual(
             [item['public_id'] for item in res_overdue.data['results']],
             [overdue_req.public_id],
         )
-        # Search by Vietnamese name without accent and by email
         res_q = self.client.get(list_url, {'q': 'Minh Khoi'})
         self.assertEqual(res_q.data['count'], 2)
-        # Filter by role & export_active
         res_active_export = self.client.get(list_url, {'role': 'employer', 'export_active': 'true'})
         self.assertEqual(
             [item['public_id'] for item in res_active_export.data['results']],
             [completed_export.public_id],
         )
-        # Server ordering asc/desc
         res_asc = self.client.get(list_url, {'ordering': 'account_email'})
         self.assertEqual(res_asc.data['results'][0]['account']['email'], 'cand-dsr@example.com')
         res_desc = self.client.get(list_url, {'ordering': '-account_email'})
         self.assertEqual(res_desc.data['results'][0]['account']['email'], 'emp-dsr@example.com')
         self.assertEqual(rejected_req.status, DataSubjectRequest.Status.REJECTED)
 
-        # Invalid date range rejected
         bad_range = self.client.get(
             list_url, {'created_from': '2026-11-10', 'created_to': '2026-11-01'}
         )
@@ -328,14 +320,12 @@ class AdminDataRequestManagementTests(APITestCase):
             [export_req.public_id],
         )
 
-        # Complete and verify audit_events appears in retrieve
         self.client.post(_admin_url(erasure_req, 'complete'), {'note': 'Đã kiểm tra'})
         after = self.client.get(detail_url)
         self.assertEqual(after.status_code, 200)
         self.assertEqual(after.data['resolution_note'], 'Đã kiểm tra')
         self.assertEqual(after.data['audit_events'][0]['action'], 'privacy_request_completed')
 
-        # Employer owner with other members shows blocker in detail
         member, member_profile = make_recruiter('member-dsr@example.com')
         member_profile.company = self.company
         member_profile.company_role = RecruiterProfile.CompanyRole.MEMBER

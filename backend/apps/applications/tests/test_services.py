@@ -324,7 +324,6 @@ class AutomaticApplicationRejectionTests(TestCase):
     def test_reminds_recruiter_rejects_stale_application_and_delays_candidate_email(self):
         baseline = timezone.now()
         Application.objects.filter(pk=self.application.pk).update(
-            # Counted from the submission: a later status change never restarts it.
             applied_at=baseline - timedelta(days=18),
             status_updated_at=baseline,
         )
@@ -354,7 +353,6 @@ class AutomaticApplicationRejectionTests(TestCase):
                 to_status=Application.Status.REJECTED,
             ).exists()
         )
-        # NTD nhận chuông (email đi trong bản tổng hợp hằng ngày); chỉ ứng viên nhận email.
         self.assertEqual(len(self.mailbox), 1)
         self.assertTrue(
             EmployerNotification.objects.filter(
@@ -385,7 +383,6 @@ class AutomaticApplicationRejectionTests(TestCase):
 
         self.application.refresh_from_db()
         self.assertEqual(self.application.status, Application.Status.REJECTED)
-        # Đánh dấu đã xử lý để bật lại công tắc không gửi bù hàng loạt.
         self.assertIsNotNone(self.application.auto_rejection_email_sent_at)
         self.assertEqual(len(self.mailbox), 0)
 

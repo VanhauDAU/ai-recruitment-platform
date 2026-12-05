@@ -11,7 +11,6 @@ import './job-fit.css'
 
 function Criterion({ component }) {
   const scored = component.status === 'ok'
-  // Kết quả của ứng viên mang sẵn `summary`; bản cho nhà tuyển dụng dựng từ `detail`.
   const summary = component.summary || criterionSummary(component)
   return (
     <li className="fit-criterion">
@@ -31,11 +30,6 @@ function Criterion({ component }) {
   )
 }
 
-/**
- * Chi tiết mức phù hợp của một CV với một tin: điểm tổng, từng tiêu chí, kỹ năng có và
- * còn thiếu (kèm câu trích nguyên văn của CV). Bản gọn, một cột, cho panel hẹp.
- * `showEvidence={false}` cho kết quả ẩn danh (Tìm CV): không có câu trích để hiện.
- */
 export default function FitBreakdown({ result, showEvidence = true }) {
   const { overall, components, skills, flags = {} } = result
   const missing = groupMissingSkills(skills.missing)

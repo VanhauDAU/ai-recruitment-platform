@@ -27,7 +27,6 @@ function isoDate(value) {
   return Number.isNaN(date.getTime()) ? null : date.toISOString()
 }
 
-// Lịch nhập theo giờ Việt Nam (UTC+7 cố định, không có giờ mùa hè), lưu ISO UTC.
 const VN_PARTS = new Intl.DateTimeFormat('en-CA', {
   timeZone: VN_TIME_ZONE,
   year: 'numeric',
@@ -38,7 +37,6 @@ const VN_PARTS = new Intl.DateTimeFormat('en-CA', {
   hourCycle: 'h23',
 })
 
-/** ISO → `{ date: 'YYYY-MM-DD', time: 'HH:mm' }` theo giờ Việt Nam; rỗng khi không có giá trị. */
 export function vnDateTimeParts(value) {
   const date = value ? new Date(value) : null
   if (!date || Number.isNaN(date.getTime())) return { date: '', time: '' }
@@ -46,7 +44,6 @@ export function vnDateTimeParts(value) {
   return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` }
 }
 
-/** Ngày `YYYY-MM-DD` + giờ `HH:mm` theo giờ Việt Nam → ISO UTC; thiếu ngày thì `null`. */
 export function vnDateTimeIso(date, time) {
   return date ? new Date(`${date}T${time || '00:00'}:00+07:00`).toISOString() : null
 }

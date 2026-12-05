@@ -24,9 +24,6 @@ def django_validation_detail(error):
 
 
 def api_exception_handler(exc, context):
-    # Nạp trong hàm: ``rest_framework.views`` đọc DEFAULT_AUTHENTICATION_CLASSES lúc
-    # import, kéo theo accounts -> services; nạp ở module sẽ tạo vòng import với
-    # services đang import ``common.errors`` qua module này.
     from rest_framework.views import exception_handler as drf_exception_handler
 
     _report_security_signal(exc, context)

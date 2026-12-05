@@ -12,8 +12,6 @@ import './promo-banners.css'
 
 const AUTO_SLIDE_MS = 5000
 
-// Chỉ dừng tự chuyển khi focus bằng bàn phím: bấm chuột vào mũi tên hay banner cũng
-// để lại focus, nếu tính cả thì carousel đứng yên tới khi người dùng bấm ra ngoài.
 function isKeyboardFocus(element) {
   try {
     return element.matches(':focus-visible')
@@ -29,12 +27,6 @@ const loading = (
   </div>
 )
 
-/**
- * Dải banner quảng bá admin đặt ở vị trí `employer_dashboard`: 2 banner một trang (1 trên
- * điện thoại), tự chuyển trang mỗi 5 giây và quay vòng; dừng khi rê chuột, khi focus bên trong,
- * khi đang kéo, khi tab ẩn hoặc khi người dùng bật giảm chuyển động. Bấm banner mở tab mới.
- * Lỗi tải hay chưa có banner thì không chiếm chỗ trên Bảng tin.
- */
 export default function EmployerPromoBanners() {
   const { data: banners = [], isPending } = useQuery(bannerQueries.public(EMPLOYER_DASHBOARD_PLACEMENT))
   if (isPending) return loading

@@ -7,10 +7,6 @@ import { useAppForm } from '@/shared/lib/forms'
 import { toast } from '@/shared/lib/toast'
 import { POST_STATUS_ACTIONS } from './post-status'
 
-/**
- * Đổi trạng thái một hoặc nhiều bài: mở hộp xác nhận (`request`), gửi song song từng bài và báo
- * số bài thành công khi có bài lỗi. `onDone` chạy sau khi xử lý xong (bỏ chọn dòng).
- */
 export function usePostStatusAction({ onDone } = {}) {
   const queryClient = useQueryClient()
   const [pending, setPending] = useState(null)

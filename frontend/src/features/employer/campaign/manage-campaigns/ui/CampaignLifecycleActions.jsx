@@ -8,7 +8,6 @@ import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Alert, Button, Dialog, Field, IconButton, Input, Menu, SkeletonText } from '@/shared/ui/core'
 
-// Kết thúc chiến dịch đóng mọi tin đang tuyển; hủy lịch đưa chiến dịch về nháp.
 const END_ACTIONS = {
   completed: {
     title: () => m.employer_campaign_lifecycle_complete_title(),
@@ -41,7 +40,6 @@ const END_OPTIONS = {
   paused: ['completed', 'cancelled'],
 }
 
-// Dừng chiến dịch ẩn các tin đang công khai: hộp thoại nêu tác động và bắt gõ lại mã chiến dịch.
 function PauseDialog({ campaign, open, pending, onClose, onConfirm }) {
   const [code, setCode] = useState('')
   const impactQuery = useQuery({
@@ -99,7 +97,6 @@ function PauseDialog({ campaign, open, pending, onClose, onConfirm }) {
   )
 }
 
-/** Thao tác vòng đời: "Mở lại" là nút chính khi tạm dừng, còn lại gom trong menu "…". */
 export default function CampaignLifecycleActions({ campaign }) {
   const [pauseOpen, setPauseOpen] = useState(false)
   const queryClient = useQueryClient()
@@ -123,7 +120,6 @@ export default function CampaignLifecycleActions({ campaign }) {
       cancelText: m.employer_campaign_close(),
       danger: Boolean(action.danger),
       onConfirm: () => mutation.mutateAsync({ status }),
-      // Lỗi đã báo bằng toast trong onError; giữ hộp mở để thử lại.
       onConfirmError: () => {},
     })
   }

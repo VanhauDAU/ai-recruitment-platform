@@ -125,7 +125,6 @@ def compare(code, profile, manifest, pdf=None):
     data = json.loads((SYNTHETIC_CV_DIR / f'{code}.json').read_text(encoding='utf-8'))
     source = squash(cv_text(data) if pdf is None else read_in_reading_order(pdf))
     expected_months = facts['experience_months'] if pdf is None else printed_months(data, source)
-    # PDF: chỉ tính kỹ năng và ngoại ngữ thật sự in trong tệp (mẫu CV có thể bỏ cả mục).
     printed = lambda name: pdf is None or squash(name) in source  # noqa: E731
     expected = {canonical(name) for name in facts['skills'] if printed(name)}
     found = {canonical(skill['name']) for skill in profile['skills']}
@@ -134,13 +133,11 @@ def compare(code, profile, manifest, pdf=None):
     evidences = [skill['evidence'] for skill in profile['skills'] if skill['evidence']]
     evidences += [item['evidence'] for item in profile['languages'] if item.get('evidence')]
     months = profile['experience']['months']
-    # CV builder có trường bậc học do người dùng chọn; PDF chỉ có chữ in trên trang.
     education = facts['education_level'] if pdf is None else EDUCATION_KEY[code]
-    # Mẫu CV có thể chỉ in tên trường mà bỏ tên bằng: khi đó không có gì để đọc bậc học.
     if pdf is not None and squash((data.get('education') or {}).get('degree', '')) not in source:
         education = None
     languages = {LANGUAGE_CODES.get(item['language'], '?') for item in facts.get('languages', [])}
-    if pdf is not None:  # mẫu CV in tên ngôn ngữ theo tiếng của mẫu, không theo cách manifest ghi
+    if pdf is not None:
         languages = {code for code in languages if any(squash(name) in source for name in LANGUAGE_NAMES.get(code, ()))}
     return {
         'code': code,
@@ -212,8 +209,6 @@ def main():
         'CV builder': [
             (row['code'], row['profile']) for row in load('cv') if row['cv_type'] == 'builder'
         ],
-        # Đọc thẳng 15 tệp PDF hệ thống trên đĩa (`export_profiles.py` xuất `pdf_system`): bản
-        # tải lên trong DB dev phụ thuộc kho tệp cục bộ, có thể không còn sau khi dựng lại.
         'CV tải lên (PDF hệ thống)': [
             (row['file'].removesuffix('.pdf'), row['profile'])
             for row in load('pdf_system')

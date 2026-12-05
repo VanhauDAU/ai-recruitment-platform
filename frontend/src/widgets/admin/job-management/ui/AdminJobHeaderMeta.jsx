@@ -4,7 +4,6 @@ import { m } from '@/shared/config/i18n'
 import { Badge, Tooltip } from '@/shared/ui/core'
 import CodeBadge from '@/shared/ui/code-badge/CodeBadge'
 
-// Bằng chứng NTD nhận trách nhiệm về tin; tin công khai trước khi có cam kết thì không có.
 function CommitmentBadge({ job }) {
   if (job.responsibility_accepted_at) {
     return (
@@ -23,7 +22,6 @@ function CommitmentBadge({ job }) {
   )
 }
 
-/** Dòng phụ dưới tiêu đề trang chi tiết: công ty, mã tin, trạng thái và các nhãn cần chú ý. */
 export default function AdminJobHeaderMeta({ job }) {
   const holds = [job.policy_hold_label, job.moderation_hold_label].filter(
     (value) => value && value !== 'Không giữ',

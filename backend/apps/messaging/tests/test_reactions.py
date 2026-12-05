@@ -57,7 +57,7 @@ class ReactionTests(ConnectFixture, APITestCase):
         )
         conversation = Conversation.objects.get(public_id=self.conversation_id)
         self.assertEqual(conversation.recruiter_unread, unread_before)
-        self.assertEqual(conversation.last_seq, 2)  # không sinh tin mới
+        self.assertEqual(conversation.last_seq, 2)
 
     def test_changing_and_removing_pushes_an_update_to_both_sides(self):
         self.react(self.recruiter, 'employer', '👍')

@@ -1,4 +1,3 @@
-/* Bước xác thực hai bước của cổng quản trị (chunk riêng, không vào CSS khởi tạo). */
 .amfa { display: grid; gap: 1rem; }
 .amfa__qr { display: block; width: 11rem; height: 11rem; margin: 0 auto; border-radius: 0.5rem; background: #fff; padding: 0.5rem; }
 .amfa__secret { font-family: var(--font-mono, ui-monospace, Menlo, monospace); font-size: 0.8125rem; letter-spacing: 0.08em; word-break: break-all; text-align: center; }

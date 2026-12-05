@@ -64,8 +64,6 @@ def _with_recruiter_initial_onboarding(queryset):
     )
 
 
-# Company update requests an admin still has to review (changes_requested waits
-# on the recruiter, so it is not admin work).
 ADMIN_COMPANY_UPDATE_STATUSES = (
     CompanyUpdateRequest.Status.PENDING,
     CompanyUpdateRequest.Status.SUBMITTED,
@@ -177,7 +175,6 @@ def _recruiter_search(query):
     if len(digits) >= 4:
         condition |= Q(recruiter_profile__company__tax_code__icontains=digits)
     if len(digits) >= 6:
-        # Match the national part so 09xx…, 84 9xx… and +84 9xx… all hit.
         tail = digits[-9:]
         condition |= Q(phone__contains=tail) | Q(recruiter_profile__contact_phone__contains=tail)
     return condition
@@ -320,10 +317,7 @@ def accounts_queryset(actor, *, params=None):
         'recruiter_profile__verification_case__status',
         '-recruiter_profile__verification_case__status',
     }
-    # Accept the old ordering key during the admin-client rollout, but never
-    # read the legacy timestamp as a source of truth.
     if scope != ACCOUNT_SCOPE_USERS and ordering in {'next_action', '-next_action'}:
-        # Most urgent first, then the longest-waiting submission.
         rank = F('recruiter_next_action_rank')
         return queryset.order_by(
             rank.desc() if ordering.startswith('-') else rank.asc(),

@@ -1,6 +1,5 @@
 import api from '@/shared/api/client'
 
-// Hợp đồng: docs/04-api/hop-dong-api-procv-connect.md. `portal` = 'candidate' | 'employer'.
 const base = (portal) => `/${portal}/conversations`
 const messagesPath = (portal, publicId) => `${base(portal)}/${publicId}/messages/`
 
@@ -9,7 +8,6 @@ export async function getConversations(portal, { q = '', unread = false, page = 
   return data
 }
 
-/** Candidate: `{ job }`; employer: `{ application }` or `{ invitation }`. 201 new, 200 existing. */
 export async function startConversation(portal, payload) {
   const { data } = await api.post(`${base(portal)}/`, payload)
   return data
@@ -25,13 +23,11 @@ export async function getConversation(portal, publicId) {
   return data
 }
 
-/** `{ results (seq ascending), has_more }`; `before` pages back, `after` fills a gap. */
 export async function getConversationMessages(portal, publicId, { before, after, limit = 30 } = {}) {
   const { data } = await api.get(messagesPath(portal, publicId), { params: { before, after, limit } })
   return data
 }
 
-/** JSON message (`text`, `job`, `cv`), or a `File` sent as multipart (`file`/`image`). */
 export async function sendConversationMessage(portal, publicId, { file, ...payload }) {
   if (file) {
     const form = new FormData()
@@ -44,13 +40,11 @@ export async function sendConversationMessage(portal, publicId, { file, ...paylo
   return data
 }
 
-/** Thả (`emoji`) hoặc gỡ (`''`) cảm xúc của phía mình; trả tin đã cập nhật. */
 export async function reactToMessage(portal, publicId, messageId, emoji) {
   const { data } = await api.post(`${base(portal)}/${publicId}/messages/${messageId}/reaction/`, { emoji })
   return data
 }
 
-/** Thu hồi tin mình gửi (trong 60 giây); trả tin đã gỡ nội dung. */
 export async function recallMessage(portal, publicId, messageId) {
   const { data } = await api.post(`${base(portal)}/${publicId}/messages/${messageId}/recall/`)
   return data
@@ -60,18 +54,15 @@ export async function markConversationRead(portal, publicId, seq) {
   await api.post(`${base(portal)}/${publicId}/read/`, { seq })
 }
 
-/** Xóa phía mình: bên kia giữ nguyên, tin mới hiện lại hội thoại. */
 export async function clearConversation(portal, publicId) {
   await api.post(`${base(portal)}/${publicId}/clear/`)
 }
 
-/** Chặn / gỡ chặn nhắn tin trong hội thoại; trả hội thoại đã cập nhật. */
 export async function setConversationBlocked(portal, publicId, blocked) {
   const { data } = await api.post(`${base(portal)}/${publicId}/block/`, { blocked })
   return data
 }
 
-/** Attachment, image or CV file of a message, through the member-checked stream. */
 export async function getMessageFile(portal, publicId, messageId, { download = false } = {}) {
   const { data } = await api.get(`${base(portal)}/${publicId}/messages/${messageId}/file/`, {
     params: download ? { download: 1 } : undefined,
@@ -90,7 +81,6 @@ export async function getMessageCvExport(publicId, messageId, exportId) {
   return data
 }
 
-/** `downloadUrl` is the URL an export returned; it still needs the Bearer token. */
 export async function downloadMessageCvExport(downloadUrl) {
   const { data } = await api.get(downloadUrl, { responseType: 'blob' })
   return data

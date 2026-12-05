@@ -58,7 +58,6 @@ class SeedSitecontentCommandTests(TestCase):
         )
         about.refresh_from_db()
         self.assertEqual((about.title, about.order), ('Về ProCV', 1))
-        # Manual links are seeded only when the group is created.
         self.assertFalse(about.items.exists())
 
     def test_settings_are_ordered_by_position_within_their_group(self):

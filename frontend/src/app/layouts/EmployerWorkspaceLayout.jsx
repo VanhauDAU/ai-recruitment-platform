@@ -24,7 +24,6 @@ import useUnreadApplicationCount from './use-unread-application-count'
 import '@/shared/ui/theme/workspace-utilities.css'
 import './employer-workspace.css'
 
-/** Tài khoản ở đầu sidebar: tên, mã NTD, cấp xác thực (bấm để xem các bước). */
 function SidebarAccount({ user, verification, level }) {
   const { collapsed } = useShell()
   const name = user?.full_name || m.employer_workspace_employer_fallback_name()
@@ -65,11 +64,6 @@ function SidebarAccount({ user, verification, level }) {
   )
 }
 
-/**
- * Khung workspace NTD trên AppShell: sidebar điều hướng, thanh trên (đăng tin, tìm CV, Connect,
- * ngôn ngữ, thông báo, tài khoản) và dải thông báo hệ thống. Tiêu đề, nút quay lại và hành
- * động chính của từng trang do chính trang đặt trong PageHeader.
- */
 export default function EmployerWorkspaceLayout() {
   const { user, logout } = useSession()
   const { pathname } = useLocation()
@@ -139,7 +133,6 @@ export default function EmployerWorkspaceLayout() {
         />
       )}
     >
-      {/* Trang con tải lười: linh vật chờ ngay trong vùng nội dung, khung vẫn giữ nguyên. */}
       <Suspense fallback={<LoadingState fill delay={150} />}><Outlet /></Suspense>
     </AppShell>
   )

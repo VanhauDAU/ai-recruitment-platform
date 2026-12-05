@@ -14,7 +14,6 @@ import { CountBadge, Dialog, Tooltip } from '@/shared/ui/core'
 
 const MENU_ID = 'floating-actions-menu'
 
-// Số đếm đỏ ở góc trên phải nút tròn (như Badge nhỏ của antd trước đây).
 function WithCount({ count, className = '', children }) {
   return (
     <span className={`relative inline-flex ${className}`}>
@@ -36,7 +35,6 @@ export default function FloatingActions() {
   const { items, saveSuccess } = useSavedJobs()
   const viewportBottomInset = useVisualViewportBottomInset()
 
-  // Khách bấm "Việc làm đã lưu" -> popup đăng nhập rồi mới vào trang, thay vì bị đá về /login.
   function openSavedJobs() {
     setSupportOpen(false)
     setMenuOpen(false)
@@ -52,11 +50,9 @@ export default function FloatingActions() {
   const [showScrollTop, setShowScrollTop] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const rootRef = useRef(null)
-  // Chỉ có tác dụng dưới md: mục ẩn/hiện bằng max-md:*, bung lần lượt từ dưới lên.
   const itemMotion = `transition duration-200 ease-out ${menuOpen ? '' : 'max-md:pointer-events-none max-md:invisible max-md:translate-y-3 max-md:scale-90 max-md:opacity-0'}`
   const itemDelay = (order) => ({ transitionDelay: menuOpen ? `${order * 45}ms` : '0ms' })
 
-  // Sang trang khác: gập menu và hộp hỗ trợ ngay trong lần vẽ này.
   const [menuPath, setMenuPath] = useState(location.pathname)
   if (menuPath !== location.pathname) {
     setMenuPath(location.pathname)
@@ -77,7 +73,6 @@ export default function FloatingActions() {
     }
   }, [menuOpen, supportOpen])
 
-  // Vừa lưu việc: hiện lời nhắc và nảy tim ngay; effect chỉ hẹn giờ tự ẩn.
   const [noticeFor, setNoticeFor] = useState(saveSuccess)
   if (noticeFor !== saveSuccess) {
     setNoticeFor(saveSuccess)
@@ -92,7 +87,6 @@ export default function FloatingActions() {
     return () => window.clearTimeout(timer)
   }, [saveSuccess])
 
-  // Nút lên đầu trang chỉ có ở blog, theo vị trí cuộn.
   const onBlog = location.pathname.startsWith('/blog')
   useEffect(() => {
     if (!onBlog) return undefined
@@ -173,8 +167,6 @@ export default function FloatingActions() {
           @keyframes savedNoticeIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
         `}</style>
 
-        {/* Màn hẹp: cả cụm gom vào một nút tròn, bấm mới bung lên lần lượt
-            (speed dial). Desktop luôn hiện cả cụm, không có nút gom. */}
         <div id={MENU_ID} className="flex flex-col items-start gap-2.5 max-md:absolute max-md:bottom-[calc(100%+10px)] max-md:left-0 max-md:w-max">
         <div className={itemMotion} style={itemDelay(2)}>
           <Tooltip content="Việc làm đã lưu" side="right">
@@ -203,10 +195,6 @@ export default function FloatingActions() {
           Góp ý
         </button>
 
-        {/* Bọc riêng nút Hỗ trợ trong 1 khối `relative` để panel neo `absolute`
-            đúng ngay phía trên nút này (mép trái trùng mép trái nút), thay vì
-            xếp chung hàng với cả cụm 3 nút — nếu không panel (rộng 300px) sẽ
-            mở ra phía trên toàn bộ cụm nút hẹp hơn, trông như lệch/nổi lệch bên. */}
         <div className={`relative ${itemMotion}`} style={itemDelay(0)}>
           {supportOpen && (
             <div
@@ -279,7 +267,6 @@ export default function FloatingActions() {
         </WithCount>
       </div>
 
-      {/* ── Modal giữa màn hình "Bạn muốn?" (từ nút Góp ý) ── */}
       <Dialog open={wantOpen} onClose={() => setWantOpen(false)} centered label={m.candidate_fab_contact_dialog_label()} className="[--ds-dialog-width:560px]">
         <div className="pt-2">
           <h3 className="text-center text-xl font-extrabold text-gray-900">Bạn muốn?</h3>

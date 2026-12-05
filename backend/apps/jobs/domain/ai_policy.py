@@ -37,7 +37,6 @@ class JobAiPolicy:
     hard_switch_enabled: bool
     soft_switch_enabled: bool
     requested_model: str
-    # Rỗng khi model admin chọn nằm ngoài allowlist: tính năng tắt chứ không tự đổi model.
     model: str
     allowed_models: tuple[str, ...]
     daily_limit: int
@@ -49,7 +48,6 @@ class JobAiPolicy:
         return self.hard_switch_enabled and self.soft_switch_enabled and bool(self.model)
 
     def allows_company(self, public_id):
-        # Băm ổn định để một công ty luôn rơi cùng nhóm khi tăng dần tỷ lệ rollout.
         bucket = int(hashlib.sha256(public_id.encode()).hexdigest()[:8], 16) % 100
         return public_id in self.company_allowlist or bucket < self.rollout_percent
 
@@ -66,9 +64,7 @@ def resolve_job_ai_policy(site_values):
     requested_model = str(site_values.get('ai_job_generation_model') or env_model).strip()
     env_daily_limit = max(settings.AI_JOB_GENERATION_DAILY_LIMIT, 0)
     return JobAiPolicy(
-        # So ``is True`` để giá trị lạ (chuỗi do override) không vô tình mở kill switch.
         hard_switch_enabled=settings.AI_RUNTIME_ENABLED is True,
-        # Công tắc riêng của tạo tin VÀ công tắc chung "AI sinh nội dung" (ADR-0026).
         soft_switch_enabled=parse_bool(site_values.get('ai_job_generation_enabled'), False)
         and parse_bool(site_values.get('ai_enabled', True), False),
         requested_model=requested_model,

@@ -4,7 +4,6 @@ import { m } from '@/shared/config/i18n'
 import RowActions from '@/shared/ui/data-table/RowActions'
 import { CandidatesCell, DeadlineCell, JobCell, ViewsCell } from './JobListCells'
 
-/** Cột của bảng tin tuyển dụng; sắp xếp theo `ordering` cũ của API (`candidates`, `views`, `deadline`). */
 export function jobListColumns({ actions, candidateDataAccess }) {
   return [
     { key: 'job', title: m.employer_job_list_col_job(), card: 'title', minWidth: 280, render: (job) => <JobCell job={job} candidateDataAccess={candidateDataAccess} /> },

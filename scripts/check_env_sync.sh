@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Validate backend/.env.example and frontend/.env.example against the code.
 
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

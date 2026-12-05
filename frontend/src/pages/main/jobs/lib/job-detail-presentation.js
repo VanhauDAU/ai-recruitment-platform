@@ -6,12 +6,10 @@ export function formatJobDate(value) {
   return Number.isNaN(date.getTime()) ? null : date.toLocaleDateString(getIntlLocale())
 }
 
-/** A stopped job stays readable but no longer takes applications. */
 export function isAcceptingApplications(job) {
   return job?.accepting_applications !== false
 }
 
-// Số liệu thật sau Huy hiệu Sấm Chớp của người đăng tin (ADR-0027).
 export function formatFlashBadgeStats(stats) {
   if (!stats) return ''
   const rate = stats.response_rate

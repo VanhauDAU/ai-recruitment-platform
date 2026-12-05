@@ -12,7 +12,6 @@ import { Alert, Button } from '@/shared/ui/core'
 export default function JobPreferenceSettings() {
   const { setCurrentUser, user } = useSession()
   const queryClient = useQueryClient()
-  // Mỗi lần mở trang đọc lại dữ liệu mới (gcTime 0) như trước; lưu xong ghi thẳng vào cache.
   const preferenceQuery = useQuery({
     queryKey: candidatePreferenceKeys.jobPreferences,
     queryFn: getCandidateJobPreferences,
@@ -20,7 +19,6 @@ export default function JobPreferenceSettings() {
   })
   const profileQuery = useQuery({ queryKey: candidateProfileKeys.me, queryFn: getCandidateProfile, gcTime: 0 })
   const queries = [preferenceQuery, profileQuery]
-  // Thử lại sau lỗi cũng hiện màn tải như lần đầu.
   const loading = queries.some((query) => query.isPending || (query.isError && query.isFetching))
   const failed = queries.find((query) => query.isError)
   const loadError = failed

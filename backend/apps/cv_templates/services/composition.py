@@ -13,8 +13,6 @@ from apps.cv_templates.models.content_schema import (
     validate_template_layout_capabilities,
 )
 
-# Section lấy dữ liệu từ `personal_info` (tên, liên hệ, ảnh). Layout đặt chúng vào
-# vùng nào thì composition tạo sẵn instance ở đó; ảnh vẫn xóa được trong editor.
 MARKER_SECTION_KEYS = {
     contract.key: contract.display_name
     for contract in SECTION_REGISTRY.values()
@@ -61,7 +59,6 @@ def add_missing_marker_sections(template_version, content_json):
     materializes the markers the layout maps. They hold no content of their own:
     every renderer reads them from ``personal_info``.
     """
-    # Theo thứ tự template (ví dụ ảnh trước tên ở vùng đầu trang).
     mapped_keys = template_version.sections.order_by('default_order').values_list(
         'section_definition__section_key', flat=True
     )

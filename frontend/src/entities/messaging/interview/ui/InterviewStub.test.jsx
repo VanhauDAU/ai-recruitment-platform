@@ -9,17 +9,23 @@ const INTERVIEW = {
   duration_minutes: 45,
   mode: 'onsite',
   display_status: 'confirmed',
-  interviewers: [{ public_id: 'u_lan', name: 'Lan', position: 'Trưởng nhóm Data', email: 'lan@acme.vn' }],
+  reviewers: [{ name: 'Sếp C', email: 'sep.c@partner.vn', reviewed: true }],
 }
 
 describe('InterviewStub', () => {
-  it('folds the interviewers away and shows who they are once opened', async () => {
+  it('folds the reviewers away and shows who they are once opened', async () => {
     const user = userEvent.setup()
     render(<InterviewStub interview={INTERVIEW} title="Vòng 1" />)
 
-    const summary = screen.getByText('Đồng nghiệp tham gia (1)')
-    expect(screen.getByText('Trưởng nhóm Data · lan@acme.vn')).not.toBeVisible()
+    const summary = screen.getByText('1 người chấm')
+    expect(screen.getByText('sep.c@partner.vn')).not.toBeVisible()
     await user.click(summary)
-    expect(screen.getByText('Trưởng nhóm Data · lan@acme.vn')).toBeVisible()
+    expect(screen.getByText('sep.c@partner.vn')).toBeVisible()
+    expect(screen.getByLabelText('Đã chấm')).toBeInTheDocument()
+  })
+
+  it('shows nothing about reviewers when the round has none', () => {
+    render(<InterviewStub interview={{ ...INTERVIEW, reviewers: [] }} />)
+    expect(screen.queryByText(/người chấm/)).not.toBeInTheDocument()
   })
 })

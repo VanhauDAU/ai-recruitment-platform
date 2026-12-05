@@ -31,7 +31,6 @@ class JobPolicySettingsTests(TestCase):
         policy = job_deadline_policy()
 
         self.assertEqual(policy['max_deadline_days'], 45)
-        # Mặc định không vượt được hạn tối đa.
         self.assertEqual(policy['default_deadline_days'], 45)
         self.assertEqual(job_deadline_error(today + timedelta(days=45), today=today), '')
         self.assertIn('45', job_deadline_error(today + timedelta(days=46), today=today))

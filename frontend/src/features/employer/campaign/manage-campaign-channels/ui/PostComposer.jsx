@@ -35,7 +35,6 @@ const TARGETS = [
 ]
 const sameJobs = (a = [], b = []) => a.length === b.length && a.every((id) => b.includes(id))
 
-// Chọn tin trong bài bằng chip; để trống là tin mới nhất đang mở.
 function JobChips({ options, value = [], onChange }) {
   if (!options.length) return <p className="text-[13px] text-fg-muted">{m.employer_campaign_post_no_jobs()}</p>
   const toggle = (id) => onChange(value.includes(id) ? value.filter((item) => item !== id) : [...value, id])
@@ -109,7 +108,6 @@ function ComposerForm({ campaign, channel, network, connections, onBack, onDone 
     },
   })
   const caret = useRef(null)
-  // Tin/link mà nội dung hiện tại được soạn theo; đổi khác thì link trong bài đã cũ.
   const [draftedFor, setDraftedFor] = useState({ jobs: channel.jobs, target: channel.target })
   const [jobs, target, text, timing, connection, repeats] = useWatch({
     control: form.control,
@@ -120,7 +118,6 @@ function ComposerForm({ campaign, channel, network, connections, onBack, onDone 
   const jobOptions = channel.links.filter((link) => !['landing', 'company'].includes(link.key)).map((link) => ({ value: link.key, label: link.label }))
   const postsKey = campaignKeys.channelPosts(campaign.public_id, channel.public_id)
 
-  // Chèn link theo dõi vào chỗ con trỏ cuối cùng trong ô nội dung; chưa đặt con trỏ thì vào cuối bài.
   function insertLink(link) {
     const current = form.getValues('message') || ''
     const [start, end] = caret.current || [current.length, current.length]
@@ -153,7 +150,6 @@ function ComposerForm({ campaign, channel, network, connections, onBack, onDone 
   })
   const submit = useMutation({
     mutationFn: async (data) => {
-      // Lưu tin, link và nội dung vào kênh trước để link của bài tự đăng và bản nháp khớp.
       await updateCampaignChannel(campaign.public_id, channel.public_id, {
         jobs: data.jobs || [],
         target: data.target,
@@ -244,11 +240,6 @@ function ComposerForm({ campaign, channel, network, connections, onBack, onDone 
   )
 }
 
-/**
- * Soạn một bài của kênh, là một màn trong Sheet chi tiết kênh: tin trong bài, link dẫn tới,
- * nội dung (AI hoặc tự viết) và xem trước. Kênh có mạng tự đăng đã kết nối thì đăng ngay hoặc
- * hẹn giờ; còn lại lưu rồi sao chép để tự đăng.
- */
 export default function PostComposer({ campaign, channel, network, onBack, onDone }) {
   const connectionsQuery = useQuery({ queryKey: campaignKeys.socialConnections, queryFn: getSocialConnections, enabled: Boolean(network) })
   const connections = (connectionsQuery.data || []).filter((item) => item.status === 'connected' && item.network === network?.key)

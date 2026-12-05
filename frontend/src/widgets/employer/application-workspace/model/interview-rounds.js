@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { getInterviews, hasRoundReviews, interviewKeys, isLiveInterview } from '@/entities/messaging/interview'
 
-/** The recruiter may still invite this application to an interview (through Connect). */
 export function canScheduleInterview(application, connectEnabled) {
   return connectEnabled
     && Boolean(application)
@@ -11,10 +10,6 @@ export function canScheduleInterview(application, connectEnabled) {
 
 const pad = (number) => String(number).padStart(2, '0')
 
-/**
- * Link "Xem trên lịch": the calendar on the interview's month with its day picked and
- * the interview highlighted — it opens nothing (`itv` would reopen this drawer).
- */
 export function calendarLinkOf(interview) {
   const date = new Date(interview.starts_at)
   const month = `${date.getFullYear()}-${pad(date.getMonth() + 1)}`
@@ -27,11 +22,6 @@ export function calendarLinkOf(interview) {
   return `/lich-phong-van?${params}`
 }
 
-/**
- * Rounds of one application, oldest first, from its full interview history: superseded
- * proposals are set apart; several rounds may be live at once (waiting, confirmed or
- * asked to move) and `next` is the soonest of them.
- */
 export function splitRounds(interviews = []) {
   const ordered = [...interviews].sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at))
   const rounds = ordered.filter((item) => item.status !== 'superseded')
@@ -40,19 +30,28 @@ export function splitRounds(interviews = []) {
   return { rounds, replaced, next }
 }
 
-/** Interview history of an application (shared by the drawer header and its tab). */
+const startsAt = (interview) => new Date(interview.starts_at).getTime()
+
+/** Vòng còn hiệu lực lên trước (gần nhất trước), rồi vòng đã qua/hủy (mới nhất trước); số vòng theo thời gian. */
+export function roundsForDisplay(rounds = []) {
+  const numbered = rounds.map((interview, index) => ({ interview, number: index + 1 }))
+  const live = numbered.filter(({ interview }) => isLiveInterview(interview))
+  const past = numbered.filter(({ interview }) => !isLiveInterview(interview))
+  live.sort((a, b) => startsAt(a.interview) - startsAt(b.interview))
+  past.sort((a, b) => startsAt(b.interview) - startsAt(a.interview))
+  return [...live, ...past]
+}
+
 export function useApplicationInterviews(applicationId, { enabled = true } = {}) {
   const query = useQuery({
     queryKey: interviewKeys.ofApplication(applicationId),
     queryFn: () => getInterviews({ application: applicationId }),
     enabled: enabled && Boolean(applicationId),
   })
-  // API trả mảng; dạng trang (`results`) cũng đọc được để drawer không sập vì dữ liệu lạ.
   const interviews = Array.isArray(query.data) ? query.data : query.data?.results || []
   return { query, ...splitRounds(interviews) }
 }
 
-/** Vòng có hàng ở tab Đánh giá: đang diễn ra, đã xong, đã có phiếu, hoặc đã mời người chấm (`invited`: Set mã vòng). */
 export function isReviewStage(interview, invited = new Set()) {
   return hasRoundReviews(interview) || invited.has(interview.public_id)
 }

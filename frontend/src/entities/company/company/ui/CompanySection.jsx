@@ -9,9 +9,7 @@ import CompanyGallery from './CompanyGallery'
 import CompanyVideo from './CompanyVideo'
 
 const HTTP_URL = /^https?:\/\//i
-// Icon chỉ là trang trí theo nhóm danh mục; `icon` của danh mục chưa có định dạng chung.
 const BENEFIT_ICONS = { allowance: BadgeDollarSignIcon, equipment: LaptopIcon, welfare: HeartIcon }
-// Mạng có logo trong BrandIcon; mạng lạ dùng icon quả địa cầu.
 const BRAND_NETWORKS = new Set(['facebook', 'linkedin', 'youtube', 'tiktok', 'instagram'])
 
 // Khối rich text chỉ được hiển thị khi còn chữ hoặc ảnh sau khi sanitize.
@@ -21,7 +19,6 @@ function hasRichText(html) {
   return Boolean(template.content.textContent.trim() || template.content.querySelector('img'))
 }
 
-// Icon chỉ là trang trí: mục có key lạ vẫn hiển thị với icon mặc định.
 function factIcon(key) {
   switch (key) {
     case 'company_size': return <UsersIcon />
@@ -125,8 +122,6 @@ function CompanySocialLinks({ items }) {
   )
 }
 
-// Bộ hiển thị chỉ rẽ nhánh theo `section.type` của read model, không theo tên
-// cột của Company. Kiểu chưa biết (kể cả kiểu của giai đoạn sau) bị bỏ qua.
 function defaultBody(section, preview) {
   switch (section.type) {
     case 'rich_text':
@@ -141,7 +136,6 @@ function defaultBody(section, preview) {
       return video ? <CompanyVideo video={video} title={section.title} /> : null
     }
     case 'social_links': {
-      // Chỉ liên kết http(s); mọi scheme khác (javascript:, data:) bị bỏ.
       const items = (section.items || []).filter((item) => HTTP_URL.test(item?.url || ''))
       return items.length ? <CompanySocialLinks items={items} /> : null
     }
@@ -152,7 +146,6 @@ function defaultBody(section, preview) {
     case 'offices':
       return section.items?.length ? <CompanyOffices items={section.items} /> : null
     case 'share':
-      // Nút chia sẻ dùng URL hiện tại nên không có nghĩa trong bản xem trước.
       return preview ? null : (
         <div className="flex flex-wrap gap-2">
           <ShareButtons copiedMessage={m.company_link_copied()} />
@@ -163,10 +156,6 @@ function defaultBody(section, preview) {
   }
 }
 
-/**
- * Một khối của trang công ty. Khối không có nội dung thì không render gì, kể
- * cả tiêu đề. `slots[type]` thay phần thân mặc định của kiểu đó.
- */
 export default function CompanySection({ section, slots, preview = false, sidebar = false }) {
   const body = Object.hasOwn(slots, section.type)
     ? slots[section.type]

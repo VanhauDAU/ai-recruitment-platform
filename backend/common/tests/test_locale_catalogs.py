@@ -69,9 +69,6 @@ def test_drf_messages_use_project_vietnamese_supplement():
     assert error.value.detail == ['"fr" không phải là lựa chọn hợp lệ.']
 
 
-# ---- Catalog en theo app (common/i18n_catalog.py) ----
-
-
 @pytest.mark.parametrize('app_dir', i18n_catalog.catalog_dirs(), ids=lambda path: path.name)
 def test_app_catalog_translates_every_message(app_dir):
     assert i18n_catalog.check(app_dir) == []

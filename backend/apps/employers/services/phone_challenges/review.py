@@ -92,7 +92,6 @@ def phone_review_message(challenge, *, outcome_line=''):
             },
         ]
     ]
-    # Telegram từ chối nút URL trỏ về localhost/http (BUTTON_URL_INVALID) khi chạy dev.
     if url.startswith('https://'):
         keyboard.append([{'text': 'Mở hồ sơ NTD', 'url': url}])
     return '\n'.join(lines), {'inline_keyboard': keyboard}

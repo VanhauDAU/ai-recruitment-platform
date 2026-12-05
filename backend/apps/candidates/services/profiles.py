@@ -18,8 +18,6 @@ from ..models import (
     CandidateProfile,
 )
 
-# Phiên bản văn bản đồng ý của ứng viên (gợi ý AI, hiển thị hồ sơ cho NTD). Văn bản nằm
-# trong mã nguồn nên phiên bản đổi cùng lần triển khai sửa văn bản.
 CONSENT_POLICY_VERSION = 'v1'
 
 
@@ -155,8 +153,6 @@ def replace_candidate_job_preferences(profile, validated_data):
             for index, province in enumerate(provinces)
         ]
     )
-    # New-field omission is deliberate legacy-client compatibility. Sending an
-    # explicit empty list still clears the current preferred-skill selection.
     if preferred_skills is not None:
         CandidatePreferredSkill.objects.filter(job_preference=preference).delete()
         CandidatePreferredSkill.objects.bulk_create(

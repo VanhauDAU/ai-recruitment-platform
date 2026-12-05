@@ -39,7 +39,6 @@ class LinkGroupAdmin(admin.ModelAdmin):
     inlines = [LinkItemInline]
 
     def get_inlines(self, request, obj=None):
-        # Cụm tự sinh từ DB không dùng link nhập tay -> ẩn inline cho gọn.
         if obj and obj.source != LinkGroup.Source.MANUAL:
             return []
         return [LinkItemInline]

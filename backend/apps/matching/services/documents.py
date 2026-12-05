@@ -29,9 +29,7 @@ from ..models import MatchChunk, MatchDocument
 from .encoder import model_version
 from .extraction import EXTRACTOR_VERSION, ExtractionError, cv_profile, job_profile, text_cv_profile
 
-# Câu của tin là "query", câu của CV là "passage" (quy ước của E5).
 ENCODE_KIND = {MatchDocument.Kind.CV: 'passage', MatchDocument.Kind.JOB: 'query'}
-# Vector toàn văn: nối các chunk (trừ tên kỹ năng) rồi cắt cho vừa 512 token.
 DOCUMENT_TEXT_MAX_CHARS = 2000
 
 
@@ -139,7 +137,6 @@ def _make_current(document, source):
             ).exclude(pk=document.pk).update(is_current=False)
             MatchDocument.objects.filter(pk=document.pk).update(is_current=True)
     except IntegrityError:
-        # Một worker khác vừa đánh dấu bản khác của cùng nguồn; giữ bản của nó.
         document.refresh_from_db(fields=['is_current'])
         return document
     document.is_current = True
@@ -185,7 +182,6 @@ def _store(kind, source, digest, build_profile, encoder):
                 for chunk, vector in zip(chunks, vectors, strict=True)
             )
     except IntegrityError:
-        # Một worker khác vừa tạo cùng tài liệu.
         document = _existing(kind, source, digest, encoder.version)
     return _make_current(document, source)
 
@@ -215,8 +211,6 @@ def ensure_job_document(job, *, encoder):
     return _store(MatchDocument.Kind.JOB, {'job': job}, digest, lambda: job_profile(job), encoder)
 
 
-# Bản đã bị thay (nội dung CV/tin đổi) chỉ xóa sau chừng này, để phân tích đang chạy
-# với bản đó không mất chunk giữa chừng.
 SUPERSEDED_GRACE = timedelta(days=1)
 PRUNE_BATCH_SIZE = 500
 
@@ -314,7 +308,6 @@ def refresh_document_skills(skills):
     }
     ids = sorted(entry_of)
     changed = 0
-    # Lọc theo từng nhóm id để câu `@>` của PostgreSQL không quá dài.
     for start in range(0, len(ids), 50):
         mentions = Q()
         for skill_id in ids[start : start + 50]:

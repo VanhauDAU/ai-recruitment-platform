@@ -18,6 +18,7 @@ import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Alert, Avatar, Badge, Button, EmptyState, Pagination, Segmented, SkeletonText } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import CompanyJoinRequestsPanel from './CompanyJoinRequestsPanel'
+import CompanyLeaveRequestsPanel from './CompanyLeaveRequestsPanel'
 import { HandoverDialog, RemoveMemberDialog } from './CompanyMemberDialogs'
 import CompanyMemberRow from './CompanyMemberRow'
 
@@ -29,10 +30,6 @@ const FILTERS = [
 ]
 const titleWith = (Icon, text) => <span className="inline-flex items-center gap-2"><Icon aria-hidden className="size-4" />{text}</span>
 
-/**
- * Tab "Thành viên" của quản lý công ty: duyệt người xin vào, danh sách thành viên (xác thực, hoạt
- * động tuyển dụng, chuyển quyền, giao tin, gỡ) và người đã rời còn đứng tên tin tuyển dụng.
- */
 export default function CompanyMembersPanel({ onRefresh }) {
   const queryClient = useQueryClient()
   const [filter, setFilter] = useState('all')
@@ -80,14 +77,15 @@ export default function CompanyMembersPanel({ onRefresh }) {
     run: () => handOverCompanyResources(source.member_id, target),
     done: m.employer_company_members_handover_done({ name: source.display_name }),
   })
-  const remove = (member, reason, handoverTo) => action.mutateAsync({
+  const remove = (member, reason, handoverTo, resourceAction = 'handover') => action.mutateAsync({
     member: member.member_id,
-    run: () => removeCompanyMember(member.member_id, reason, handoverTo),
+    run: () => removeCompanyMember(member.member_id, reason, handoverTo, resourceAction),
     done: m.employer_company_members_removed({ name: member.display_name }),
   })
 
   return (
     <div className="grid gap-4">
+      <CompanyLeaveRequestsPanel members={members} onDecided={refreshMembers} />
       <CompanyJoinRequestsPanel onDecided={refreshMembers} />
 
       <Panel
@@ -138,7 +136,6 @@ export default function CompanyMembersPanel({ onRefresh }) {
                   <div className="grid min-w-0 text-sm">
                     <strong className="truncate font-semibold text-fg">
                       {person.display_name}
-                      {/* Còn trong công ty nhưng tài khoản bị khóa: vẫn cần bàn giao. */}
                       {person.still_member && <Badge tone="warning" className="ml-1.5 align-middle">{m.employer_company_former_locked()}</Badge>}
                     </strong>
                     <span className="text-fg-muted">

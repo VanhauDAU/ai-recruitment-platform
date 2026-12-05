@@ -3,7 +3,6 @@ import { m } from '@/shared/config/i18n'
 import { Button, Menu, Progress } from '@/shared/ui/core'
 import { completenessCardId } from '../model/content-form'
 
-/** Độ hoàn thiện trang công ty; mục chưa xong mở thẳng thẻ nội dung tương ứng qua `onOpenItem(cardId)`. */
 export default function CompanyCompletenessMeter({ completeness, onOpenItem }) {
   const score = Math.max(0, Math.min(100, Number(completeness?.score) || 0))
   const items = completeness?.items || []

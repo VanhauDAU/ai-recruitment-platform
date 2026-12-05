@@ -2,7 +2,9 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  approveCompanyLeaveRequest,
   getCompanyJoinRequests,
+  getCompanyLeaveRequests,
   getCompanyMembers,
   getFormerCompanyMembers,
   handOverCompanyResources,
@@ -14,7 +16,9 @@ import CompanyMembersPanel from './CompanyMembersPanel'
 
 vi.mock('@/entities/account/employer-profile', async (importOriginal) => ({
   ...(await importOriginal()),
+  approveCompanyLeaveRequest: vi.fn(),
   getCompanyJoinRequests: vi.fn(),
+  getCompanyLeaveRequests: vi.fn(),
   getCompanyMembers: vi.fn(),
   getFormerCompanyMembers: vi.fn(),
   handOverCompanyResources: vi.fn(),
@@ -44,6 +48,7 @@ describe('company members tab', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     getCompanyJoinRequests.mockResolvedValue([])
+    getCompanyLeaveRequests.mockResolvedValue([])
     getCompanyMembers.mockResolvedValue(MEMBERS)
     getFormerCompanyMembers.mockResolvedValue([])
   })
@@ -91,27 +96,51 @@ describe('company members tab', () => {
     await userEvent.type(await screen.findByLabelText('Lý do gỡ thành viên'), 'Đã nghỉ việc')
     await userEvent.click(screen.getByRole('button', { name: 'Gỡ khỏi công ty' }))
 
-    await waitFor(() => expect(removeCompanyMember).toHaveBeenCalledWith('mem_2', 'Đã nghỉ việc', ''))
+    await waitFor(() => expect(removeCompanyMember).toHaveBeenCalledWith('mem_2', 'Đã nghỉ việc', '', 'handover'))
   })
 
-  it('makes the manager pick who takes over before removing a member who still owns jobs', async () => {
+  it('defaults handover to the manager or lets the manager close running jobs when removing', async () => {
     removeCompanyMember.mockResolvedValue()
     render(withQueryClient(<CompanyMembersPanel />))
 
     const menu = await openMenu('Phạm Thu Hà')
     await userEvent.click(within(menu).getByText('Gỡ khỏi công ty'))
     const dialog = await screen.findByRole('dialog')
-    expect(dialog).toHaveTextContent('Chọn người nhận trước khi gỡ')
+    expect(dialog).toHaveTextContent('Người này đang đứng tên 2 tin')
     await userEvent.type(within(dialog).getByLabelText('Lý do gỡ thành viên'), 'Đã nghỉ việc')
-    const remove = within(dialog).getByRole('button', { name: 'Gỡ khỏi công ty' })
-    expect(remove).toBeDisabled()
-    await userEvent.click(within(dialog).getByRole('combobox', { name: 'Chọn người nhận tin tuyển dụng' }))
-    // Chỉ thành viên đã xác thực, khác người bị gỡ.
-    expect(screen.queryByRole('option', { name: /Phạm Thu Hà/ })).not.toBeInTheDocument()
-    await userEvent.click(await screen.findByRole('option', { name: /Chủ A/ }))
-    await userEvent.click(remove)
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Gỡ khỏi công ty' }))
 
-    await waitFor(() => expect(removeCompanyMember).toHaveBeenCalledWith('mem_1', 'Đã nghỉ việc', 'own_1'))
+    await waitFor(() => expect(removeCompanyMember).toHaveBeenCalledWith('mem_1', 'Đã nghỉ việc', 'own_1', 'handover'))
+  })
+
+  it('approves a pending leave request with chosen resource action', async () => {
+    getCompanyLeaveRequests.mockResolvedValue([{
+      public_id: 'clr_1',
+      member_id: 'mem_1',
+      requester_name: 'Phạm Thu Hà',
+      requester_email: 'ha@acme.vn',
+      requester_position: 'Recruiter',
+      reason: 'Chuyển công tác',
+      job_count: 2,
+      active_job_count: 1,
+      open_campaign_count: 0,
+      created_at: '2026-12-05T01:00:00Z',
+      auto_approve_at: '2026-12-08T01:00:00Z',
+    }])
+    approveCompanyLeaveRequest.mockResolvedValue({ public_id: 'clr_1', status: 'approved' })
+    render(withQueryClient(<CompanyMembersPanel />))
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Xác nhận rời' }))
+    const dialog = await screen.findByRole('dialog')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Đóng các tin đang chạy' }))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Xác nhận rời' }))
+
+    await waitFor(() => {
+      expect(approveCompanyLeaveRequest).toHaveBeenCalledWith('clr_1', {
+        resourceAction: 'close_open',
+        handoverTo: '',
+      })
+    })
   })
 
   it('hands the jobs of a former member to a verified member', async () => {

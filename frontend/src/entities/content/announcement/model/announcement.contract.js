@@ -74,7 +74,6 @@ function normalizeImageUrl(value) {
       return ''
     }
   }
-  // Public media path same-origin (e.g. /media/...)
   if (url.startsWith('/') && !url.startsWith('//')) return url
   return ''
 }

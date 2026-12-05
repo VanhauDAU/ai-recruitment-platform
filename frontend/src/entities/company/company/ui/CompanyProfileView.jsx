@@ -9,8 +9,6 @@ function accentValue(value, brandVariable) {
   return HEX_COLOR.test(value || '') ? value : `var(${brandVariable})`
 }
 
-// Màu nhấn chỉ tô chi tiết trang trí qua biến CSS cục bộ; giá trị thiếu hoặc
-// không phải mã hex rơi về màu thương hiệu của nền tảng.
 function accentStyle(theme) {
   const accent = theme?.accent
   return {
@@ -20,19 +18,6 @@ function accentStyle(theme) {
   }
 }
 
-/**
- * Bộ hiển thị trang công ty dùng chung cho trang công khai và các bản xem
- * trước. Entity không tự tải việc làm hay công ty tương tự, nên nơi dùng truyền
- * phần thân các khối đó qua `slots` (khoá là `section.type`); khối `jobs` và
- * `similar_companies` không có slot thì không hiển thị.
- *
- * - `heroActions`: nút hành động của nền tảng trong hero.
- * - `navigation`: thanh điều hướng giữa hero và nội dung (tab của trang công khai).
- * - `content`: thay toàn bộ các khối và sidebar bằng nội dung riêng (tab tin tuyển dụng).
- * - `sidebarFooter`: hành động ít nổi bật đặt dưới các khối của sidebar (báo cáo).
- * - `preview`: bản xem trước nhúng trong trang khác. Tên công ty không chiếm
- *   `h1` của trang chứa và khối chia sẻ (vốn chia sẻ URL hiện tại) bị ẩn.
- */
 export default function CompanyProfileView({
   profile,
   heroActions,

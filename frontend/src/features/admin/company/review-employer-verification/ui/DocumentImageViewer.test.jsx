@@ -60,7 +60,6 @@ describe('DocumentImageViewer', () => {
     const image = screen.getByRole('img', { name: 'Giấy phép' })
     Object.defineProperties(image, { naturalWidth: { value: 800 }, naturalHeight: { value: 400 } })
     fireEvent.load(image)
-    // Vừa khung: ảnh 800×400 thu còn 400×200.
     expect(image.parentElement).toHaveStyle({ width: '400px', height: '200px' })
 
     await user.click(screen.getByRole('button', { name: 'Xoay giấy tờ 90 độ' }))

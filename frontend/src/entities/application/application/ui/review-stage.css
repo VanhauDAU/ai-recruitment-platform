@@ -1,6 +1,3 @@
-/* Thẻ chặng đánh giá (tab Đánh giá, tab Phỏng vấn): nạp cùng drawer, không vào CSS khởi tạo.
-   Tông trung tính; màu chỉ ở chấm nhỏ của đề xuất. Khung `.rs-stages` rộng ≥ 720px thì các
-   thẻ thành hàng của một bảng, hẹp hơn thì xếp dọc kèm nhãn. */
 .rs-stages { container: rs / inline-size; overflow: hidden; border: 1px solid var(--ds-line); border-radius: 12px; background: var(--ds-surface); }
 .rs-stages > .rs-card + .rs-card { border-top: 1px solid var(--ds-line); }
 
@@ -31,12 +28,10 @@
 .rs-muted { margin: 0; color: var(--ds-fg-subtle); font-size: 12.5px; font-weight: 400; }
 .rs-error { margin: 0; color: var(--ds-danger); font-size: 13px; }
 
-/* Phiếu của chính mình: dải nền nhạt riêng, tách khỏi số liệu chung. */
 .rs-mine { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: 8px; background: var(--ds-subtle); font-size: 13px; }
 .rs-mine__value { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ds-fg-muted); }
 .rs-mine__value > strong { color: var(--ds-fg); font-weight: 600; }
 
-/* Tổng hợp mọi chặng: một dải số liệu lớn hơn. */
 .rs-overall { padding: 14px 16px; border: 1px solid var(--ds-line); border-radius: 12px; background: var(--ds-surface); }
 .rs-overall dd { font-size: 18px; }
 
@@ -56,7 +51,6 @@
   .rs-stats > div:last-child { grid-column: 1 / -1; }
 }
 
-/* Bố cục tab Đánh giá: các chặng bên trái, ghi chú riêng bên phải khi khung đủ rộng. */
 .rs-layout { container: rsl / inline-size; }
 .rs-layout__grid { display: grid; align-items: start; gap: 16px; }
 @container rsl (min-width: 1040px) {

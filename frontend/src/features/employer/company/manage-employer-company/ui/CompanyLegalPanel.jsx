@@ -8,7 +8,6 @@ import { companyTaxCodeValidationError } from '../model/company-form'
 import { useObjectUrl } from '@/shared/hooks/use-object-urls'
 import { controlOf, FULL, GRID } from './form-layout'
 
-/** Chứng minh tên thương mại đã chọn (tệp vừa chọn, tệp đã nộp hoặc website). */
 function TradeProofLink({ proof }) {
   const objectUrl = useObjectUrl(proof.file)
   const website = proof.source_type === 'website'
@@ -27,7 +26,6 @@ function TradeProofLink({ proof }) {
   )
 }
 
-/** Loại hình, mã số thuế, tên pháp lý và tên thương mại (kèm giấy tờ chứng minh). */
 export default function CompanyLegalPanel({ catalogs, initialValues, isEdit, tradeNameRequired, onTradeNameTouched, tradeProof, onEditTradeProof, disabled }) {
   const { getValues, setValue, trigger } = useFormContext()
   const [businessType, sameTradeName] = useWatch({ name: ['business_type', 'trade_name_same_as_registered'] })
@@ -48,7 +46,6 @@ export default function CompanyLegalPanel({ catalogs, initialValues, isEdit, tra
           label={household ? m.employer_company_form_tax_code_household() : m.employer_company_tax_code()}
           required
           rules={{
-            // Mã số thuế cũ không đúng định dạng vẫn giữ được khi không sửa.
             validate: (value) => (isEdit && value === initialValues.tax_code) || companyTaxCodeValidationError(value) || true,
           }}
         >

@@ -141,10 +141,6 @@ function DocumentColumn({ column, documents, canReview, selectedDocumentId, savi
   )
 }
 
-/**
- * Bảng trạng thái giấy tờ hiện hành: chọn để xem, duyệt một chạm, kéo thả hoặc menu "…" để
- * đổi trạng thái (yêu cầu bổ sung/từ chối do nơi gọi hỏi lý do).
- */
 export default function VerificationDocumentBoard({
   documents,
   selectedDocumentId,

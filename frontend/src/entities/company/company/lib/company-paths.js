@@ -10,7 +10,6 @@ function normalizedCompanyName(companyOrName) {
   return (companyOrName?.company_name || companyOrName?.trade_name || '').trim()
 }
 
-// Lối lùi khi chưa có slug: danh bạ đã lọc theo tên công ty.
 function companyDirectoryPath(companyOrName) {
   const companyName = normalizedCompanyName(companyOrName)
   if (!companyName) return COMPANY_DIRECTORY_PATH
@@ -23,12 +22,6 @@ export function companySearchPath(keyword) {
   return `${COMPANY_SEARCH_PATH}?${new URLSearchParams({ keyword: normalizedKeyword })}`
 }
 
-/**
- * Trang công ty công khai. Nhận slug hoặc DTO công ty có `slug`; không nhận tin
- * tuyển dụng vì `slug` của tin là slug của chính tin đó (dùng `jobCompanyPath`).
- * Bộ lọc `q`/`location`/`category`/`page` chỉ thuộc tab tin tuyển dụng nên bị bỏ ở tab tổng quan.
- * Thiếu slug thì quay về danh bạ đã lọc theo tên.
- */
 export function companyDetailPath(slugOrCompany, { tab, q, location, category, page } = {}) {
   const slug = String(
     (typeof slugOrCompany === 'string' ? slugOrCompany : slugOrCompany?.slug) || '',
@@ -48,13 +41,11 @@ export function companyDetailPath(slugOrCompany, { tab, q, location, category, p
   return `${COMPANY_DIRECTORY_PATH}/${encodeURIComponent(slug)}${query ? `?${query}` : ''}`
 }
 
-/** Chiều ngược của `companyDetailPath`: chuẩn hoá query của trang công ty. */
 export function parseCompanyDetailQuery(searchParams) {
   if (searchParams.get('tab') !== COMPANY_JOBS_TAB) {
     return { tab: '', q: '', location: '', category: '', page: 1 }
   }
   const location = searchParams.get('location') || ''
-  // Nhiều danh mục gộp bằng dấu phẩy; bỏ mã sai và trùng.
   const categories = [...new Set((searchParams.get('category') || '').split(',').filter((id) => /^\d+$/.test(id)))]
   const page = Number(searchParams.get('page'))
   return {
@@ -66,7 +57,6 @@ export function parseCompanyDetailQuery(searchParams) {
   }
 }
 
-/** `/cong-ty/<slug>` nhưng không phải route tìm kiếm của danh bạ. */
 export function isCompanyDetailPath(pathname) {
   if (pathname === COMPANY_SEARCH_PATH || !pathname.startsWith(`${COMPANY_DIRECTORY_PATH}/`)) {
     return false
@@ -75,10 +65,6 @@ export function isCompanyDetailPath(pathname) {
   return Boolean(slug) && !slug.includes('/')
 }
 
-/**
- * Liên kết công ty từ một tin tuyển dụng. `company_slug` là null khi công ty
- * đang bị tạm ẩn, lúc đó chỉ còn danh bạ lọc theo tên.
- */
 export function jobCompanyPath(job) {
   return job?.company_slug ? companyDetailPath(job.company_slug) : companyDirectoryPath(job)
 }

@@ -54,7 +54,6 @@ function SortableSectionRow(props) {
       rowRef={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       dragging={isDragging}
-      // Tay nắm chỉ dành cho chuột/cảm ứng; bàn phím dùng hai nút mũi tên.
       handle={(
         <span className="inline-flex shrink-0 cursor-grab touch-none p-1 text-fg-faint" aria-hidden="true" {...listeners}>
           <GripVerticalIcon className="size-4" />
@@ -64,11 +63,6 @@ function SortableSectionRow(props) {
   )
 }
 
-/**
- * Thứ tự và hiển thị các khối của trang công ty. `sections` là registry;
- * `order` chỉ gồm khối cột chính (kéo thả hoặc nút mũi tên), khối sidebar giữ
- * thứ tự cố định. `onChange` nhận phần bố cục thay đổi.
- */
 export default function SectionOrderList({ sections, order, hidden, contentKeys, disabled = false, onChange }) {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }))
   const main = order.map((key) => sections.find((section) => section.key === key)).filter(Boolean)

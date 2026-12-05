@@ -17,7 +17,6 @@ import InviteAdminDialog from './InviteAdminDialog'
 const PAGE_SIZE = 20
 const ADMIN_LIST_PARAMS = { role: 'admin', scope: 'users' }
 
-/** Trạng thái hiển thị: lời mời đang chờ/hết hạn quan trọng hơn trạng thái tài khoản. */
 function statusOf(account) {
   const invitation = account.invitation?.status
   if (account.status === 'pending' && invitation === 'pending') return ['invited', 'info', m.admin_access_status_invited()]
@@ -35,7 +34,6 @@ const EXPORT_COLUMNS = [
   { key: 'last_activity_at', label: m.admin_security_col_last_seen() },
 ]
 
-/** Quản trị viên và người đang được mời trong một danh sách; mời, gửi lại, thu hồi, đặt lại TOTP. */
 export default function AdminsTab({ page, onPage, openInvite = false }) {
   const location = useLocation()
   const queryClient = useQueryClient()
@@ -46,7 +44,6 @@ export default function AdminsTab({ page, onPage, openInvite = false }) {
     placeholderData: keepPreviousData,
   })
   const accounts = query.data?.results || []
-  // Trang chi tiết tài khoản quay lại đúng chỗ này.
   const origin = { origin: { pathname: location.pathname, search: location.search, label: m.admin_access_back_label() } }
 
   const columns = [

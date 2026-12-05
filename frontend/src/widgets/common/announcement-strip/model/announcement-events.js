@@ -23,7 +23,6 @@ export function flushAnnouncementEvents() {
   const events = [...pendingEvents.values()]
   pendingEvents.clear()
   void sendAnnouncementEvents(events).catch(() => {
-    // Analytics is best-effort. Never block navigation or retry indefinitely.
   })
 }
 

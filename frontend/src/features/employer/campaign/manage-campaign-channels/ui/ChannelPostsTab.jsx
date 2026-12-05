@@ -16,7 +16,6 @@ const TARGET_LABELS = {
   company: () => m.employer_campaign_post_target_company(),
 }
 
-// Bài đang dùng của kênh đăng tay: đọc lướt, sao chép, sửa và đánh dấu đã đăng.
 function ManualPost({ campaign, channel, editable, text, onEdit }) {
   const refresh = useRefreshChannels(campaign.public_id)
   const [postedUrl, setPostedUrl] = useState(channel.posted_url || '')
@@ -56,13 +55,8 @@ function ManualPost({ campaign, channel, editable, text, onEdit }) {
   )
 }
 
-/**
- * Tab Bài đăng: một nút soạn bài và danh sách bài. Soạn bài là một màn khác trong cùng Sheet
- * (`onCompose`), tab chỉ hiện kết quả: bài tự đăng hoặc bài đang dùng để đăng tay.
- */
 export default function ChannelPostsTab({ campaign, channel, network, editable, onCompose }) {
   const connectionsQuery = useQuery({ queryKey: campaignKeys.socialConnections, queryFn: getSocialConnections, enabled: Boolean(network) })
-  // Kênh có mạng tự đăng nhưng chưa nối tài khoản vẫn đăng tay được.
   const connected = (connectionsQuery.data || []).some((item) => item.network === network?.key && item.status === 'connected')
   const text = postText(channel.rendered_content)
   if (network && connectionsQuery.isPending) return <SkeletonText lines={3} />

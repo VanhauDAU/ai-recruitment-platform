@@ -14,7 +14,6 @@ vi.mock('../lazy/layouts.js', () => ({
   EmployerWorkspaceLayout: () => null,
 }))
 
-/** Chuỗi element bọc ngoài route có `path`, từ ngoài vào trong. */
 function wrappersOf(path, routes = employerRoutes(), ancestors = []) {
   for (const route of [routes].flat(Infinity).filter(Boolean)) {
     if (route.props.path === path) return [...ancestors, route.props.element]

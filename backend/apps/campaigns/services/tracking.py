@@ -137,7 +137,6 @@ def _is_first_click_today(request, channel):
         ).hexdigest()
         return cache.add(f'camp-click:{channel.pk}:{visitor}', 1, max(seconds_left, 60))
     except RedisError:
-        # Redis down: raw clicks still count, uniques do not.
         logger.warning('Redis unavailable for campaign unique-click dedupe.')
         return False
 

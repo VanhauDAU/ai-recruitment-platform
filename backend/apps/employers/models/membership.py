@@ -43,7 +43,6 @@ class RecruiterProfile(models.Model):
     company_role = models.CharField(max_length=20, choices=CompanyRole.choices, blank=True)
     position_title = models.CharField(max_length=255, blank=True)
     gender = models.CharField(max_length=10, choices=Gender.choices, blank=True)
-    # NULL = chưa đăng ký: API hồ sơ NTD trả null (schema nullable) cho tới khi khai.
     contact_phone = models.CharField(  # noqa: DJ001
         max_length=20,
         null=True,
@@ -62,9 +61,6 @@ class RecruiterProfile(models.Model):
     terms_policy_version = models.CharField(max_length=30, blank=True)
     marketing_opt_in = models.BooleanField(default=False)
     marketing_decided_at = models.DateTimeField(null=True, blank=True)
-    # SĐT đã xác thực OTP; partial unique sinh ra đúng lỗi nghiệp vụ
-    # "Đã có nhà tuyển dụng khác xác thực số điện thoại này".
-    # NULL = chưa xác thực: API hồ sơ NTD trả null (schema nullable).
     verified_phone = models.CharField(max_length=20, null=True, blank=True, default=None)  # noqa: DJ001
     phone_verified_at = models.DateTimeField(null=True, blank=True)
     dpa_accepted_at = models.DateTimeField(null=True, blank=True)
@@ -116,6 +112,11 @@ class EmployerCompanyLinkEvent(models.Model):
         )
         OWNER_ASSIGNED = 'owner_assigned', gettext_lazy('Admin chỉ định quản lý công ty')
         MEMBER_REMOVED = 'member_removed', gettext_lazy('Quản lý công ty gỡ thành viên')
+        MEMBER_LEFT = 'member_left', gettext_lazy('Thành viên rời công ty')
+        MEMBER_AUTO_LEFT = (
+            'member_auto_left',
+            gettext_lazy('Tự động hoàn tất rời công ty sau thời hạn chờ'),
+        )
         RESOURCES_HANDED_OVER = (
             'resources_handed_over',
             gettext_lazy('Giao tin tuyển dụng cho thành viên khác'),
@@ -214,6 +215,58 @@ class CompanyJoinRequest(models.Model):
         super().save(*args, **kwargs)
 
 
+class CompanyLeaveRequest(models.Model):
+    """Yêu cầu rời công ty của NTD: quản lý công ty duyệt, hoặc tự hoàn tất sau 72 giờ."""
+
+    class Status(models.TextChoices):
+        PENDING = 'pending', gettext_lazy('Chờ duyệt')
+        APPROVED = 'approved', gettext_lazy('Đã duyệt')
+        AUTO_APPROVED = 'auto_approved', gettext_lazy('Tự động hoàn tất')
+        CANCELLED = 'cancelled', gettext_lazy('Đã hủy')
+
+    public_id = models.CharField(max_length=50, unique=True, editable=False)
+    recruiter = models.ForeignKey(
+        RecruiterProfile, on_delete=models.CASCADE, related_name='company_leave_requests'
+    )
+    company = models.ForeignKey(
+        Company, on_delete=models.CASCADE, related_name='leave_requests', db_index=False
+    )
+    reason = models.TextField(blank=True)
+    status = models.CharField(max_length=16, choices=Status.choices, default=Status.PENDING)
+    auto_approve_at = models.DateTimeField()
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='+',
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at', '-id']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['recruiter'],
+                condition=models.Q(status='pending'),
+                name='uniq_pending_company_leave_per_recruiter',
+            ),
+        ]
+        indexes = [
+            models.Index(fields=['company', 'status'], name='company_leave_status_idx'),
+            models.Index(fields=['status', 'auto_approve_at'], name='company_leave_due_idx'),
+        ]
+
+    def __str__(self):
+        return f'{self.public_id}:{self.status}'
+
+    def save(self, *args, **kwargs):
+        if not self.public_id:
+            self.public_id = generate_public_id('clr')
+        super().save(*args, **kwargs)
+
+
 def recruiter_on_duty(user, company_id):
     """NTD còn gắn ``company_id`` và tài khoản đang hoạt động: người nhận việc của hồ sơ.
 
@@ -224,6 +277,11 @@ def recruiter_on_duty(user, company_id):
         return False
     profile = getattr(user, 'recruiter_profile', None)
     return profile is not None and company_id is not None and profile.company_id == company_id
+
+
+def recruiter_company_ids(user):
+    """Subquery ``company_id`` hiện tại của ``user`` (rỗng khi chưa gắn công ty), không tốn thêm query."""
+    return RecruiterProfile.objects.filter(user=user, company__isnull=False).values('company_id')
 
 
 def recruiter_company_role(user):

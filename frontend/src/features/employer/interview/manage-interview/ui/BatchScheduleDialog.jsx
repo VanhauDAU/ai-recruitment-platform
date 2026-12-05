@@ -7,7 +7,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { getIntlLocale, m } from '@/shared/config/i18n'
 import { formatClockTime } from '@/shared/lib/date-time'
 import { toast } from '@/shared/lib/toast'
-import { Button, DatePicker, Dialog, Field, Input, Segmented, Select, Textarea, TimeField } from '@/shared/ui/core'
+import { Button, DatePicker, Dialog, Field, Segmented, Select, TimeField } from '@/shared/ui/core'
 import {
   batchPayload,
   batchSpanMinutes,
@@ -21,8 +21,9 @@ import {
 } from '../model/interview-form'
 import useInterviewConflicts, { conflictText, slotConflicts } from '../model/use-interview-conflicts'
 import BatchSlots from './BatchSlots'
-import InterviewerPicker from './InterviewerPicker'
+import InterviewExtraFields from './InterviewExtraFields'
 import InterviewPlaceFields from './InterviewPlaceFields'
+import ReviewerFields from './ReviewerFields'
 
 const TIME_ERRORS = { required: m.interview_form_starts_at_required, future: m.interview_form_starts_at_future }
 const STEPS = [
@@ -30,7 +31,6 @@ const STEPS = [
   { key: 'place', label: m.interview_batch_step_place },
 ]
 
-/** Hai bước đánh số ở đầu form; bước đã qua bấm được để quay lại. */
 function Steps({ step, onBack }) {
   return (
     <ol className="iv-steps" aria-label={m.interview_batch_steps()}>
@@ -49,16 +49,10 @@ function Steps({ step, onBack }) {
   )
 }
 
-/**
- * Đặt lịch nhiều hồ sơ một lần, theo hai bước: (1) ngày giờ, cách xếp (nối tiếp/cùng giờ)
- * và thứ tự từng người; (2) hình thức, nơi phỏng vấn, đồng nghiệp, ghi chú. Hồ sơ gửi lỗi
- * ở lại kèm lý do và form quay về bước 1 để sửa giờ.
- */
 export default function BatchScheduleDialog({ target, initialDate = '', onDone, onClose }) {
   const queryClient = useQueryClient()
   const formId = useId()
   const [step, setStepState] = useState(0)
-  // Mốc đổi bước: bấm đúp "Tiếp tục" không được tính luôn là "Gửi" ở bước 2.
   const [steppedAt, setSteppedAt] = useState(0)
   const setStep = (next) => {
     setStepState(next)
@@ -70,12 +64,10 @@ export default function BatchScheduleDialog({ target, initialDate = '', onDone, 
   const [queue, setQueue] = useState(target.applications)
   const [failures, setFailures] = useState({})
   const setValue = (key) => (value) => setValues((current) => ({ ...current, [key]: value }))
-  const set = (key) => (event) => setValue(key)(event.target.value)
   const many = queue.length > 1
   const sequence = many && values.arrangement === 'sequence'
   const starts = batchStarts(values, queue.length)
   const ends = starts.length ? new Date(starts[0].getTime() + batchSpanMinutes(values, queue.length) * 60_000) : null
-  // Một lần dò cho cả quãng, rồi chia về đúng buổi của từng ứng viên.
   const conflicts = useInterviewConflicts(values, { duration: batchSpanMinutes(values, queue.length) })
   const warnings = slotConflicts(conflicts, starts, Number(values.duration)).map((items) => items.map(conflictText).join(' · '))
   const clashing = queue.filter((_item, index) => warnings[index])
@@ -92,7 +84,6 @@ export default function BatchScheduleDialog({ target, initialDate = '', onDone, 
         onClose()
         return
       }
-      // Giữ lại hồ sơ chưa gửi được kèm lý do, quay về bước giờ để sửa rồi gửi lại.
       if (result.created) toast.warning(m.interview_batch_partial({ sent: result.created, total: result.results.length }))
       else toast.error(m.interview_batch_none())
       setQueue((items) => items.filter((item) => failed[item.public_id]))
@@ -105,7 +96,6 @@ export default function BatchScheduleDialog({ target, initialDate = '', onDone, 
   const submit = (event) => {
     event.preventDefault()
     const found = validateInterview(values)
-    // Bước 1 chỉ kiểm giờ; bước 2 kiểm thêm nơi phỏng vấn.
     const next = step === 0 ? (found.startsAt ? { startsAt: found.startsAt } : {}) : found
     setErrors(next)
     if (Object.keys(next).length) return
@@ -211,10 +201,7 @@ export default function BatchScheduleDialog({ target, initialDate = '', onDone, 
               </p>
             )}
             <InterviewPlaceFields values={values} errors={errors} onChange={(key, value) => setValue(key)(value)} />
-            <Field label={m.interview_form_round()}>
-              <Input value={values.roundName} maxLength={100} placeholder={m.interview_form_round_placeholder()} onChange={set('roundName')} />
-            </Field>
-            <InterviewerPicker value={values.interviewers} onChange={setValue('interviewers')} />
+            <ReviewerFields rows={values.reviewers} errors={errors.reviewers} onChange={setValue('reviewers')} notify={values.notifyReviewers} onNotifyChange={setValue('notifyReviewers')} />
             {clashing.length > 0 && (
               <p className="iv-form__warning" role="status">
                 <TriangleAlertIcon aria-hidden />
@@ -227,9 +214,11 @@ export default function BatchScheduleDialog({ target, initialDate = '', onDone, 
                 </span>
               </p>
             )}
-            <Field label={m.interview_form_note()} optional>
-              <Textarea value={values.note} maxLength={2000} rows={2} onChange={set('note')} placeholder={m.interview_form_note_hint()} />
-            </Field>
+            <InterviewExtraFields
+              values={values}
+              roundPlaceholder={m.interview_form_round_placeholder()}
+              onChange={(key, value) => setValue(key)(value)}
+            />
           </>
         )}
       </form>

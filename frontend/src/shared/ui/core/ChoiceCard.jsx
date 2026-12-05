@@ -1,7 +1,6 @@
 import { cx } from '@/shared/lib/cx'
 import './choice.css'
 
-/** Thẻ bấm để chọn ngay một mục (danh sách chọn trong hộp thoại): tiêu đề + dòng mô tả. */
 export default function ChoiceCard({ title, description, className, ...props }) {
   return (
     <button type="button" className={cx('ds-choice-card', className)} {...props}>

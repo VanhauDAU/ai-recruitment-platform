@@ -3,9 +3,6 @@ import JobCard from './JobCard'
 import JobCardSkeleton from './JobCardSkeleton'
 import PlacementBanner from './PlacementBanner'
 
-// Phần dưới thông báo "Rất tiếc..." khi tìm việc không có kết quả: banner do
-// admin cấu hình (placement job_empty) + khối "Việc làm có thể bạn sẽ quan tâm"
-// gợi ý theo nhu cầu đã lưu của ứng viên (use-interested-jobs).
 export default function JobEmptyExtras({ isAuthenticated, onRequireLogin, onQuickView, selectedCategories, selectedLocations }) {
   const { jobs, loading } = useInterestedJobs({ selectedCategories, selectedLocations })
 

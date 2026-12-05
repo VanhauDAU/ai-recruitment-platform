@@ -38,10 +38,6 @@ function SortableRow({ id, disabled, handleLabel, children }) {
   )
 }
 
-/**
- * Danh sách kéo thả bằng tay nắm (chuột, chạm giữ, hoặc Space + phím mũi tên). `onReorder(activeId,
- * overId)` khi thả; `renderRow(row)` vẽ phần còn lại của dòng; `overlay(row)` là bóng kéo.
- */
 export default function SortableList({ rows, ariaLabel, disabled, handleLabel, renderRow, overlay, overlayTestId, onReorder }) {
   const [activeId, setActiveId] = useState(null)
   const sensors = useSensors(

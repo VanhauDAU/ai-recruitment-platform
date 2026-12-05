@@ -68,8 +68,6 @@ def create_shared_link(
     *, cv: UserCv, actor, version_public_id: str | None = None, expires_at=None
 ) -> tuple[CvSharedLink, str]:
     """Create a bearer token once; persist only its SHA-256 hash."""
-    # Lock only the aggregate row. ``latest_version`` and ``published_version``
-    # are nullable FKs, so joining them under PostgreSQL FOR UPDATE is invalid.
     cv = UserCv.objects.select_for_update(of=('self',)).get(pk=cv.pk)
     _assert_owner(cv, actor)
     if cv.moderation_locked_at is not None:
@@ -145,7 +143,6 @@ def resolve_shared_link(
     if not share_enabled():
         raise CvShareUnavailableError('CV sharing is turned off.')
     now = timezone.now()
-    # Link cũ không hạn vẫn bị giới hạn bởi thời gian sống tối đa hiện hành.
     oldest_open_link = now - timedelta(days=share_max_days())
     link = (
         CvSharedLink.objects.select_for_update(of=('self',))
@@ -159,8 +156,6 @@ def resolve_shared_link(
     )
     if link is None:
         raise CvShareUnavailableError('Shared link is invalid, expired, or revoked.')
-    # Load nullable version/template relations after the link row itself is
-    # locked; PostgreSQL cannot lock the nullable side of an outer join.
     link = CvSharedLink.objects.select_related('cv', 'version__template_version').get(pk=link.pk)
     if not audit:
         return link, link.version

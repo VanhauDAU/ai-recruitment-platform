@@ -40,7 +40,6 @@ class CompanyPageAccess:
     can_edit_layout: bool = False
     can_edit_content: bool = False
     can_manage_editors: bool = False
-    # ``{'code', 'message'}`` for every reason editing is closed, else empty.
     blockers: tuple = ()
 
 

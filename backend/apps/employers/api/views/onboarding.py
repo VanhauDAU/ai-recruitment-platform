@@ -50,8 +50,6 @@ class RecruiterMeView(generics.RetrieveUpdateAPIView):
     permission_classes = [IsEmployer]
 
     def get_object(self):
-        # A GET still creates the profile: the response is the profile itself,
-        # including its public_id, so there is nothing to answer without one.
         return get_or_create_recruiter(self.request.user)
 
 

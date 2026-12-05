@@ -20,12 +20,10 @@ const PROFICIENCY_LABELS = {
   native: m.employer_job_preview_proficiency_native,
 }
 
-/** "Thứ 2 - Thứ 6, 08:30 - 17:30" của một khung giờ đang soạn. */
 export function previewScheduleLabel(item) {
   return [jobScheduleDays(item), jobScheduleTime(item)].filter(Boolean).join(', ')
 }
 
-/** Giá trị form → dữ liệu hiển thị của bản xem trước (tên thay cho ID, nhãn thay cho mã). */
 export function buildPreviewData(values, {
   companyName,
   categoryName,

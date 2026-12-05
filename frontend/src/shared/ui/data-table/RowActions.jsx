@@ -23,19 +23,10 @@ const trimSeparators = (items) => items.filter((item, index) => (
   !isSeparator(item) || (index > 0 && index < items.length - 1 && !isSeparator(items[index - 1]))
 ))
 
-/**
- * Cột "Hành động" của DataTable (`key: 'actions'`): tối đa `max` (mặc định 2) thao tác hiện thẳng
- * trên dòng; nhiều hơn thì `max` mục đầu vẫn hiện, phần còn lại gom vào nút ⋯ (5 mục → 2 nút + ⋯).
- * Xếp mục quan trọng nhất lên đầu. `items`: `{ key, label, icon?, onSelect | to (+state) | href,
- * danger?, disabled?, variant?, iconOnly?, loading?, attrs? }` (`attrs`: thuộc tính thêm cho nút trên
- * dòng, vd. `aria-pressed`); `false`/`null` bị bỏ. `label`: tên nút ⋯ cho trình đọc màn hình, nên nêu
- * đối tượng của dòng; `busy` khóa các nút khi dòng đang xử lý.
- */
 export default function RowActions({ items, max = 2, label = m.ui_more_actions(), busy = false }) {
   const visible = items.filter(Boolean)
   const actionable = visible.filter((item) => !item.type)
   if (!actionable.length) return null
-  // Vạch ngăn/nhóm chỉ có nghĩa trong menu: đủ ít mục thì hiện hết thành nút, bỏ vạch ngăn.
   const fits = actionable.length <= max && visible.every((item) => item.type !== 'group')
   const inline = fits ? actionable : actionable.slice(0, max)
   const overflow = fits ? [] : trimSeparators(visible.filter((item) => !inline.includes(item)))

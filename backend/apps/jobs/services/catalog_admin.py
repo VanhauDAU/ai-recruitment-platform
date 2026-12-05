@@ -11,9 +11,6 @@ from common.storage.media import delete_local_media_url, save_image_upload, vali
 from ..models import Benefit, JobCategory, JobCategoryLocalization
 
 Type = JobCategory.CategoryType
-# Cấp của mục được suy ra từ mục cha: không có cha là nhóm nghề, dưới nhóm nghề là
-# kiến thức chuyên ngành, dưới kiến thức chuyên ngành là vị trí chuyên môn. Vì mục cha
-# luôn cao hơn đúng một cấp nên cây không thể có vòng lặp.
 CHILD_TYPE = {
     None: Type.OCCUPATION_GROUP,
     Type.OCCUPATION_GROUP: Type.DOMAIN,
@@ -69,7 +66,6 @@ def save_job_category(*, actor, category=None, name_en=None, **changes):
                 {'parent': gettext('Chỉ chuyển được sang một mục cùng cấp với mục cha hiện tại.')}
             )
         changes['category_type'] = kind
-    # Bộ chọn vị trí của CV hiển thị theo ngôn ngữ, nên vị trí chuyên môn luôn cần tên tiếng Anh.
     kind = changes.get('category_type', category.category_type)
     if kind == Type.SPECIALIZATION and (name_en == '' or (creating and not name_en)):
         raise ValidationError({'name_en': gettext('Vị trí chuyên môn cần có tên tiếng Anh.')})

@@ -1,7 +1,5 @@
 import { BlogCardHero, BlogCardRow } from './BlogCard'
 
-// Khối "Bài viết nổi bật" đổi bố cục theo lượng nội dung thực tế:
-// 1-2 bài dùng card ảnh lớn cân bằng; từ 3 bài mới dùng hero + danh sách.
 export default function FeaturedPosts({ posts, title = 'Bài viết nổi bật' }) {
   if (!posts?.length) return null
   const featuredPosts = posts.slice(0, 4)

@@ -5,13 +5,6 @@ import emptyDefault from './result/empty-default.svg'
 import emptySimple from './result/empty-simple.svg'
 import './feedback.css'
 
-/**
- * Trạng thái trống/không tìm thấy. `scene` (tên cảnh linh vật) cho trống lần đầu ở trang
- * lớn; `icon` cho trống trong panel/bảng; `compact` thu padding. `action` là nút gợi ý bước
- * tiếp theo (tạo mới, xóa bộ lọc). `titleAs` (vd. `h2`) khi trạng thái thay cả nội dung trang.
- * `illustration="default" | "simple"`: minh họa hộp rỗng của antd Empty (MIT) mà cổng ứng viên
- * vẫn giữ, bố cục gọn như antd (ảnh 100px/40px, mô tả xám).
- */
 export default function EmptyState({ title, titleAs: Title = 'p', description, icon, scene, illustration, imageSize = 120, action, compact = false, className }) {
   const image = scene ? MASCOT_SCENES[scene] ?? scene : null
   if (illustration) {

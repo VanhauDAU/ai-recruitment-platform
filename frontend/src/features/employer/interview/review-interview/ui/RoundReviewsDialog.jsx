@@ -1,6 +1,6 @@
 import { Suspense, useState } from 'react'
 import { remindApplicationReviewLink, ReviewBoard, revokeApplicationReviewLink } from '@/entities/application/application'
-import { deleteProxyInterviewReview, remindInterviewReviewer } from '@/entities/messaging/interview'
+import { deleteProxyInterviewReview } from '@/entities/messaging/interview'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
@@ -9,11 +9,6 @@ import { Button, Dialog, SkeletonText } from '@/shared/ui/core'
 import { useRefreshRound, useRoundReviews } from '../model/use-round-reviews'
 import { RoundReviewDialog } from './lazy-dialogs'
 
-/**
- * Chi tiết đánh giá một vòng (mở từ dòng tóm tắt): khối điểm và phân bố đề xuất, rồi hai
- * mục Phiếu / Người chấm. Người PV chỉ thấy phiếu người khác sau khi gửi phiếu của mình;
- * người tổ chức sao chép, nhắc, thu hồi link và nhập đánh giá thay.
- */
 export default function RoundReviewsDialog({ interview, roundLabel, onClose }) {
   const query = useRoundReviews(interview.public_id)
   const refresh = useRefreshRound(interview)
@@ -24,11 +19,9 @@ export default function RoundReviewsDialog({ interview, roundLabel, onClose }) {
   const organizer = Boolean(board?.actions.manage)
 
   async function remind(target) {
-    const key = target.member || target.link
-    setReminding(key)
+    setReminding(target.link)
     try {
-      if (target.member) await remindInterviewReviewer(interview.public_id, target.member)
-      else await remindApplicationReviewLink(interview.application_public_id, target.link)
+      await remindApplicationReviewLink(interview.application_public_id, target.link)
       toast.success(m.interview_reviews_reminded())
       refresh()
       return true

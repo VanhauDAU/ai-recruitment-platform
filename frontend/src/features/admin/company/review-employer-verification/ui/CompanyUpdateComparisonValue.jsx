@@ -70,7 +70,6 @@ function BulletList({ items }) {
   )
 }
 
-/** Giá trị một trường công ty ở cột hiện tại hoặc đề xuất (danh sách, ảnh xem lớn, HTML đã lọc). */
 export default function ComparisonValue({ field, value, request, proposed = false }) {
   if (PREVIEW_LIST_FIELDS.has(field)) {
     const items = proposed ? request.previews?.[field] : value

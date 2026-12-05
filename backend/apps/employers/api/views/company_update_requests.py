@@ -88,7 +88,6 @@ class CompanyUpdateRequestListCreateView(generics.ListCreateAPIView):
             serializer = self.get_serializer(
                 active_request,
                 data=request.data,
-                # Page content fields need the page policy (ER-D59).
                 context={
                     **self.get_serializer_context(),
                     'page_access': resolve_company_page_access(recruiter),

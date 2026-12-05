@@ -1,12 +1,5 @@
 import { parseCompanyVideoUrl } from './company-video'
 
-/**
- * Hồ sơ công ty như sẽ hiển thị nếu yêu cầu đang chờ duyệt được áp dụng: phủ
- * `content_form.pending` (chỉ chứa các khoá đã đổi) lên DTO công khai. Hàm thuần
- * dùng cho bản xem trước. `benefits` là danh mục phúc lợi (`id`, `name`, `icon`,
- * `category`) vì phúc lợi chờ duyệt chỉ có `benefit_id`; ảnh thư viện bị xoá
- * được nhận theo `id` của `content_form.published.gallery`.
- */
 export function applyPendingCompanyContent(content, contentForm, { registry, benefits = [] } = {}) {
   const pending = contentForm?.pending
   if (!pending) return content
@@ -17,7 +10,6 @@ export function applyPendingCompanyContent(content, contentForm, { registry, ben
     const index = registrySections.findIndex((section) => section.key === key)
     return index === -1 ? registrySections.length : index
   }
-  // Khối chưa có trong DTO (chưa có nội dung công khai) được chèn theo thứ tự registry.
   const upsert = (list, key, build) => {
     const index = list.findIndex((section) => section.key === key)
     if (index !== -1) return list.with(index, build(list[index]))

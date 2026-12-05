@@ -11,8 +11,6 @@ from common.db.slugs import unique_slug
 
 from ..domain.company_code import COMPANY_CODE_LENGTH, COMPANY_CODE_REGEX, random_company_code
 
-# Path segments owned by static routes under /cong-ty/; a company slug equal to
-# one of them would be unreachable at /cong-ty/<slug>.
 RESERVED_COMPANY_SLUGS = frozenset({'tim-kiem'})
 
 
@@ -22,7 +20,6 @@ class Industry(models.Model):
 
     name = models.CharField(max_length=255, unique=True)
     slug = models.SlugField(max_length=255, unique=True, blank=True)
-    # Lĩnh vực bị ẩn không còn hiện trong ô chọn; công ty đã chọn vẫn giữ.
     is_active = models.BooleanField(default=True)
 
     class Meta:
@@ -72,20 +69,14 @@ class Company(models.Model):
         B2G = 'b2g', 'B2G'
 
     public_id = models.CharField(max_length=50, unique=True, editable=False)
-    # Mã đọc qua điện thoại cho hỗ trợ/tra cứu (xem domain/company_code).
     code = models.CharField(max_length=COMPANY_CODE_LENGTH, unique=True, editable=False)
     slug = models.SlugField(max_length=255, unique=True, blank=True)
     business_type = models.CharField(
         max_length=20, choices=BusinessType.choices, default=BusinessType.ENTERPRISE
     )
-    # Với hộ kinh doanh là MST người đại diện. Chuỗi rỗng được chuẩn hoá về
-    # NULL ở save(); API chỉ nhận mã 10 hoặc 13 chữ số.
-    # NULL = chưa khai MST: API trả null và truy vấn lọc theo tax_code__isnull.
     tax_code = models.CharField(max_length=100, null=True, blank=True)  # noqa: DJ001
     company_name = models.CharField(max_length=255)
     trade_name = models.CharField(max_length=255, blank=True)
-    # Materialized accent/case-folded names keep public substring search on a
-    # trigram index. They are internal query fields and are never serialized.
     company_name_search = models.CharField(max_length=255, blank=True, editable=False)
     trade_name_search = models.CharField(max_length=255, blank=True, editable=False)
     trade_name_same_as_registered = models.BooleanField(default=False)
@@ -100,16 +91,10 @@ class Company(models.Model):
     company_size = models.CharField(max_length=100, choices=Size.choices, blank=True)
     description = models.TextField(blank=True)
     employee_benefits = models.TextField(blank=True)
-    # Page content (ADR-0017). Like every column above, written only by an
-    # approved update request; validated in ``services.company_page_content``.
     headline = models.CharField(max_length=160, blank=True)
     culture = models.TextField(blank=True)
-    # Canonical YouTube or Vimeo watch URL; the embed URL is derived on read.
     video_url = models.TextField(blank=True)
-    # ``{network: https URL}`` for the networks of ``employers.page_content``.
     social_links = models.JSONField(default=dict, blank=True)
-    # Danh sách giá trị enum Market/TargetCustomer; để JSON vì hiếm khi cần
-    # filter — nâng thành bảng riêng nếu về sau có nhu cầu truy vấn.
     markets = models.JSONField(default=list, blank=True)
     target_customers = models.JSONField(default=list, blank=True)
     industries = models.ManyToManyField(
@@ -120,15 +105,8 @@ class Company(models.Model):
         default=False,
         help_text='Bật trang thương hiệu — tin tuyển dụng hiển thị dưới URL /brand/... với header công ty',
     )
-    # Moderation switch for the public page. Write it with QuerySet.update()
-    # only: save() moves updated_at, the optimistic-lock base of update requests.
     content_policy_hold = models.BooleanField(default=False, db_index=True)
-    # Page content of a company publishes at once and is reviewed afterwards;
-    # an administrator turns this on to send it back through update requests.
-    # Same write rule as the hold.
     content_review_required = models.BooleanField(default=False)
-    # Number of CompanyFollow rows. Same rule as the hold: QuerySet.update()
-    # with F() only, in the transaction that adds or removes the follow row.
     follower_count = models.PositiveIntegerField(default=0)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='companies_created'

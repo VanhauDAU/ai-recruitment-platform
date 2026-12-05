@@ -10,10 +10,6 @@ import {
 
 const isLooking = () => document.visibilityState === 'visible' && document.hasFocus()
 
-/**
- * Report the highest loaded `seq` as read while the thread is on screen and the
- * window has focus; re-checks when the user comes back to the tab.
- */
 export function useMarkRead(portal, conversationId, messages) {
   const queryClient = useQueryClient()
   const sentRef = useRef(0)

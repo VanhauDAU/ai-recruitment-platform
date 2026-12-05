@@ -16,7 +16,6 @@ function RangeField({ label, from, to, filters, onPatch }) {
   )
 }
 
-/** Các ô của bộ lọc nâng cao; mỗi thay đổi ghi thẳng lên URL. */
 export default function AccountAdvancedFilters({ filters, recruiterOnly = false, onPatch }) {
   return (
     <>

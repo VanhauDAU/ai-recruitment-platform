@@ -1,7 +1,6 @@
 import { useId } from 'react'
 import { siAndroid, siApple, siFacebook, siGithub, siGoogle, siInstagram, siThreads, siTiktok, siX, siYoutube, siZalo } from 'simple-icons'
 
-// Logo thương hiệu từ Simple Icons (CC0). LinkedIn không có trong bộ này nên vẽ chữ "in".
 const BRANDS = {
   android: siAndroid,
   apple: siApple,
@@ -16,8 +15,6 @@ const BRANDS = {
   zalo: siZalo,
 }
 
-// Glyph của bộ icon antd cũ (@ant-design/icons-svg, MIT) mà cổng ứng viên đang dùng: ô vuông
-// Facebook/LinkedIn/X, YouTube đặc, TikTok nét, chim Twitter — giữ đúng dáng sau khi bỏ antd.
 const LEGACY_GLYPHS = {
   'facebook-square': 'M880 112H144c-17.7 0-32 14.3-32 32v736c0 17.7 14.3 32 32 32h736c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zm-92.4 233.5h-63.9c-50.1 0-59.8 23.8-59.8 58.8v77.1h119.6l-15.6 120.7h-104V912H539.2V602.2H434.9V481.4h104.3v-89c0-103.3 63.1-159.6 155.3-159.6 44.2 0 82.1 3.3 93.2 4.8v107.9z',
   'linkedin-square': 'M880 112H144c-17.7 0-32 14.3-32 32v736c0 17.7 14.3 32 32 32h736c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zM349.3 793.7H230.6V411.9h118.7v381.8zm-59.3-434a68.8 68.8 0 1168.8-68.8c-.1 38-30.9 68.8-68.8 68.8zm503.7 434H675.1V608c0-44.3-.8-101.2-61.7-101.2-61.7 0-71.2 48.2-71.2 98v188.9H423.7V411.9h113.8v52.2h1.6c15.8-30 54.5-61.7 112.3-61.7 120.2 0 142.3 79.1 142.3 181.9v209.4z',
@@ -27,12 +24,10 @@ const LEGACY_GLYPHS = {
   'x-square': 'M823.11 912H200.9A88.9 88.9 0 01112 823.11V200.9A88.9 88.9 0 01200.89 112H823.1A88.9 88.9 0 01912 200.89V823.1A88.9 88.9 0 01823.11 912M286 291l171.77 245.28L286 735h45.3l146.57-170.03L596.94 735H740L555.9 472.1 715 289h-44.67L535.79 443.4 429.06 291zm69.05 37.65L614 697.35h56.96L412 328.65h-56.96z',
 }
 
-/** Logo mạng xã hội cỡ 1em, màu theo chữ (`color` để dùng màu riêng của thương hiệu). */
 export default function BrandIcon({ brand, className, title }) {
   const common = { viewBox: '0 0 24 24', width: '1em', height: '1em', className, role: title ? 'img' : undefined, 'aria-hidden': title ? undefined : true, 'aria-label': title }
   const maskId = useId()
   if (brand === 'linkedin') {
-    // Chữ "in" khoét xuyên ô vuông (mask) nên hiện đúng trên cả nền sáng lẫn nền tối.
     return (
       <svg {...common} fill="currentColor">
         <mask id={maskId}>

@@ -34,19 +34,13 @@ function Preview({ renderPreview }) {
   return (
     <div className="flex flex-col gap-2 rounded-lg bg-subtle p-3">
       <p className="text-xs font-semibold text-fg-subtle">{m.admin_banner_preview()}</p>
-      {/* Chỉ xem trước bố cục máy tính: breakpoint theo viewport nên khung thu nhỏ không mô phỏng được điện thoại. */}
       <div className="pointer-events-none aspect-[8/3]">{renderPreview(previewBanner(values))}</div>
     </div>
   )
 }
 
-/**
- * Sheet tạo/sửa banner. `banner` là bản ghi đang sửa, `{ placement }` khi tạo mới, `null` khi đóng.
- * `renderPreview(banner)` do page truyền vào để xem trước bằng đúng slide của trang chủ.
- */
 export default function BannerFormSheet({ banner, onClose, onSaved, renderPreview }) {
   const formId = useId()
-  // Giữ banner vừa mở để nội dung không trống trong lúc sheet trượt ra khi đóng.
   const [shown, setShown] = useState(banner)
   if (banner && banner !== shown) setShown(banner)
   const editing = Boolean(shown?.id)
@@ -56,7 +50,6 @@ export default function BannerFormSheet({ banner, onClose, onSaved, renderPrevie
   }, [banner, form])
   const [placement, kind] = useWatch({ control: form.control, name: ['placement', 'kind'] })
   const isHero = placement === HOME_HERO_PLACEMENT
-  // Bảng tin NTD chỉ nhận banner ảnh + link (backend chặn loại khác).
   const isEmployer = placement === EMPLOYER_DASHBOARD_PLACEMENT
 
   const save = useMutation({
@@ -72,7 +65,6 @@ export default function BannerFormSheet({ banner, onClose, onSaved, renderPrevie
   })
 
   const titleLabel = kind === 'image' ? m.admin_banner_name() : kind === 'company' ? m.admin_banner_title_override() : m.admin_banner_title()
-  // Chỉ carousel trang chủ và Bảng tin NTD có khung cắt; vị trí khác giữ tỉ lệ ảnh gốc.
   const imageHint = isEmployer
     ? m.admin_banner_image_hint_employer()
     : !isHero ? m.admin_banner_image_hint_free()

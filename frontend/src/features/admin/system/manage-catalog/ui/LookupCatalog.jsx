@@ -19,10 +19,6 @@ import { BENEFIT_CATEGORIES, LOOKUPS, notifyWithUndo } from '../model/catalog'
 import { foldText } from '../model/category-tree'
 import InlineEdit from './InlineEdit'
 
-/**
- * Danh mục nhỏ (phúc lợi, lĩnh vực công ty, ngôn ngữ): thêm ở thanh trên, sửa ngay trên
- * dòng, ẩn/hiện có hoàn tác; phúc lợi có thêm nhóm và thứ tự hiển thị.
- */
 export default function LookupCatalog({ kind }) {
   const config = LOOKUPS[kind]
   const queryClient = useQueryClient()
@@ -172,7 +168,6 @@ export default function LookupCatalog({ kind }) {
               )}
               <Button type="submit" variant="primary" icon={<PlusIcon aria-hidden />} loading={create.isPending}>{m.admin_catalog_add()}</Button>
             </form>
-            {/* Ô tìm giữ trong state cục bộ nên không có liên kết chia sẻ. */}
             <DataActions
               rows={visible}
               columns={exportColumns}

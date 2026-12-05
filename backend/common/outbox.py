@@ -7,8 +7,6 @@ nhận ra một bản ghi kẹt ở trạng thái "đang gửi" và số lần t
 
 from datetime import timedelta
 
-# Worker chết giữa chừng để lại bản ghi "sending"; quá ngần này thì vòng dispatch
-# được phép nhận lại.
 STALE_SENDING_AFTER = timedelta(minutes=5)
 MAX_DELIVERY_ATTEMPTS = 4
 

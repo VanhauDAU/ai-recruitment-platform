@@ -255,6 +255,26 @@ class JobAiGenerationApiTests(JobAiGenerationFixture, APITestCase):
         self.assertIn('description', generation.applied_diff['changed_fields'])
         self.assertEqual(generation.applied_diff['final']['title'], 'Backend Engineer')
 
+    def test_reused_generation_does_not_block_saving_a_second_job(self):
+        generation = self.create_generation()
+        generation.status = JobAiGeneration.Status.COMPLETED
+        generation.result = {'title': 'Backend Engineer'}
+        generation.save(update_fields=['status', 'result', 'updated_at'])
+        self.client.force_authenticate(self.user)
+        payload = {
+            'title': 'Backend Engineer',
+            'description': '<p>Xây dựng API</p>',
+            'ai_generation_public_id': generation.public_id,
+        }
+        url = f'{reverse("employer-job-list-create")}?as=draft'
+
+        first = self.client.post(url, payload, format='json')
+        second = self.client.post(url, payload, format='json')
+
+        self.assertEqual(second.status_code, 201, second.data)
+        generation.refresh_from_db()
+        self.assertEqual(generation.applied_job.public_id, first.data['public_id'])
+
 
 class JobAiGenerationServiceTests(JobAiGenerationFixture, APITestCase):
     def test_daily_quota_is_durable_and_idempotent_replay_does_not_consume_again(self):
@@ -545,11 +565,9 @@ class JobAiGenerationServiceTests(JobAiGenerationFixture, APITestCase):
         kwargs = generate.call_args.kwargs
         self.assertEqual(kwargs['system_instruction'], SYSTEM_INSTRUCTION_EN)
         self.assertIn('in English', SYSTEM_INSTRUCTION_EN)
-        # The output contract does not change with the language.
         self.assertIs(kwargs['response_schema'], RESPONSE_SCHEMA)
 
 
-# The worker is not under test here; committed rows would otherwise run it eagerly.
 @patch('apps.jobs.tasks.ai_generation.generate_job_post.delay')
 class JobAiGenerationConcurrencyTests(TransactionTestCase):
     reset_sequences = True

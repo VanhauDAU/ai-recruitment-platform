@@ -8,12 +8,8 @@ import { AvatarEditorModal } from '@/features/common/account/edit-profile'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { Avatar, Popover } from '@/shared/ui/core'
 
-// Thẻ tài khoản gọn ở đầu cột trái: ảnh đại diện, tên, trạng thái xác thực email
-// và công tắc gợi ý việc làm bằng AI.
 export default function AccountProfileCard() {
   const { user } = useSession()
-  // "Tài khoản đã xác thực" = đã chứng minh sở hữu email (link/OTP xác thực,
-  // đăng nhập Google, đặt lại mật khẩu hoặc đổi email qua mã).
   const verified = user?.email_verified
   const [avatarOpen, setAvatarOpen] = useState(false)
 
@@ -55,8 +51,6 @@ export default function AccountProfileCard() {
   )
 }
 
-// Công tắc đồng ý gợi ý việc làm bằng AI (AI_RECOMMENDATION). Độc lập với nhu cầu
-// công việc; bật hay tắt đều hỏi lại bằng popup.
 function SuggestionToggleRow() {
   const { siteName } = useSiteSettings()
   const help = (

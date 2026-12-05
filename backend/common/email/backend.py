@@ -18,7 +18,6 @@ from .delivery import (
 
 logger = logging.getLogger(__name__)
 
-# Tên miền dành riêng, không bao giờ định tuyến được (RFC 2606, RFC 6761, RFC 6762).
 RESERVED_TLDS = frozenset({'local', 'test', 'example', 'invalid', 'localhost'})
 RESERVED_DOMAINS = frozenset({'example.com', 'example.net', 'example.org'})
 

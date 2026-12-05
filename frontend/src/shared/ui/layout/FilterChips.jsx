@@ -1,9 +1,6 @@
 import { cx } from '@/shared/lib/cx'
 import './layout.css'
 
-/**
- * Bộ lọc nhanh dạng chip (một lựa chọn; bấm lại để bỏ). `items`: `[{ value, label, count? }]`.
- */
 export default function FilterChips({ items = [], value, onChange, label, ariaLabel, className }) {
   return (
     <div className={cx('ds-filter-chips', className)} role="group" aria-label={ariaLabel ?? label}>

@@ -19,7 +19,6 @@ import {
   SecuritySessions,
 } from '@/widgets/admin/security'
 
-// Slug giữ đúng path cũ (`/bao-mat/canh-bao`…) nên link đã gửi (Telegram, bookmark) vẫn mở đúng mục.
 const SECTIONS = [
   { key: 'tong-quan', area: 'monitor', superuser: true, label: m.admin_nav_security_overview, description: m.admin_security_section_overview_desc, icon: Activity, Content: SecurityOverview },
   { key: 'canh-bao', area: 'monitor', superuser: true, label: m.admin_nav_security_alerts, description: m.admin_security_section_alerts_desc, icon: ShieldAlert, Content: SecurityAlerts },
@@ -36,10 +35,8 @@ const AREA_LABELS = {
   data: m.admin_security_area_data,
 }
 
-/** Một trang cho mọi việc bảo mật và dữ liệu cá nhân; mục nằm trên URL `/bao-mat/<mục>`. */
 export default function SecurityCenter() {
   const { pathname } = useLocation()
-  // `/bao-mat/:section`, hoặc route tĩnh `/bao-mat/yeu-cau-du-lieu` (đích của link cũ).
   const section = useParams().section ?? pathname.split('/').filter(Boolean).at(-1)
   const { user } = useSession()
   const { isSuperuser } = useAdminAccess(user)

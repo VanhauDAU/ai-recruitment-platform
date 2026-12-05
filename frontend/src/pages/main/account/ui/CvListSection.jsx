@@ -2,8 +2,6 @@ import BrandLoader from '@/shared/ui/BrandLoader'
 import { MascotEmpty } from '@/shared/ui/mascot'
 import UserCvCard from './UserCvCard'
 
-// Khối danh sách CV (đã tạo / đã tải lên) — chỉ khác tiêu đề, nút hành động
-// và trạng thái rỗng nên dùng chung một section.
 export default function CvListSection({ title, action, emptyText, cvs, loading, onRefresh }) {
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">

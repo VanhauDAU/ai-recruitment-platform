@@ -31,12 +31,10 @@ from apps.sitecontent.selectors import get_setting
 _STATE_PREFIX = 'oauth:state:'
 _CODE_PREFIX = 'oauth:code:'
 
-# Provider hợp lệ theo cổng: ứng viên đủ 3, nhà tuyển dụng chỉ Google, admin không có.
 PORTAL_PROVIDERS = {
     'main': ('google', 'facebook', 'linkedin'),
     'employer': ('google',),
 }
-# Admin chỉ thu hẹp được danh sách trên theo từng cổng (ADR-0026).
 PORTAL_PROVIDER_SETTINGS = {
     'main': 'oauth_providers_candidate',
     'employer': 'oauth_providers_employer',
@@ -85,12 +83,9 @@ def _providers():
             'authorize_url': f'https://www.facebook.com/{fb_version}/dialog/oauth',
             'token_url': f'https://graph.facebook.com/{fb_version}/oauth/access_token',
             'userinfo_url': f'https://graph.facebook.com/{fb_version}/me',
-            # Facebook Login Dialog dùng dấu PHẨY phân tách scope (khác chuẩn OIDC
-            # space-separated của Google/LinkedIn) — xem tài liệu Facebook Login.
             'scope': 'email,public_profile',
         },
         'linkedin': {
-            # LinkedIn OIDC ("Sign In with LinkedIn using OpenID Connect")
             'client_id': settings.OAUTH_LINKEDIN_CLIENT_ID,
             'client_secret': settings.OAUTH_LINKEDIN_CLIENT_SECRET,
             'authorize_url': 'https://www.linkedin.com/oauth/v2/authorization',
@@ -151,7 +146,7 @@ def frontend_redirect_url(portal, params, nonce=''):
     return f'{frontend_callback_url(portal)}?{urlencode(params)}'
 
 
-# ---- State (chống CSRF) + one_time_code (đổi JWT), đều one-shot qua Redis ----
+# State (chống CSRF) + one_time_code (đổi JWT), đều one-shot qua Redis
 
 
 # State chỉ chống giả mạo khi nó gắn với đúng trình duyệt đã bấm "Đăng nhập":
@@ -238,9 +233,6 @@ def redeem_one_time_code(code):
     return user, identity.get('provider', '')
 
 
-# ---- Nói chuyện với provider ----
-
-
 def build_authorize_url(provider, redirect_uri, state):
     cfg = provider_config(provider)
     params = {
@@ -306,13 +298,11 @@ def fetch_profile(provider, access_token):
         profile = {
             'id': raw.get('id'),
             'email': raw.get('email'),
-            # Graph User `verified` is not an explicit email-verification
-            # attestation. Fail closed until this provider supplies one.
             'email_verified': False,
             'name': raw.get('name', ''),
             'avatar': avatar,
         }
-    else:  # google + linkedin đều theo chuẩn OIDC userinfo
+    else:
         profile = {
             'id': raw.get('sub'),
             'email': raw.get('email'),
@@ -327,12 +317,8 @@ def fetch_profile(provider, access_token):
     return profile
 
 
-# ---- Tạo / liên kết user ----
-
-
 def complete_provider_login(provider, code, redirect_uri, portal):
     """Exchange the provider code, resolve the portal account, return a one-time code."""
-    # Import lazily: task delivery imports account services to render email.
     from ..tasks import queue_welcome_email
 
     token = exchange_code(provider, code, redirect_uri)
@@ -385,11 +371,6 @@ def resolve_user(provider, profile, portal, *, include_created=False):
         if user:
             if not is_account_accessible(user):
                 raise OAuthError('inactive')
-            # Google attests ownership of this exact email. Link it to the
-            # existing account in the requested portal so accounts originally
-            # created with a password can subsequently use Google login. Keep
-            # other providers behind an explicit linking flow, and never attach
-            # a second Google identity to an already-linked account.
             if (
                 provider != User.Provider.GOOGLE
                 or user.social_accounts.filter(provider=provider).exists()
@@ -411,7 +392,7 @@ def resolve_user(provider, profile, portal, *, include_created=False):
                 raise OAuthError('registration_closed')
             user = User.objects.create_user(
                 email=email,
-                password=None,  # password unusable — chỉ đăng nhập qua social
+                password=None,
                 role=role,
                 full_name=profile.get('name', ''),
                 email_verified=True,

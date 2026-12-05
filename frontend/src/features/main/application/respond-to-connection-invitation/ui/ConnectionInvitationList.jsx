@@ -26,7 +26,6 @@ const STATUS_TAGS = {
 function InvitationActions({ invitation, pending, onRespond }) {
   const connectEnabled = useSiteSettings().settings.connect_enabled === true
   if (invitation.status === 'accepted') {
-    // Hội thoại từ lời mời do NTD mở; ứng viên vào hộp thư ProCV Connect để thấy nó.
     return connectEnabled ? (
       <Link
         to={connectPath('candidate')}
@@ -49,7 +48,6 @@ function InvitationActions({ invitation, pending, onRespond }) {
   )
 }
 
-/** Lời mời kết nối NTD gửi từ Tìm CV: ứng viên đồng ý (NTD nhắn tin được) hoặc từ chối. */
 export default function ConnectionInvitationList() {
   const queryClient = useQueryClient()
   const { confirmationModal, requestConfirmation } = useConfirmAction()

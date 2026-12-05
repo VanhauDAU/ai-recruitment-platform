@@ -12,7 +12,6 @@ import CandidateAgreementSection from './CandidateAgreementSection'
 import EmployerVerificationLifecycleAlert from './EmployerVerificationLifecycleAlert'
 import PlatformDpaSection from './PlatformDpaSection'
 
-// Giờ Việt Nam dạng "hh:mm:ss dd/mm/yyyy" như văn bản pháp lý.
 function formatAgreementTime(value) {
   if (!value || Number.isNaN(new Date(value).getTime())) return null
   const parts = Object.fromEntries(new Intl.DateTimeFormat(getIntlLocale(), {
@@ -25,7 +24,6 @@ function formatAgreementTime(value) {
 const isPlatformAccepted = (profile) => (profile.dpa_status ? profile.dpa_status === 'current' : Boolean(profile.onboarding?.dpa_accepted))
 const currentAgreements = (documents) => documents.filter((item) => item.doc_type === 'data_processing_agreement' && item.is_current !== false)
 
-/** Bảo vệ dữ liệu cá nhân: văn bản DLCN ứng viên (tải lên) và DPA với nền tảng (đồng ý). */
 export default function EmployerDataProtectionForm() {
   const doc = useEmployerDocument({ stepKey: 'candidate_dpa_submitted', route: EMPLOYER_DATA_PROTECTION_URL })
   const { settings } = useSiteSettings()
@@ -113,7 +111,6 @@ export default function EmployerDataProtectionForm() {
           sectionRef={platformRef}
           siteName={doc.siteName}
           currentDpaAccepted={isPlatformAccepted(profile)}
-          // DPA chính thức do máy chủ cấp (khớp mã băm); chưa cấu hình thì không có liên kết.
           platformDpaUrl={policyAvailable ? policy.document_url : ''}
           agreementAcceptedAt={formatAgreementTime(profile.dpa_accepted_at)}
           dpaPolicyAvailable={policyAvailable}

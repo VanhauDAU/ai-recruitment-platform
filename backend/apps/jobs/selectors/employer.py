@@ -26,9 +26,7 @@ from common.vietnam_time import VIETNAM_TZ, vietnam_today
 from ..models import Job, JobCategoryAssignment, JobModerationEvent, JobState
 from ..models.querysets import job_effective_state_expression, with_job_visibility
 
-# Days before ``closes_on`` that the list flags a live job as closing soon.
 EXPIRING_SOON_DAYS = 7
-# ``ordering`` values of the management list (``-`` prefix = descending).
 EMPLOYER_JOB_ORDERINGS = {
     'created': 'created_at',
     'updated': 'updated_at',
@@ -173,7 +171,9 @@ def attach_job_candidate_previews(jobs, *, limit=4):
 
 
 def _employer_jobs(user, *, campaign=None, q=None):
-    queryset = Job.objects.filter(posted_by=user)
+    from apps.employers.models import recruiter_company_ids
+
+    queryset = Job.objects.filter(posted_by=user, company_id__in=recruiter_company_ids(user))
     if campaign:
         queryset = queryset.filter(campaign__public_id=campaign)
     if q := (q or '').strip():
@@ -228,7 +228,6 @@ def employer_job_list_queryset(
         .select_related('company', 'campaign')
         .prefetch_related(
             'job_locations__location__parent',
-            # One query: the primary specialisation names its category column.
             Prefetch(
                 'category_assignments',
                 queryset=JobCategoryAssignment.objects.select_related('category'),
@@ -313,8 +312,14 @@ def employer_job_application_summary(job):
 
 def employer_job_detail_queryset(user):
     """Full form query for one employer-owned job."""
+    from apps.employers.models import recruiter_company_ids
+
     return (
-        with_job_visibility(_with_hold_reason(Job.objects.filter(posted_by=user)))
+        with_job_visibility(
+            _with_hold_reason(
+                Job.objects.filter(posted_by=user, company_id__in=recruiter_company_ids(user))
+            )
+        )
         .select_related('company', 'campaign')
         .prefetch_related(
             'category_assignments__category',

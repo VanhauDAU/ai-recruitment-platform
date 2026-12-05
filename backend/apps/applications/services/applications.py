@@ -96,19 +96,14 @@ def create_application_record(
     campaign_channel=None,
 ):
     """Persist one candidate application and its immutable selected CV snapshot."""
-    # Serialise submissions of one candidate, then repeat the validation made
-    # by the serializer to protect the five-minute limit from concurrent POSTs.
     candidate = lock_account_for_write(candidate)
     error = reapplication_error(candidate, job)
     if error:
         raise ApplicationNotAllowed(error)
-    # Neutral wording: the candidate is never told they were blocked.
     if is_candidate_blocked_for_job(job, candidate.pk):
         raise ApplicationNotAllowed(BLOCKED_APPLY_MESSAGE)
     if not job_accepts_applications(job):
         raise ApplicationNotAllowed(JOB_UNAVAILABLE_MESSAGE)
-    # The new submission becomes the one the recruiter works on; the previous
-    # one (rejected or withdrawn) stays as read-only history.
     first_submission = not Application.objects.filter(candidate=candidate, job=job).exists()
     Application.objects.filter(candidate=candidate, job=job, is_current=True).update(
         is_current=False
@@ -136,7 +131,6 @@ def create_application_record(
         from_status='',
         to_status=Application.Status.SUBMITTED,
     )
-    # Counts candidates, not submissions: a resubmission replaces the old one.
     if first_submission:
         job.__class__.objects.filter(pk=job.pk).update(application_count=F('application_count') + 1)
     if job.campaign_id:
@@ -152,7 +146,6 @@ def create_application_record(
                 'channel': campaign_channel.label if campaign_channel else '',
             },
         )
-    # Delivered right away: the candidate's confirmation (bell + email).
     emit_candidate_notification(
         recipient=candidate,
         event_type=CandidateNotification.EventType.APPLICATION_SUBMITTED,
@@ -203,7 +196,6 @@ def _discard_unpublished_decisions(application, *, candidate_id, now):
         .order_by('-created_at', '-id')
     )
     if hidden:
-        # The recruiter reads this history note, so it is written in their language.
         with recipient_language(application.job.posted_by):
             withdrawn_note = _('Ứng viên rút hồ sơ trước khi nhận kết quả.')
     for row in hidden:

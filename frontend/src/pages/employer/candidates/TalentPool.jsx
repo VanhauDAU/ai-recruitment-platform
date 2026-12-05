@@ -5,7 +5,6 @@ import { Page, PageHeader } from '@/shared/ui/layout'
 
 export default function TalentPool() {
   const [searchParams, setSearchParams] = useSearchParams()
-  // Đổi tin gợi ý giữ nguyên tìm kiếm/trang của danh sách kho.
   const setJob = (value) => setSearchParams((current) => {
     const next = new URLSearchParams(current)
     if (value) next.set('job', value)

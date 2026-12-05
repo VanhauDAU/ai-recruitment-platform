@@ -8,7 +8,6 @@ import { Alert, Button, Dialog, FormField, Input, PasswordInput } from '@/shared
 import { changeEmail } from '../api/auth.api'
 import { EMAIL_PATTERN } from '../model/email'
 
-/** Đổi email chưa xác thực rồi gửi lại liên kết; tài khoản có mật khẩu phải nhập để xác nhận. */
 export default function ChangeEmailDialog({ open, onClose, onChanged }) {
   const { user } = useSession()
   const hasPassword = Boolean(user?.has_usable_password)

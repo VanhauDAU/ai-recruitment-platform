@@ -5,12 +5,6 @@ import { pageWindow } from './page-window'
 import Select from './Select'
 import './display.css'
 
-/**
- * Phân trang phía server. Hiện "1–20 trên 120" và các trang; trên mobile chỉ còn trước/sau
- * và trang hiện tại. `pageSizeOptions` + `onPageSizeChange` cho phép đổi số dòng.
- * `showRange={false}` bỏ dòng khoảng; `simple` chỉ còn trước / "trang / tổng" / sau (khi chỗ
- * hẹp); `size="sm"` ô trang 24px.
- */
 export default function Pagination({
   page,
   pageSize,

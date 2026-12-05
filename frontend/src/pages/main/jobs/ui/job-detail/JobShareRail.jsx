@@ -1,8 +1,5 @@
 import ShareButtons from '@/shared/ui/ShareButtons'
 
-// Dùng 50vw thay vì 50%: vw tính theo viewport đã bao gồm scrollbar nên không đổi khi modal khoá
-// cuộn và scrollbar biến mất. Với 50% (phần trăm của viewport, co lại theo scrollbar) thanh chia sẻ
-// bị nhảy ngang 7.5px mỗi lần mở modal "Ứng tuyển ngay".
 const RAIL_POSITION = { left: 'max(1rem, calc(50vw - 40rem))' }
 
 export default function JobShareRail() {

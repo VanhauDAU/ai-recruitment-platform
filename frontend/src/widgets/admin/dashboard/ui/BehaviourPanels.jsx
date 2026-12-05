@@ -9,7 +9,6 @@ import { Fact, Facts } from './Facts'
 
 const HOUR_TICKS = new Set([0, 3, 6, 9, 12, 15, 18, 21])
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour)
-// Thang một màu: ô trống giữ nền xám, ô có số đậm dần theo tỷ lệ với ô cao nhất.
 const cellColor = (value, max) => (value > 0
   ? `color-mix(in oklab, var(--ds-info) ${Math.round(12 + (value / max) * 88)}%, var(--ds-subtle))`
   : undefined)

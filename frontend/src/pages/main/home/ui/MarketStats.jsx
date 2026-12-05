@@ -71,7 +71,6 @@ export default function MarketStats() {
         <div data-reveal-stagger className="grid grid-cols-1 md:grid-cols-[260px_1fr] gap-6">
           <LatestJobsFeed jobs={latest} enabled={hasEnteredView} />
 
-          {/* Right: stat tiles + charts */}
           <div className="space-y-5">
             <div data-reveal-stagger className="grid grid-cols-3 gap-3">
               <StatTile value={stats.new_jobs_24h} label="Việc làm mới 24h gần nhất" animate={hasEnteredView} />

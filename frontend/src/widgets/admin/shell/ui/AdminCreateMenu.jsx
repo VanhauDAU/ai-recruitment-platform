@@ -4,7 +4,6 @@ import { adminPath } from '@/shared/config/portals'
 import { Button, Menu } from '@/shared/ui/core'
 import './admin-shell.css'
 
-/** Nút "Tạo mới" trên thanh trên: lối tắt tới các màn tạo nội dung hay dùng. */
 export default function AdminCreateMenu({ isSuperuser }) {
   return (
     <Menu

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Button, Checkbox, Dialog } from '@/shared/ui/core'
 
-/** Hộp đồng ý mở hồ sơ cho NTD; nút xác nhận chỉ bật sau khi tick cam kết. */
 export default function RecruiterConsentModal({ open, loading, onConfirm, onCancel }) {
   const [confirmed, setConfirmed] = useState(false)
   const close = () => {

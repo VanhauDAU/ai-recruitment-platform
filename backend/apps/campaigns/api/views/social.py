@@ -106,7 +106,6 @@ class SocialConnectStartView(APIView):
 class SocialCallbackView(View):
     """Browser redirect from the network; the signed state identifies the recruiter."""
 
-    # /social/facebook/callback/ (redirect URI đã khai với Meta) không có tham số network.
     def get(self, request, network=FACEBOOK_PAGE):
         network = _network(network)
         code, state = request.GET.get('code'), request.GET.get('state', '')
@@ -230,7 +229,6 @@ class ChannelPostDetailView(CampaignScopedView):
 
 
 class PostImageThrottle(UserRateThrottle):
-    # Scope riêng để không dùng chung bucket "user" với throttle xuất báo cáo.
     scope = 'campaign_post_image'
     rate = '60/hour'
 

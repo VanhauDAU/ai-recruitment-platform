@@ -1,5 +1,5 @@
 // Cổng i18n (ADR-0023):
-// 1. Mỗi khóa trong messages/<vùng>/vi.json phải có ở en.json (và ngược lại),
+// 1. Mỗi khóa trong messages/**/vi.json phải có ở en.json (và ngược lại),
 //    cùng bộ tham số {name}.
 // 2. Mọi `m.<khóa>` trong src/ (kể cả test) phải có trong messages/. Dự án là
 //    JS nên khóa sai chỉ văng TypeError lúc render; bước này bắt nó từ lint.
@@ -38,8 +38,19 @@ function placeholders(value) {
   return [...new Set([...JSON.stringify(value).matchAll(/\{(\w+)\}/g)].map((match) => match[1]))].sort().join(',')
 }
 
+// Vùng chuỗi = thư mục chứa vi.json (vd. shared/ui, employer/job, admin).
+function messageAreas(dir, prefix = '') {
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .flatMap((entry) => {
+      const area = prefix ? `${prefix}/${entry.name}` : entry.name
+      const full = path.join(dir, entry.name)
+      return readdirSync(full).includes('vi.json') ? [area] : messageAreas(full, area)
+    })
+}
+
 const knownKeys = new Set()
-for (const area of readdirSync(MESSAGES_DIR)) {
+for (const area of messageAreas(MESSAGES_DIR)) {
   const vi = readMessages(path.join(MESSAGES_DIR, area, 'vi.json'))
   Object.keys(vi).forEach((key) => knownKeys.add(key))
   const en = readMessages(path.join(MESSAGES_DIR, area, 'en.json'))

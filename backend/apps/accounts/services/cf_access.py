@@ -21,7 +21,6 @@ from common.security.signals import emit_security_event
 
 ACCESS_HEADER = 'Cf-Access-Jwt-Assertion'
 ACCESS_COOKIE = 'CF_Authorization'
-# Khóa ký của Access xoay vòng định kỳ; PyJWKClient tự tải lại khi gặp kid lạ.
 JWKS_LIFESPAN_SECONDS = 60 * 60
 
 
@@ -80,5 +79,4 @@ def _verify_access(request):
             options={'require': ['exp', 'iat', 'iss', 'aud']},
         )
     except (jwt.PyJWTError, OSError) as error:
-        # PyJWKClientError khi không tải được khóa cũng là PyJWTError: fail-closed.
         raise denied from error

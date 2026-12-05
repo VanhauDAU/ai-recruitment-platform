@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from common.http.telegram import TELEGRAM_MESSAGE_LIMIT, send_telegram_message
 from common.http.telegram import (
-    TelegramDeliveryError as TelegramDeliveryError,  # task thử lại theo lỗi này
+    TelegramDeliveryError as TelegramDeliveryError,
 )
 
 from ..models import Feedback

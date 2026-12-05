@@ -1,11 +1,6 @@
 import { adminPath } from '@/shared/config/portals'
 import { m } from '@/shared/config/i18n'
 
-/**
- * Presentation of the backend `context.next_action.code` (one rule, computed
- * in SQL so the list can filter, count and sort by it). `owner: 'admin'`
- * means the admin has to act; the rest wait on the recruiter.
- */
 const NEXT_ACTIONS = {
   verification_overdue: {
     label: m.admin_next_overdue(),
@@ -51,7 +46,6 @@ export function recruiterNextAction(account) {
   return { code: nextAction.code, ...meta, cta }
 }
 
-/** Detail-page URL for the action's CTA (tab + extra params). */
 export function recruiterActionHref(publicId, cta) {
   const params = new URLSearchParams({ ...(cta?.tab && cta.tab !== 'overview' ? { tab: cta.tab } : {}), ...cta?.params })
   const query = params.toString()

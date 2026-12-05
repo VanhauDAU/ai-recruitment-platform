@@ -1,23 +1,18 @@
 import { PlusIcon, XIcon } from 'lucide-react'
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form'
+import { ReviewerEmailInput } from '@/entities/application/application'
 import { m } from '@/shared/config/i18n'
+import { emailProblem, parseNamedEmail } from '@/shared/lib/email-input'
 import { Button, FormField, IconButton, Input } from '@/shared/ui/core'
-import { emailDomain, isEmail, parseNamedEmail, suggestEmailDomain } from '../model/invite-email'
-import { BLANK_OUTSIDER, colleagueByEmail, filledOutsider, MAX_OUTSIDERS } from '../model/outsiders'
+import { BLANK_OUTSIDER, filledOutsider, MAX_OUTSIDERS } from '../model/outsiders'
 
-/**
- * Người ngoài ProCV, mỗi dòng một người (tên + email tùy chọn), "+ Thêm người" để mời nhiều
- * người trong một lần gửi. Dòng trống thêm vào bị bỏ qua (không báo lỗi); dòng đầu chỉ bắt nhập
- * tên khi chưa có ai. Email trùng một đồng nghiệp thì gợi ý mời như đồng nghiệp
- * (`onUseColleague`), dòng đó được bỏ đi (dòng duy nhất thì tắt luôn mục người ngoài).
- */
-export default function OutsiderFields({ people, attending, onUseColleague }) {
+/** Người nhận link chấm: tên bắt buộc, email tùy chọn (trống thì HR sao chép link); email gõ tay phải
+ * đúng cấu trúc và không gõ nhầm đuôi phổ biến, như máy chủ kiểm (ADR-0045). */
+export default function OutsiderFields() {
   const { control, getValues, setValue, clearErrors } = useFormContext()
   const { fields, append, remove } = useFieldArray({ control, name: 'outsiders' })
   const rows = useWatch({ control, name: 'outsiders' }) || []
-  const companyDomains = [...new Set(people.map((person) => emailDomain(person.email)).filter(Boolean))]
 
-  /** Dán `Tên <email>` (chép từ hộp thư) vào ô tên hoặc ô email: tách ra điền cả hai. */
   const pasteContact = (index) => (event) => {
     const contact = parseNamedEmail(event.clipboardData.getData('text'))
     const intoName = event.currentTarget.name.endsWith('.name')
@@ -29,25 +24,27 @@ export default function OutsiderFields({ people, attending, onUseColleague }) {
     clearErrors([name, `outsiders.${index}.email`])
   }
 
-  function inviteAsColleague(index, person) {
-    onUseColleague(person.public_id)
-    if (fields.length > 1) {
-      remove(index)
-      return
-    }
-    setValue('outsiders', [BLANK_OUTSIDER])
-    setValue('outside', false)
+  function pickContact(index, contact) {
+    const name = `outsiders.${index}.name`
+    if (contact.name && !getValues(name).trim()) setValue(name, contact.name, { shouldDirty: true })
+    clearErrors([name, `outsiders.${index}.email`])
   }
+
+  const fixTypo = (index, suggestion) => (
+    <>
+      {m.interview_reviewer_email_typo()}{' '}
+      <Button variant="link" size="sm" onClick={() => setValue(`outsiders.${index}.email`, suggestion, { shouldValidate: true })}>
+        {suggestion}
+      </Button>?
+    </>
+  )
 
   return (
     <div className="ir-outsiders">
-      {/* Khung dòng cao tối đa ~3 người, cuộn riêng: thêm người không đẩy dài cả hộp thoại. */}
       <div className="ir-outsiders__list">
         {fields.map((field, index) => {
-          const email = rows[index]?.email || ''
-          const colleague = colleagueByEmail(people, email)
-          const interviewing = Boolean(colleague && attending.has(colleague.public_id))
-          const suggestion = !colleague && isEmail(email) ? suggestEmailDomain(email, companyDomains) : ''
+          const problem = rows[index]?.email.trim() ? emailProblem(rows[index].email) : ''
+          const suggestion = problem !== 'invalid' ? problem : ''
           const first = index === 0
           return (
             <div key={field.id} className="ir-outsiders__row" data-first={first || undefined}>
@@ -56,7 +53,7 @@ export default function OutsiderFields({ people, attending, onUseColleague }) {
                 label={first ? m.employer_workspace_share_recipient() : undefined}
                 required={first}
                 rules={{
-                  validate: (value, values) => !values.outside || Boolean(value.trim())
+                  validate: (value, values) => Boolean(value.trim())
                     || (!filledOutsider(values.outsiders[index]) && (index > 0 || values.outsiders.some(filledOutsider)))
                     || m.employer_workspace_share_recipient_required(),
                 }}
@@ -71,39 +68,25 @@ export default function OutsiderFields({ people, attending, onUseColleague }) {
               <FormField
                 name={`outsiders.${index}.email`}
                 label={first ? m.interview_invite_email() : undefined}
-                optional={first}
                 rules={{
                   validate: (value, values) => {
                     const typed = value.trim().toLowerCase()
-                    if (!values.outside || !typed) return true
-                    if (!isEmail(typed)) return m.interview_invite_email_invalid()
+                    if (!typed) return true
+                    const problem = emailProblem(typed)
+                    if (problem === 'invalid') return m.interview_invite_email_invalid()
+                    if (problem) return m.interview_reviewer_email_typo()
                     const twice = values.outsiders.some((row, other) => other !== index && row.email.trim().toLowerCase() === typed)
                     return !twice || m.review_invite_email_duplicate()
                   },
                 }}
-                description={colleague ? (
-                  interviewing ? m.review_invite_email_interviewer({ name: colleague.name }) : (
-                    <>
-                      {m.review_invite_email_colleague({ name: colleague.name })}{' '}
-                      <Button variant="link" size="sm" onClick={() => inviteAsColleague(index, colleague)}>{m.review_invite_email_use_colleague()}</Button>
-                    </>
-                  )
-                ) : suggestion ? (
-                  <>
-                    {m.review_invite_email_suggest()}{' '}
-                    <Button variant="link" size="sm" onClick={() => setValue(`outsiders.${index}.email`, suggestion, { shouldValidate: true })}>
-                      {suggestion}
-                    </Button>?
-                  </>
-                ) : undefined}
+                description={suggestion ? fixTypo(index, suggestion) : undefined}
+                renderError={(message) => (suggestion ? fixTypo(index, suggestion) : message)}
               >
-                <Input
-                  type="email"
-                  maxLength={254}
-                  autoComplete="off"
+                <ReviewerEmailInput
                   aria-label={first ? undefined : `${m.interview_invite_email()} ${index + 1}`}
-                  placeholder={first ? undefined : m.review_invite_email_placeholder()}
+                  placeholder={m.review_invite_email_placeholder()}
                   onPaste={pasteContact(index)}
+                  onPick={(contact) => pickContact(index, contact)}
                 />
               </FormField>
               {fields.length > 1 && (

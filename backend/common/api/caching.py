@@ -82,9 +82,7 @@ def cache_public_get(
             if browser_cache:
                 patch_cache_control(response, public=True, max_age=seconds)
             if callable(getattr(response, 'render', None)):
-                # DRF renders after the view returns; store the rendered bytes.
-                # The callback must return None: Django replaces the response
-                # with any other return value, and django-redis ``set`` returns True.
+
                 def store(rendered):
                     cache.set(key, rendered, seconds)
 

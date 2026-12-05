@@ -171,7 +171,6 @@ describe('CampaignList', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Tạo chiến dịch' }))
     const dialog = screen.getByRole('dialog', { name: 'Tạo chiến dịch tuyển dụng' })
-    // Chỉ hỏi tên và thời gian; ngân sách, trang tuyển dụng, ghi chú để sau ở trang chiến dịch.
     expect(within(dialog).queryByText('Ngân sách')).not.toBeInTheDocument()
     await user.type(within(dialog).getByRole('textbox', { name: /Tên chiến dịch/ }), 'Tuyển Backend')
     await user.click(within(dialog).getByRole('button', { name: 'Tuyển liên tục' }))

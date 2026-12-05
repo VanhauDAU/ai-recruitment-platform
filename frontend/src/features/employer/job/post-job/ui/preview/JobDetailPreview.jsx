@@ -6,7 +6,6 @@ import { parseDateKey } from '@/shared/ui/core'
 import { previewScheduleLabel } from '../../model/job-preview-data'
 import { Chip, CompanyMark, Metric, RichPreviewText, SectionTitle } from './preview-parts'
 
-// Tin như ứng viên thấy ở trang chi tiết.
 function RequirementTags({ data, compact = false }) {
   const tags = [
     data.educationLabel,

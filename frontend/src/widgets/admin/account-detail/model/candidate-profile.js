@@ -1,7 +1,6 @@
 import { m } from '@/shared/config/i18n'
 import { formatMoney, formatNumber } from '@/shared/lib/format'
 
-// Nhãn enum của hồ sơ ứng viên; giữ khớp TextChoices ở `backend/apps/candidates/models/profile.py`.
 const JOB_SEARCH_LABELS = {
   open_to_work: m.admin_candidate_search_open,
   casually_looking: m.admin_candidate_search_casual,
@@ -33,14 +32,12 @@ export function experienceLevelLabel(value) {
   return /^\d+$/.test(value) ? m.job_experience_years({ count: value }) : value
 }
 
-/** Số năm kinh nghiệm trên hồ sơ (mặc định 0 khi chưa khai); rơi về mức kinh nghiệm của nhu cầu tìm việc. */
 export function experienceText(profile) {
   const years = Number(profile?.experience_years)
   if (years > 0) return m.job_experience_years({ count: formatNumber(years) })
   return experienceLevelLabel(profile?.job_preference?.experience_level)
 }
 
-/** Lương mong muốn: tiêu chí có cấu trúc trước, khoảng lương khai trên hồ sơ sau. */
 export function salaryText(profile) {
   const desired = profile?.job_preference?.desired_salary_vnd
   if (desired) return formatMoney(desired)

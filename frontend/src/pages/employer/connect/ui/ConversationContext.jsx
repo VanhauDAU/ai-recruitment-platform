@@ -14,10 +14,6 @@ function Pair({ label, children }) {
   )
 }
 
-/**
- * Right column of the employer inbox: the job, the application and the interview shortcut.
- * `onOpenApplication` opens the application drawer over the chat, so the recruiter stays here.
- */
 export default function ConversationContext({ conversation, onSchedule, onOpenApplication }) {
   if (!conversation) return null
   const { application, job = {}, counterpart = {} } = conversation

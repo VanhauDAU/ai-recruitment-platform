@@ -51,9 +51,7 @@ export default function AdminAnnouncementManagement() {
   const ordering = list.filters.ordering || DEFAULT_ORDERING
   const params = { ...list.params, ordering }
   const [selectedId, setSelectedId] = useState(null)
-  // Đóng chi tiết giữ `selectedId` để nội dung không nháy về trạng thái tải khi ngăn trượt ra.
   const [detailOpen, setDetailOpen] = useState(false)
-  // `session` đổi mỗi lần mở trình soạn để form bắt đầu lại từ giá trị gốc.
   const [editor, setEditor] = useState({ mode: null, session: 0 })
   const [nameMode, setNameMode] = useState(null)
   const [conflict, setConflict] = useState(null)
@@ -92,7 +90,6 @@ export default function AdminAnnouncementManagement() {
     else toast.error(getApiErrorMessage(error))
   }
 
-  // Lỗi khác xung đột phiên bản được ném lại để trình soạn gắn vào đúng ô.
   const submitEditor = async (payload) => {
     try {
       if (editor.mode === 'create') {

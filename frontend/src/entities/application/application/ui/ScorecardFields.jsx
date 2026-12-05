@@ -2,10 +2,6 @@ import { m } from '@/shared/config/i18n'
 import { FormField, RadioGroup, Rating, Textarea } from '@/shared/ui/core'
 import { REVIEW_RECOMMENDATIONS } from '../lib/application-status'
 
-/**
- * Các trường của phiếu chấm (đề xuất, mức phù hợp, điểm mạnh, điều còn băn khoăn), đặt
- * trong `FormProvider`: dùng chung cho link người ngoài và phiếu theo vòng phỏng vấn.
- */
 export default function ScorecardFields() {
   return (
     <>

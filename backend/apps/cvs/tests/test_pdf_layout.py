@@ -26,7 +26,7 @@ class ReadingOrderTests(SimpleTestCase):
         chars = drawn(
             line('Automation Tester', 30, 60),
             line('Jan 2023 - Jul 2023', 30, 75),
-            line('WORK EXPERIENCE', 30, 40),  # tiêu đề vẽ sau nội dung của nó
+            line('WORK EXPERIENCE', 30, 40),
         )
         self.assertEqual(
             page_text(chars), 'WORK EXPERIENCE\nAutomation Tester\nJan 2023 - Jul 2023'
@@ -43,7 +43,6 @@ class ReadingOrderTests(SimpleTestCase):
                 ['EXPERIENCE', 'Backend Developer', 'Built payment APIs', 'Cut latency']
             )
         ]
-        # Vẽ xen kẽ hai cột: đọc theo hàng sẽ trộn "Python" với "Backend Developer".
         chars = drawn(*[chars for pair in zip(left, right, strict=True) for chars in pair])
         self.assertEqual(
             page_text(chars).split('\n'),
@@ -100,14 +99,16 @@ class ReadingOrderTests(SimpleTestCase):
         self.assertEqual(
             page_text(drawn(*dates, *jobs)).split('\n'),
             [
-                '01/2021 - 12/2021  Cong ty A', 'Ke toan vien',
-                '01/2022 - 12/2022  Cong ty B', 'Ke toan vien',
-                '01/2023 - Nay  Cong ty C', 'Ke toan vien',
+                '01/2021 - 12/2021  Cong ty A',
+                'Ke toan vien',
+                '01/2022 - 12/2022  Cong ty B',
+                'Ke toan vien',
+                '01/2023 - Nay  Cong ty C',
+                'Ke toan vien',
             ],
-        )  # fmt: skip
+        )
 
     def test_ligatures_and_line_end_hyphens(self):
-        # "ffi" là một hình vẽ: ba ký tự mang cùng một khung, không được chèn khoảng trắng.
         ligature = [('f', 35, 10, 45, 20), ('f', 35, 10, 45, 20), ('i', 35, 10, 45, 20)]
         chars = [('O', 30, 10, 35, 20), *ligature, *line('cer', 45, 10), ('￾', 60, 10, 65, 20)]
         self.assertEqual(page_text(chars), 'Officer-')
@@ -153,7 +154,6 @@ class ColumnBlockTests(SimpleTestCase):
 
         lines = continue_columns([first_page, second_page], _is_heading_line)
 
-        # "the local community" theo cột phải của trang trước, không dính vào Chứng chỉ.
         self.assertEqual(
             lines,
             [
@@ -208,5 +208,4 @@ class ColumnBlockTests(SimpleTestCase):
             _join_split_headings(['Danh hiệu và giải', 'thưởng', 'Nhân viên tiêu biểu 2023']),
             ['Danh hiệu và giải thưởng', 'Nhân viên tiêu biểu 2023'],
         )
-        # Dòng sau một tiêu đề trọn vẹn là nội dung, không bị nối.
         self.assertEqual(_join_split_headings(['Kỹ năng', 'React']), ['Kỹ năng', 'React'])

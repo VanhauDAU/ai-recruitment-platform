@@ -196,8 +196,6 @@ def email_branding():
     }
 
 
-# Tên công ty trong tên người gửi: đủ nhận ra trong hộp thư, không đẩy "qua ProCV" ra khỏi
-# phần hiển thị của Gmail/Outlook.
 SENDER_COMPANY_MAX_LENGTH = 60
 
 

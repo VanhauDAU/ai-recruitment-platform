@@ -15,7 +15,6 @@ from .admin_positions import PositionProfileField
 class CvSampleContentAdminSerializer(serializers.ModelSerializer):
     LOCKED_FIELD_NAMES = {'position_profile': 'position_public_id'}
 
-    # Mã `JobCategory` của vị trí (null = nội dung chung, có thể chứa `{position}`).
     position_public_id = PositionProfileField(
         source='position_profile',
         slug_field='job_category__public_id',
@@ -54,9 +53,6 @@ class CvSampleContentAdminSerializer(serializers.ModelSerializer):
             'created_at',
             'updated_at',
         ]
-        # Ràng buộc unique chỉ áp cho bản đang xuất bản (có điều kiện); validator
-        # tự sinh của DRF bỏ qua điều kiện và chặn nhầm bản nháp. Bản mới luôn là
-        # nháp, còn vị trí/ngôn ngữ/mức kinh nghiệm không đổi được sau khi tạo.
         validators = []
 
     def validate(self, attrs):

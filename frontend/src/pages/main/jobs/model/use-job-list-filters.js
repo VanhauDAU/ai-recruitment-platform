@@ -19,14 +19,10 @@ import {
 } from '../lib/job-list-params'
 import { normalizeJobSort } from '../lib/job-sort-options'
 
-// Toàn bộ state bộ lọc của trang việc làm sống trên URL (share link được,
-// back/forward đúng). Hook này là nơi duy nhất đọc/ghi các param đó;
-// JobList chỉ ghép UI và truyền action xuống các khối con.
 export default function useJobListFilters(provinces) {
   const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
   const [keyword, setKeyword] = useState(searchParams.get('search') || '')
-  // Khoảng lương tự nhập là draft cục bộ, chỉ đẩy lên URL khi bấm Áp dụng.
   const [salaryFrom, setSalaryFrom] = useState(null)
   const [salaryTo, setSalaryTo] = useState(null)
 
@@ -39,7 +35,6 @@ export default function useJobListFilters(provinces) {
   const searchParamKeyword = searchParams.get('search') || ''
   const hasFilters = FILTER_KEYS.some((key) => searchParams.has(key))
 
-  // Ô input đồng bộ theo URL (back/forward, xoá filter từ nơi khác) ngay trong lần vẽ này.
   const [syncedKeyword, setSyncedKeyword] = useState(searchParamKeyword)
   if (syncedKeyword !== searchParamKeyword) {
     setSyncedKeyword(searchParamKeyword)
@@ -98,7 +93,6 @@ export default function useJobListFilters(provinces) {
     runSearch(nextKeyword, by)
   }
 
-  // Bấm "x" (hoặc xoá hết chữ) khi đang có search trên URL -> xoá filter ngay, không cần bấm Enter.
   function handleKeywordChange(value) {
     setKeyword(value)
     if (!value && searchParams.get('search')) runSearch('')
@@ -123,7 +117,6 @@ export default function useJobListFilters(provinces) {
     setSalaryTo(null)
   }
 
-  // Empty-state "Xóa bộ lọc & từ khóa": reset cả filter lẫn search về danh sách đầy đủ.
   function clearAllCriteria() {
     setSearchParams(removeSearchParams(
       searchParams,
@@ -134,7 +127,6 @@ export default function useJobListFilters(provinces) {
     setSalaryTo(null)
   }
 
-  // Bộ lọc đã lưu thuộc nhóm cookie Sở thích: chưa đồng ý thì không ghi.
   function persistFilter() {
     if (hasPreferenceConsent()) localStorage.setItem(SAVED_FILTER_KEY, searchParams.toString())
   }

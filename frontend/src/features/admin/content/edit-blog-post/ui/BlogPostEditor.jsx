@@ -31,7 +31,6 @@ import BlogEditorBody from './BlogEditorBody'
 import BlogEditorSidebar from './BlogEditorSidebar'
 import BlogPreviewSheet from './BlogPreviewSheet'
 
-/** Trang biên tập bài viết (tạo mới khi không có `publicId`): tự lưu, xem trước, xuất bản và các thao tác biên tập. */
 export default function BlogPostEditor({ publicId }) {
   const goBack = useSmartBack(adminPath('/blog'))
   const [previewOpen, setPreviewOpen] = useState(false)

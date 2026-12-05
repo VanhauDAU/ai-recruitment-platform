@@ -3,7 +3,6 @@ import { Badge, DescriptionList } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import { employerWarningCount, formatAdminJobSalary } from '../model/detail-presentation'
 
-/** Cột phải: số liệu nhanh của tin và tín nhiệm NTD để quyết định mà không phải đổi tab. */
 export default function AdminJobReviewSummary({ job }) {
   const warningCount = employerWarningCount(job)
   const reports = job.pending_report_count || 0

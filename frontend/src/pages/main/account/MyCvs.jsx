@@ -9,7 +9,6 @@ export default function MyCvs() {
   const { siteName } = useSiteSettings()
   const navigate = useNavigate()
   const { builderCvs, uploadedCvs, loading, refresh } = useMyCvsData()
-  // Mỗi ứng viên chỉ bật một CV cho NTD tìm kiếm: chỉ mời bật (CV mới nhất) khi chưa bật CV nào.
   const allCvs = [...builderCvs, ...uploadedCvs]
   const cvToPromote = allCvs.some((cv) => cv.recruiter_searchable)
     ? null

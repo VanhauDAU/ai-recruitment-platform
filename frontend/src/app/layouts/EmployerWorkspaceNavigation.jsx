@@ -14,17 +14,10 @@ import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 
 const link = (path, label, icon) => ({ key: employerAppPath(path), to: employerAppPath(path), label, icon })
-/** Nhóm có trang riêng: bấm tên vào `path`, mũi tên mới mở mục con. */
 const group = (key, path, label, icon, children) => ({
   key, to: employerAppPath(path), activeKey: employerAppPath(path), label, icon, children,
 })
 
-/**
- * Mục của sidebar NTD, năm khối ngăn bằng gạch ngang: bảng tin · chiến dịch và tin tuyển dụng ·
- * CV, lịch phỏng vấn và nguồn ứng viên · trang công ty · thông báo, lịch sử và cài đặt tài khoản.
- * Chỉ hai nhóm mở/thu: "Quản lý CV" (có trang danh sách CV riêng, đánh số CV chưa xem) và "Nguồn
- * ứng viên", thu gọn mặc định (chỉ nhóm chứa trang đang xem tự mở); các trang tài khoản là mục phẳng có icon để thấy ngay.
- */
 export function employerNavItems({ unreadApplications = 0 } = {}) {
   return [
     link('/tong-quan', m.employer_workspace_title_dashboard(), <IconLayoutDashboard />),
@@ -65,7 +58,6 @@ const SECTION_PATHS = [
   '/kho-ung-vien', '/tim-ung-vien', '/ung-vien-bi-chan', '/thong-bao', '/lich-su-hoat-dong',
 ].map((path) => employerAppPath(path))
 
-/** Trang chi tiết/form giữ sáng mục cha (form sửa tin sáng "Tin tuyển dụng"). */
 export function employerSelectedMenuKey(pathname) {
   if (pathname.startsWith(employerAppPath('/cai-dat')) || pathname === employerAppPath('/xac-thuc-so-dien-thoai')) {
     return employerAppPath('/cai-dat/thong-tin-tai-khoan')

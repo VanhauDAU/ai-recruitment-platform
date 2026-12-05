@@ -28,7 +28,6 @@ class InterviewAppointment(models.Model):
         CANCELLED = 'cancelled', 'Cancelled'
         SUPERSEDED = 'superseded', 'Superseded'
 
-    # Lịch còn "mở": NTD đề xuất lại thì lịch cũ ở các trạng thái này bị thay.
     OPEN_STATUSES = (Status.PROPOSED, Status.RESCHEDULE_REQUESTED)
 
     public_id = models.CharField(max_length=50, unique=True, editable=False)
@@ -41,33 +40,28 @@ class InterviewAppointment(models.Model):
     proposed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='+'
     )
-    # Tên vòng do NTD đặt ("Phỏng vấn kỹ thuật"); trống thì giao diện ghi "Vòng N".
     round_name = models.CharField(max_length=100, blank=True)
-    # Đồng nghiệp cùng công ty cùng phỏng vấn (không gồm người đề xuất): thấy buổi này
-    # trên lịch của mình và nhận nhắc giờ, nhưng không mở được hồ sơ hay hội thoại.
-    interviewers = models.ManyToManyField(
-        settings.AUTH_USER_MODEL, blank=True, related_name='interviews_joined'
-    )
     starts_at = models.DateTimeField()
     duration_minutes = models.PositiveSmallIntegerField(default=60)
     mode = models.CharField(max_length=20, choices=Mode.choices)
     location = models.CharField(max_length=255, blank=True)
     meeting_url = models.URLField(max_length=500, blank=True)
     note = models.TextField(blank=True)
+    internal_note = models.TextField(blank=True)
     status = models.CharField(max_length=30, choices=Status.choices, default=Status.PROPOSED)
     candidate_note = models.TextField(blank=True)
     responded_at = models.DateTimeField(null=True, blank=True)
     reminded_24h_at = models.DateTimeField(null=True, blank=True)
     reminded_1h_at = models.DateTimeField(null=True, blank=True)
-    # Kết thúc sớm: có giá trị thì đây là giờ kết thúc thật, thay cho giờ dự kiến.
+    # Lời mời chưa được trả lời: đã nhắc ứng viên / đã báo người tổ chức.
+    response_reminded_at = models.DateTimeField(null=True, blank=True)
+    unanswered_alerted_at = models.DateTimeField(null=True, blank=True)
     ended_at = models.DateTimeField(null=True, blank=True)
     ended_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+'
     )
-    # Đã mời các thành viên chấm (lúc buổi kết thúc) và đã nhắc một lần sau 24 giờ.
     review_requested_at = models.DateTimeField(null=True, blank=True)
     review_reminded_at = models.DateTimeField(null=True, blank=True)
-    # SEQUENCE của tệp .ics: tăng khi đổi địa điểm/link hoặc hủy để lịch cá nhân cập nhật.
     ics_sequence = models.PositiveSmallIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -96,29 +90,18 @@ class InterviewAppointment(models.Model):
         )
 
     def round_members(self):
-        """``[(user, access)]``: người tổ chức rồi người phỏng vấn (những người dự buổi).
-
-        Người chỉ chấm có link cá nhân, không là thành viên (ADR-0043). Cần
-        ``conversation__job__posted_by`` và prefetch ``interviewers``.
-        """
-        members = []
+        """``[(user, access)]``: người tổ chức (người đăng tin), người duy nhất chấm trong ProCV;
+        người khác chấm qua link cá nhân (ADR-0045). Cần ``conversation__job__posted_by``."""
         organizer = self.conversation.job.posted_by
-        if organizer is not None:
-            members.append((organizer, InterviewAccess.ORGANIZER))
-        seen = {user.pk for user, _access in members}
-        for user in self.interviewers.all():
-            if user.pk not in seen:
-                seen.add(user.pk)
-                members.append((user, InterviewAccess.INTERVIEWER))
-        return members
+        return [(organizer, InterviewAccess.ORGANIZER)] if organizer is not None else []
 
     def access_for(self, user):
         """Quan hệ của ``user`` với buổi hẹn, hoặc None khi không liên quan."""
         for member, access in self.round_members():
             if member.pk == user.pk:
                 return access
-        company_id, is_owner = recruiter_company_role(user)
-        if is_owner and company_id == self.conversation.company_id:
+        company_id, _is_owner = recruiter_company_role(user)
+        if company_id is not None and company_id == self.conversation.company_id:
             return InterviewAccess.COMPANY
         return None
 

@@ -35,8 +35,6 @@ function readHidden() {
   }
 }
 
-// Section đầu trang chi tiết bài viết: ba lợi ích và CTA có cùng nhịp thị giác.
-// Điện thoại không hiện (ba thẻ xếp dọc che hết bài); đóng một lần thì nhớ cho mọi bài.
 export default function BlogBenefits() {
   const { settings } = useSiteSettings()
   const siteName = settingText(settings.site_name, DEFAULT_SITE_SETTINGS.site_name || 'ProCV')
@@ -47,7 +45,6 @@ export default function BlogBenefits() {
     try {
       window.localStorage.setItem(HIDDEN_KEY, '1')
     } catch {
-      // Chế độ riêng tư chặn storage: chỉ ẩn trong lượt xem này.
     }
   }
 

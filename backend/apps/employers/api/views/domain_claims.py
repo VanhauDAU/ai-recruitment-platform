@@ -52,8 +52,6 @@ class _DomainClaimThrottledView(APIView):
     permission_classes = [IsEmployer]
 
     def get_throttles(self):
-        # Apply independent account and trusted-client-IP buckets. The custom
-        # IP throttle overrides DRF's authenticated-user key selection.
         self.throttle_classes = with_account_write_cap(
             _DomainClaimAccountThrottle, _DomainClaimIPThrottle
         )

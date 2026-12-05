@@ -19,7 +19,6 @@ const DEFAULT_ORDERING = '-updated_at'
 export default function AdminCompanyUpdateQueue() {
   const navigate = useNavigate()
   const location = useLocation()
-  // Tiền tố `update_` giữ tách bộ lọc của tab này với danh bạ công ty trên cùng URL.
   const list = useListParams({ keys: ['company', 'update_q', 'update_status', 'update_ordering'], searchKey: 'update_q' })
   const { company, update_q: q } = list.filters
   const ordering = list.filters.update_ordering || DEFAULT_ORDERING

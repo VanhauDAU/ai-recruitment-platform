@@ -18,7 +18,6 @@ function FieldValue({ field, value }) {
   return displayProfileValue(field, value)
 }
 
-/** Nhãn trên, giá trị dưới; số cột theo bề ngang khối thay vì bảng cố định. */
 export function ProfileFieldGrid({ data, labels }) {
   const entries = Object.entries(labels).filter(([key]) => isScalarProfileField(data?.[key]))
   if (!entries.length) return <p className="m-0 text-sm text-fg-faint">Chưa có dữ liệu</p>
@@ -30,7 +29,6 @@ export function ProfileFieldGrid({ data, labels }) {
   )
 }
 
-/** Một nhóm trường trong khối; tiêu đề là heading để khối đọc như dàn ý. */
 export function ProfileFieldSection({ title, extra, children }) {
   return (
     <section className="grid gap-2.5 border-t border-line pt-4 first:border-t-0 first:pt-0">
@@ -43,7 +41,6 @@ export function ProfileFieldSection({ title, extra, children }) {
   )
 }
 
-/** Đoạn văn thuần (giới thiệu, mục tiêu nghề nghiệp): giữ xuống dòng của người viết. */
 export function ProfileTextBlock({ label, text }) {
   return (
     <ProfileFieldSection title={label}>

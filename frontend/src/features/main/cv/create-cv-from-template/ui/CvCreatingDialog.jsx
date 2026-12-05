@@ -6,8 +6,6 @@ import { ProcvMascot } from '@/shared/ui/mascot'
 
 const STEP_INTERVAL_MS = 1400
 
-// Các bước hiển thị theo nguồn nội dung. Server làm trong một lần gọi nên bước chỉ là
-// nhịp kể chuyện: tự tiến đều rồi dừng ở bước cuối cho tới khi tạo xong.
 const STEPS_BY_SOURCE = {
   upload: ['upload', 'template', 'editor'],
   sample: ['template', 'sample', 'profile', 'editor'],
@@ -43,8 +41,6 @@ function CreatingSteps({ steps }) {
   )
 }
 
-// Popup chờ khi bấm "Tạo CV": linh vật ProCV làm việc kèm các bước, không đóng được
-// để người dùng không bấm lại hay rời trang giữa chừng.
 export default function CvCreatingDialog({ open, source, templateName }) {
   return (
     <Dialog open={open} dismissible={false} closable={false} centered size="sm" label={m.candidate_cv_creating_title()}>

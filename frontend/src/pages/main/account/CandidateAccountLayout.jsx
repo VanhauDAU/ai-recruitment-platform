@@ -6,14 +6,6 @@ import AccountSidebar from './ui/AccountSidebar'
 import AccountProfileCard from './ui/AccountProfileCard'
 import { Sheet } from '@/shared/ui/core'
 
-/**
- * Layout 2 cột dùng chung cho cụm trang tài khoản ứng viên (/tai-khoan/...):
- * - Trái (3/12): thẻ tài khoản gọn + công tắc gợi ý việc làm (AccountProfileCard),
- *   bên dưới là danh mục trang — accordion mở 1 nhóm/lần (AccountSidebar).
- * - Phải (9/12): nội dung từng trang qua <Outlet /> — mỗi trang một file riêng.
- * Mobile: thẻ tài khoản ở trên, danh mục thu vào Drawer (nút "Danh mục").
- * Route con + tiêu đề sinh từ public config của account — một nguồn duy nhất.
- */
 export default function CandidateAccountLayout() {
   const { pathname } = useLocation()
   const [menuDrawerOpen, setMenuDrawerOpen] = useState(false)
@@ -28,7 +20,6 @@ export default function CandidateAccountLayout() {
             <div className="hidden lg:block">
               <AccountSidebar />
             </div>
-            {/* Nút mở danh mục — chỉ hiện trên mobile/tablet */}
             <button
               type="button"
               onClick={() => setMenuDrawerOpen(true)}

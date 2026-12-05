@@ -9,7 +9,6 @@ const ALL_ON = { necessary: true, preferences: true, analytics: true, marketing:
 export default function CookieConsentLayer() {
   const { consent, status, isDecided, isEnabled, isBannerVisible, dismissBanner, settingsOpen, openSettings, closeSettings, updateConsent } = useConsent()
   const [saving, setSaving] = useState(false)
-  // Mount the lazy modal on first open and keep it, so closing still animates.
   const [modalMounted, setModalMounted] = useState(false)
   if (settingsOpen && !modalMounted) setModalMounted(true)
 
@@ -19,9 +18,6 @@ export default function CookieConsentLayer() {
 
   async function save(next) {
     const requested = next || consent
-    // Opening settings and pressing “Chấp nhận tất cả” again is a UI action,
-    // not a new write. Avoid consuming the consent throttle for an idempotent
-    // choice (especially useful when the user reopens the footer settings).
     if (isDecided && sameConsent(requested, consent)) {
       closeSettings()
       return

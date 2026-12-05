@@ -89,7 +89,6 @@ def _refresh_job_skills(job, resolved, *, create_missing_skills):
         row.importance = wanted[row.skill_id]
     JobSkill.objects.bulk_update(changed, ['importance'])
     if removed or added or changed:
-        # Kỹ năng thuộc hồ sơ đối sánh của tin: lưu lại tin để hồ sơ và vector được tính lại.
         job.save(update_fields=['updated_at'])
     return len(removed) + len(added) + len(changed)
 
@@ -248,7 +247,6 @@ def import_job_postings(rows, *, apply=False, create_missing_skills=False, refre
         'applied': apply,
         'rows': entries,
         'new_skills': new_skills,
-        # Công ty có người đăng đủ điều kiện, để bên gọi biết gán tin vào đâu được.
         'publisher_companies': sorted(
             {recruiter.company.company_name for recruiter in lookups.publishers}
         ),

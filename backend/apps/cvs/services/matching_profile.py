@@ -21,7 +21,6 @@ from common.vietnam_time import vietnam_today
 from ..models import CvSkill, UserCv
 
 EDUCATION_ORDER = tuple(Job.EducationLevel.values)
-# Mức 1–5 của editor → `CvSkill.Level`.
 SKILL_LEVELS = {
     1: CvSkill.Level.BEGINNER,
     2: CvSkill.Level.BEGINNER,

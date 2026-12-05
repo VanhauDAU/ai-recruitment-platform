@@ -28,11 +28,6 @@ const DOCUMENT_DECISIONS = {
   rejected: { title: 'Từ chối giấy tờ', submitLabel: 'Từ chối giấy tờ' },
 }
 
-/**
- * Màn duyệt xác thực NTD trong chi tiết tài khoản: giấy tờ (bảng trạng thái + bản xem trước) ở
- * trên, quyết định cuối ở cột phải, đối chiếu thuế và lịch sử bên dưới. Yêu cầu sửa công ty
- * (nếu mở từ hàng chờ) hiện ngay dưới đầu hồ sơ.
- */
 export default function EmployerVerificationReview({
   casePublicId,
   companyPublicId,

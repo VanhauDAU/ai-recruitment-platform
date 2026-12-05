@@ -8,5 +8,4 @@ export { default as AdminSearchButton } from './ui/AdminSearchButton'
 export { useAdminCommandPalette } from './model/use-admin-command-palette'
 export { useAdminQueueRealtime } from './model/use-admin-queue-realtime'
 
-// Bảng lệnh chỉ tải khi mở lần đầu (⌘K hoặc nút tìm trang).
 export const AdminCommandPalette = lazy(() => import('./ui/AdminCommandPalette'))

@@ -23,7 +23,6 @@ import JobFormProgress from './JobFormProgress'
 import JobGeneralFields from './JobGeneralFields'
 import LiveJobFormPreview from './LiveJobFormPreview'
 
-// Tên trường của API khác tên ô trong form.
 const SERVER_FIELD_ALIASES = { job_locations: 'work_areas', job_skills: 'required_skill_ids', job_benefits: 'benefit_ids' }
 
 function DirtyStatus() {
@@ -31,12 +30,6 @@ function DirtyStatus() {
   return isDirty ? m.employer_job_form_unsaved_changes() : null
 }
 
-/**
- * Form tin tuyển dụng (react-hook-form; `form` do nơi dùng tạo bằng `useAppForm`). Bốn phần
- * trong Panel, mục lục tiến độ, một vùng thông báo đầu form, thanh lưu dính đáy. Bản xem
- * trước là cột phải từ 1536px, nhỏ hơn mở bằng nút "Xem trước".
- * `notices`: thông báo của nơi dùng (lỗi lưu, tin bị giữ…) gộp chung vùng thông báo.
- */
 export default function PostJobForm({
   form,
   aiSuggestion,
@@ -65,10 +58,7 @@ export default function PostJobForm({
   const languagesQuery = useQuery(jobQueries.languages())
   const skillsQuery = useQuery(jobQueries.skills())
   const showsPreviewColumn = useMediaQuery('(min-width: 1536px)')
-  // Đăng tin công khai cần chấp nhận cam kết đang có hiệu lực ở backend.
   const statement = postingContext?.responsibility_statement
-  // Danh mục kỹ năng chỉ tải 100 mục đầu: kỹ năng của tin đang sửa hoặc AI gợi ý nằm ngoài
-  // đó vẫn cần tên để ô chọn không hiện ID.
   const skills = useMemo(() => {
     const byId = new Map((skillsQuery.data || []).map((item) => [item.id, item]))
     ;[...(initialValues?.job_skills || []), ...(aiSuggestion?.job_skills || [])].forEach((item) => {
@@ -77,14 +67,12 @@ export default function PostJobForm({
     return [...byId.values()]
   }, [skillsQuery.data, initialValues, aiSuggestion])
 
-  // Gợi ý AI vá vào form rồi coi là mốc gốc: chưa tính là thay đổi chưa lưu.
   useEffect(() => {
     if (!aiSuggestion || !aiSuggestionKey || appliedSuggestion.current === aiSuggestionKey) return
     appliedSuggestion.current = aiSuggestionKey
     form.reset({ ...form.getValues(), ...createAiJobFormPatch(aiSuggestion) })
   }, [aiSuggestion, aiSuggestionKey, form])
 
-  // Lỗi từng trường của máy chủ gán vào đúng ô và cuộn tới phần đầu tiên bị lỗi.
   useEffect(() => {
     if (!serverError) return
     const [name] = applyServerErrors(form, serverError, { aliases: SERVER_FIELD_ALIASES })

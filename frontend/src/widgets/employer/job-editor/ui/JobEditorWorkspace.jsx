@@ -14,13 +14,6 @@ const EMPTY_DRAFTS = {
   jd_text: { source_text: '' },
 }
 
-/**
- * Luồng tạo/sửa tin: chọn cách tạo (thủ công, AI từ brief, AI từ JD) → AI soạn → form.
- * Cách tạo và mã lần tạo AI nằm trên URL (`mode`, `generation`) để tải lại vẫn tiếp tục.
- * `form` (react-hook-form) sống ở đây để đổi cách tạo thì đặt lại được. `renderHeader(onBack)`
- * vẽ đầu trang: khi đang soạn tin mới, "Quay lại" về màn chọn cách tạo (cách tạo đổi URL bằng
- * replace nên lùi lịch sử sẽ rời hẳn trang).
- */
 export default function JobEditorWorkspace({
   initialValues,
   isEditing = false,
@@ -92,13 +85,11 @@ export default function JobEditorWorkspace({
     setUrlState({ mode: 'manual', generation: completedGeneration?.public_id || null })
   }
 
-  // Lưu nháp thành công giữ nguyên trang: giá trị vừa lưu thành mốc "không có thay đổi".
   useEffect(() => {
     if (savedAt) form.reset(form.getValues())
   }, [form, savedAt])
 
   const currentDraft = drafts[mode] || EMPTY_DRAFTS.ai_brief
-  // Brief AI đã gõ nhưng chưa tạo chỉ sống trong state; kết quả đã tạo khôi phục được qua URL.
   const hasUnsentBrief = AI_JOB_MODES.has(mode) && !generationPublicId
     && JSON.stringify(currentDraft) !== JSON.stringify(EMPTY_DRAFTS[mode] || EMPTY_DRAFTS.ai_brief)
   useUnsavedChanges((showsForm && isDirty) || hasUnsentBrief)

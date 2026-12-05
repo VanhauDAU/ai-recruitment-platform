@@ -3,10 +3,6 @@ import { saveMyInterviewReview, saveProxyInterviewReview } from '@/entities/mess
 import { m } from '@/shared/config/i18n'
 import { useRefreshRound, useRoundReviews } from '../model/use-round-reviews'
 
-/**
- * Phiếu chấm một vòng: của chính người mở (`proxy` rỗng) hoặc HR nhập thay
- * (`proxy` là `{}` khi thêm mới, là phiếu cũ khi sửa).
- */
 export default function RoundReviewDialog({ interview, roundLabel, proxy = null, onClose }) {
   const board = useRoundReviews(interview.public_id, { enabled: !proxy })
   const refresh = useRefreshRound(interview)

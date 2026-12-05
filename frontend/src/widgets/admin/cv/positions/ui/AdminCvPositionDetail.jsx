@@ -15,7 +15,6 @@ import PositionFieldsEditor from './PositionFieldsEditor'
 import SampleContentGrid from './SampleContentGrid'
 import SectionPresetEditor from './SectionPresetEditor'
 
-// Ba phần của CV dựng sẵn cho một vị trí; mỗi phần một dòng giải thích.
 const PARTS = {
   sections: { label: m.admin_cv_part_sections, hint: m.admin_cv_part_sections_hint },
   fields: { label: m.admin_cv_part_fields, hint: m.admin_cv_part_fields_hint },
@@ -27,7 +26,6 @@ function PositionSetup({ profile }) {
   const queryClient = useQueryClient()
   const [params, setParams] = useSearchParams()
   const [pane, setPane] = useState('settings')
-  // Mọi thay đổi đã lưu làm mới bản xem thử.
   const refreshPreview = () => queryClient.invalidateQueries({ queryKey: adminCvKeys.positionPreviews })
   const save = useMutation({
     mutationFn: (payload) => adminCvPositions.update(publicId, payload),
@@ -96,7 +94,6 @@ function PositionSetup({ profile }) {
   )
 }
 
-/** Thiết lập CV dựng sẵn của một vị trí: các mục, câu hỏi riêng, nội dung gợi ý, kèm bản ứng viên nhận. */
 export default function AdminCvPositionDetail({ publicId }) {
   const query = useQuery({ queryKey: adminCvKeys.position(publicId), queryFn: () => getAdminCvPosition(publicId) })
   return (

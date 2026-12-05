@@ -10,8 +10,6 @@ import { BANDS, LOCALES } from '../model/catalog'
 const BAND_OPTIONS = BANDS.map((item) => ({ value: item.value, label: item.label, description: item.who }))
 const LOCALE_OPTIONS = LOCALES.map(({ value }) => ({ value, label: value === 'vi-VN' ? 'VI' : 'EN' }))
 
-// CV ứng viên thực sự nhận khi chọn vị trí này, theo mức kinh nghiệm, ngôn ngữ và
-// mẫu. Chỉ hiện nội dung đã lưu và đã xuất bản.
 export default function CandidatePreviewPanel({ positionPublicId, positionName }) {
   const [band, setBand] = useState(DEFAULT_CV_EXPERIENCE_BAND)
   const [locale, setLocale] = useState('vi-VN')

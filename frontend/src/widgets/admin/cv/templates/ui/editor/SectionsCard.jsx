@@ -42,8 +42,6 @@ function SectionRow({ row, otherRegions, onPatch, onMove }) {
   )
 }
 
-// Mục nào nằm ở vùng nào, thứ tự, bắt buộc/bật sẵn/ẩn sẵn và độ rộng cột. Mẫu mới
-// đã được xếp sẵn hợp lý nên phần này thu gọn mặc định. Mỗi thay đổi lưu ngay.
 export default function SectionsCard({ version, onSave }) {
   const contract = getRendererContract(version.renderer_key)
   const [open, setOpen] = useState(false)

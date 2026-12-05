@@ -1,15 +1,17 @@
 """Kiểm tra đầu vào của ProCV Connect; dữ liệu trả về dựng ở ``services.presenters``."""
 
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from rest_framework import serializers
+
+from common.email.address import clean_recipient_email
 
 from ...domain import (
     INTERVIEW_ACTIONS,
     MAX_BATCH_INTERVIEWS,
     MAX_BODY_CHARS,
     MAX_CALENDAR_RANGE_DAYS,
-    MAX_INTERVIEWERS,
     REACTION_EMOJIS,
 )
 from ...models import InterviewAppointment, Message
@@ -61,7 +63,6 @@ class SendFileSerializer(serializers.Serializer):
 
 
 class ReactionSerializer(serializers.Serializer):
-    # Chuỗi rỗng là gỡ cảm xúc của phía mình.
     emoji = serializers.ChoiceField(choices=REACTION_EMOJIS, allow_blank=True)
 
 
@@ -69,11 +70,24 @@ class ReadSerializer(serializers.Serializer):
     seq = serializers.IntegerField(min_value=0)
 
 
-def _people():
-    return serializers.ListField(
-        child=serializers.CharField(max_length=50),
-        required=False,
-        max_length=MAX_INTERVIEWERS,
+MAX_ROUND_REVIEWERS = 10
+
+
+class RoundReviewerSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=120)
+    email = serializers.CharField(max_length=254)
+
+    def validate_email(self, value):
+        try:
+            return clean_recipient_email(value)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError(error.messages) from error
+
+
+def _reviewers():
+    """Người chấm mời ngay khi đặt lịch (ADR-0045): mỗi người một link email cho vòng này."""
+    return RoundReviewerSerializer(
+        many=True, required=False, default=list, max_length=MAX_ROUND_REVIEWERS
     )
 
 
@@ -85,10 +99,22 @@ class InterviewCreateSerializer(serializers.Serializer):
     location = serializers.CharField(required=False, allow_blank=True, max_length=255, default='')
     meeting_url = serializers.URLField(required=False, allow_blank=True, max_length=500, default='')
     note = serializers.CharField(required=False, allow_blank=True, max_length=2000, default='')
-    # Mã tài khoản của đồng nghiệp cùng phỏng vấn (không gồm người đề xuất).
-    interviewers = _people()
-    # "Đổi giờ": mã vòng bị thay bằng lịch này; bỏ trống là thêm một vòng mới.
+    internal_note = serializers.CharField(
+        required=False, allow_blank=True, max_length=2000, default=''
+    )
     replaces = serializers.CharField(required=False, allow_blank=True, max_length=50, default='')
+    reviewers = _reviewers()
+    # Không gửi thì người chấm chỉ có link qua file lịch xuất ra (không email rải rác).
+    notify_reviewers = serializers.BooleanField(required=False, default=True)
+
+    def validate_reviewers(self, value):
+        rows = [
+            {'name': item['name'].strip(), 'email': item['email'].strip().lower()} for item in value
+        ]
+        emails = [row['email'] for row in rows]
+        if len(emails) != len(set(emails)):
+            raise serializers.ValidationError(_('Mỗi email chỉ mời một lần.'))
+        return rows
 
 
 class ApplicationInterviewCreateSerializer(InterviewCreateSerializer):
@@ -120,7 +146,7 @@ class InterviewUpdateSerializer(serializers.Serializer):
     location = serializers.CharField(required=False, allow_blank=True, max_length=255)
     meeting_url = serializers.URLField(required=False, allow_blank=True, max_length=500)
     note = serializers.CharField(required=False, allow_blank=True, max_length=2000)
-    interviewers = _people()
+    internal_note = serializers.CharField(required=False, allow_blank=True, max_length=2000)
 
 
 def _csv(value):
@@ -143,6 +169,11 @@ class InterviewCalendarQuerySerializer(serializers.Serializer):
     status = serializers.CharField(required=False, allow_blank=True, max_length=200)
     q = serializers.CharField(required=False, allow_blank=True, max_length=100)
     scope = serializers.ChoiceField(choices=['mine', 'company'], required=False, default='mine')
+    reviewer_email = serializers.EmailField(required=False, allow_blank=True, default='')
+    exclude_inactive = serializers.BooleanField(required=False, default=False)
+
+    def validate_reviewer_email(self, value):
+        return value.strip().lower()
 
     def validate_status(self, value):
         statuses = _csv(value)
@@ -152,6 +183,8 @@ class InterviewCalendarQuerySerializer(serializers.Serializer):
         return statuses
 
     def validate(self, attrs):
+        if attrs.get('reviewer_email'):
+            attrs['scope'] = 'company'
         if attrs.get('application') or attrs.get('interview'):
             return attrs
         start, end = attrs.get('date_from'), attrs.get('date_to')
@@ -167,20 +200,14 @@ class InterviewCalendarQuerySerializer(serializers.Serializer):
 
 
 class InterviewExportSerializer(InterviewCalendarQuerySerializer):
-    """Bộ lọc của trang lịch (bắt buộc khoảng ngày) và người nhận tùy chọn: đồng nghiệp
-    (``recipient_user``) hoặc người ngoài (``recipient_name``, ``recipient_email``)."""
-
-    recipient_user = serializers.CharField(required=False, allow_blank=True, max_length=50)
-    recipient_name = serializers.CharField(required=False, allow_blank=True, max_length=120)
-    recipient_email = serializers.EmailField(required=False, allow_blank=True)
+    """Xuất lịch (bắt buộc khoảng ngày), ADR-0045: ``scope`` là buổi của tôi hoặc cả công ty;
+    ``reviewer_email`` thay phạm vi bằng các buổi trong công ty mà email đó giữ link chấm,
+    ra bản cho người chấm."""
 
     def validate(self, attrs):
         attrs.pop('application', None)
         attrs.pop('interview', None)
-        attrs = super().validate(attrs)
-        if attrs.get('recipient_email') and not (attrs.get('recipient_name') or '').strip():
-            raise serializers.ValidationError({'recipient_name': _('Hãy nhập tên người nhận.')})
-        return attrs
+        return super().validate(attrs)
 
 
 class InterviewSummaryQuerySerializer(serializers.Serializer):
@@ -191,11 +218,11 @@ class InterviewSummaryQuerySerializer(serializers.Serializer):
 class InterviewConflictQuerySerializer(serializers.Serializer):
     starts_at = serializers.DateTimeField()
     duration_minutes = serializers.IntegerField(min_value=15, max_value=480, default=60)
-    interviewers = serializers.CharField(required=False, allow_blank=True, max_length=600)
+    reviewers = serializers.CharField(required=False, allow_blank=True, max_length=2600)
     exclude = serializers.CharField(required=False, allow_blank=True, max_length=50)
 
-    def validate_interviewers(self, value):
-        return _csv(value)[:MAX_INTERVIEWERS]
+    def validate_reviewers(self, value):
+        return [item.lower() for item in _csv(value)][:MAX_ROUND_REVIEWERS]
 
 
 class CandidateInterviewQuerySerializer(serializers.Serializer):
@@ -213,9 +240,3 @@ class InterviewCancelSerializer(serializers.Serializer):
 
 class BlockSerializer(serializers.Serializer):
     blocked = serializers.BooleanField()
-
-
-class InterviewReviewRemindSerializer(serializers.Serializer):
-    """Người dự buổi cần nhắc; link chấm nhắc ở ``review-links/<id>/remind/`` của hồ sơ."""
-
-    member = serializers.CharField(max_length=50)

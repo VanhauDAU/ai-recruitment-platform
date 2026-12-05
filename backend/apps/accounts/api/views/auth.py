@@ -118,14 +118,12 @@ class LoginView(APIView):
 
     def post(self, request, *args, **kwargs):
         if request.data.get('portal') == 'admin':
-            # Chặn trước khi thử mật khẩu: ngoài Access không dò được mật khẩu admin.
             cf_access.require_access(request)
         verify_request_captcha(request, 'login')
         serializer = self.serializer_class(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
         user = serializer.user
         if user.is_admin_role and admin_mfa.mfa_enforced():
-            # Bước hai bắt buộc (ADR-0037): chưa phát phiên cho tới khi nhập đúng mã TOTP.
             return Response(admin_mfa.issue_challenge(user, request))
         tokens = issue_tokens(user, request, auth_method='password')
         response = Response({'access': tokens['access']})

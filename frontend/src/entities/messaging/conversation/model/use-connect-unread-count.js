@@ -11,16 +11,12 @@ import { isConversationInView } from './active-conversation'
 import { findCachedConversation } from './conversation-list'
 import { useOpenConnect } from './use-open-connect'
 
-// Fallback khi socket đóng (mạng chặn WebSocket, server realtime bảo trì).
 const FALLBACK_POLL_MS = 60_000
 const TOAST_PREVIEW_CHARS = 80
 const BADGE_EVENTS = new Set(['chat.message.created', 'chat.read'])
-// Bên kia gửi liền mấy tin: chỉ kêu một lần trong khoảng này.
 const IN_VIEW_CHIME_GAP_MS = 2_000
 let lastInViewChime = 0
 
-// Tin đến hội thoại đang mở: tiếng nhẹ, không toast. Giành tin như toast để tab ẩn
-// khác không kêu thêm lần nữa.
 async function chimeInView(messageId) {
   if (!(await claimNotice(messageId))) return
   const now = Date.now()
@@ -37,12 +33,6 @@ function counterpartName(queryClient, portal, conversationId) {
   return queryClient.getQueryData(conversationKeys.detail(portal, conversationId))?.counterpart?.name || ''
 }
 
-/**
- * Number of conversations with unread messages, for the header/sidebar badge.
- * Also the one place that sounds for an incoming message: a toast with the message
- * sound, or only a soft chime for the conversation the user is looking at; both
- * claim the message so just one tab reacts.
- */
 export function useConnectUnreadCount(portal, { enabled = true } = {}) {
   const queryClient = useQueryClient()
   const openConnect = useOpenConnect(portal)

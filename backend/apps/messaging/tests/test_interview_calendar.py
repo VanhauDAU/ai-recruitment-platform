@@ -1,4 +1,4 @@
-"""Trang lịch phỏng vấn (ADR-0035): quyền xem, đặt lịch từ hồ sơ, người phỏng vấn, .ics."""
+"""Trang lịch phỏng vấn (ADR-0035, ADR-0045): quyền xem, đặt lịch, người chấm theo email, .ics."""
 
 from datetime import timedelta
 
@@ -9,8 +9,8 @@ from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
+from apps.applications.models import ApplicationReviewLink
 from apps.candidates.models import CandidateNotification
-from apps.employers.models import EmployerNotification
 from apps.employers.tests.factories import make_employer_ready
 from apps.jobs.tests.factories import enable_email_notifications
 from common.vietnam_time import vietnam_today
@@ -58,7 +58,6 @@ class InterviewCalendarTests(ConnectFixture, APITestCase):
             'duration_minutes': 60,
             'mode': 'online',
             'meeting_url': 'https://meet.example.com/abc',
-            'interviewers': [self.colleague.public_id],
             **overrides,
         }
         return self.client.post(reverse('employer-interviews'), payload, format='json')
@@ -80,62 +79,82 @@ class InterviewCalendarTests(ConnectFixture, APITestCase):
         self.assertEqual(response.data['access'], 'organizer')
         self.assertEqual(response.data['round_name'], 'Phỏng vấn kỹ thuật')
         self.assertEqual(response.data['display_status'], 'awaiting')
-        self.assertEqual([p['name'] for p in response.data['interviewers']], ['Lan'])
+        self.assertEqual(response.data['reviewers'], [])
         conversation = Conversation.objects.get(job=self.job, candidate=self.candidate)
         self.assertEqual(response.data['conversation_public_id'], conversation.public_id)
         self.assertTrue(conversation.messages.filter(kind='interview').exists())
         self.application.refresh_from_db()
         self.assertEqual(self.application.status, 'interviewed')
-        self.assertTrue(
-            EmployerNotification.objects.filter(
-                recipient=self.colleague, event_type='interview_assigned'
-            ).exists()
-        )
 
-    def test_colleague_list_marks_who_can_interview(self):
-        pending = User.objects.create_user(
-            email='connect-pending@example.com', password='x', role='employer', full_name='Mai'
-        )
-        make_employer_ready(pending, company=self.company, candidate_data=False)
-        self.login(self.recruiter)
+    def test_scheduling_invites_reviewers_by_email(self):
+        enable_email_notifications()
+        mail.outbox.clear()
 
-        rows = self.client.get(reverse('employer-interviewers')).data
+        response = self.schedule(reviewers=[{'name': 'Sếp C', 'email': 'Sep.C@Partner.vn'}])
 
+        self.assertEqual(response.status_code, 201, response.data)
         self.assertEqual(
-            [(row['name'], row['eligible']) for row in rows], [('Lan', True), ('Mai', False)]
+            response.data['reviewers'],
+            [{'name': 'Sếp C', 'email': 'sep.c@partner.vn', 'reviewed': False}],
         )
-        refused = self.schedule(interviewers=[pending.public_id])
-        self.assertEqual(refused.status_code, 400)
+        link = ApplicationReviewLink.objects.get()
+        self.assertEqual(link.interview.public_id, response.data['public_id'])
+        self.assertEqual(link.pending_email, 'invited')
+        self.assertNotIn('sep.c@partner.vn', [message.to[0] for message in mail.outbox])
 
-    def test_only_active_colleagues_of_the_company_can_interview(self):
-        self.assertEqual(self.schedule(interviewers=[self.outsider.public_id]).status_code, 400)
-        self.assertEqual(self.schedule(interviewers=[self.candidate.public_id]).status_code, 400)
-        self.assertFalse(InterviewAppointment.objects.exists())
+        self.login(self.candidate)
+        with self.captureOnCommitCallbacks(execute=True):
+            accepted = self.client.post(
+                reverse('candidate-interview-respond', args=[response.data['public_id']]),
+                {'action': 'accept'},
+                format='json',
+            )
 
-    def test_organizer_interviewer_and_owner_see_different_detail(self):
-        self.schedule()
+        self.assertEqual(accepted.status_code, 200, accepted.data)
+        invite = next(message for message in mail.outbox if message.to == ['sep.c@partner.vn'])
+        self.assertIn('https://meet.example.com/abc', invite.body)
+        self.assertEqual(invite.attachments[0][0], 'phong-van.ics')
+        link.refresh_from_db()
+        self.assertEqual(link.pending_email, '')
+        self.assertIsNotNone(link.emailed_at)
+
+    def test_reviewer_email_must_be_well_formed(self):
+        for email, hint in (
+            ('sep@gmial.com', 'sep@gmail.com'),
+            ('sep..c@partner.vn', 'định dạng'),
+            ('sep@partner', 'định dạng'),
+        ):
+            refused = self.schedule(reviewers=[{'name': 'Sếp', 'email': email}])
+            self.assertEqual(refused.status_code, 400)
+            self.assertIn(hint, str(refused.data['reviewers']))
+        self.assertEqual(
+            self.schedule(reviewers=[{'name': 'Tôi', 'email': self.recruiter.email}]).status_code,
+            400,
+        )
+        self.assertFalse(ApplicationReviewLink.objects.exists())
+
+    def test_organizer_and_other_hr_see_different_detail(self):
+        self.schedule(reviewers=[{'name': 'Sếp C', 'email': 'sep.c@partner.vn'}])
 
         mine = self.calendar(self.recruiter)
         self.assertEqual(mine.status_code, 200, mine.data)
         self.assertEqual(mine.data[0]['candidate']['email'], self.candidate.email)
         self.assertTrue(mine.data[0]['actions']['reschedule'])
 
-        invited = self.calendar(self.colleague).data[0]
-        self.assertEqual(invited['access'], 'interviewer')
-        self.assertIsNone(invited['candidate']['email'])
-        # Người phỏng vấn đọc được CV (mã hồ sơ), nhưng không có email, hội thoại hay thao tác.
-        self.assertEqual(invited['application_public_id'], mine.data[0]['application_public_id'])
-        self.assertIsNone(invited['conversation_public_id'])
-        self.assertEqual(invited['interviewers'][0]['email'], self.colleague.email)
-        self.assertFalse(any(invited['actions'].values()))
+        self.assertEqual(self.calendar(self.colleague).data, [])
+        other = self.calendar(self.colleague, scope='company').data[0]
+        self.assertEqual(other['access'], 'company')
+        self.assertIsNone(other['candidate']['email'])
+        self.assertIsNone(other['application_public_id'])
+        self.assertIsNone(other['conversation_public_id'])
+        self.assertEqual(other['reviewers'][0]['name'], 'Sếp C')
+        self.assertIsNone(other['reviewers'][0]['email'])
+        self.assertFalse(any(other['actions'].values()))
 
-        self.assertEqual(self.calendar(self.outsider).data, [])
-        # Đồng nghiệp không phải owner: scope=company vẫn chỉ thấy lịch của mình.
-        lone = User.objects.create_user(email='connect-lone@example.com', password='x')
-        lone.role = 'employer'
-        lone.save(update_fields=['role'])
-        make_employer_ready(lone, company=self.company, candidate_data=True)
-        self.assertEqual(self.calendar(lone, scope='company').data, [])
+        self.assertEqual(self.calendar(self.outsider, scope='company').data, [])
+        by_reviewer = self.calendar(self.colleague, reviewer_email='SEP.C@partner.vn').data
+        self.assertEqual([row['public_id'] for row in by_reviewer], [other['public_id']])
+        self.assertEqual(self.calendar(self.colleague, reviewer_email='ai@partner.vn').data, [])
 
     def test_owner_sees_the_whole_company_in_short_form(self):
         job = self.make_job('Tester', posted_by=self.colleague)
@@ -193,7 +212,7 @@ class InterviewCalendarTests(ConnectFixture, APITestCase):
         self.assertEqual(summary['reschedule_requested'], 0)
         self.assertTrue(summary['company_scope'])
         self.login(self.colleague)
-        self.assertFalse(
+        self.assertTrue(
             self.client.get(reverse('employer-interview-summary')).data['company_scope']
         )
 
@@ -212,32 +231,41 @@ class InterviewCalendarTests(ConnectFixture, APITestCase):
         )
 
         self.assertEqual(len(clash.data), 1)
-        self.assertEqual(clash.data[0]['people'], ['HR'])
         self.assertTrue(clash.data[0]['includes_me'])
-        self.assertEqual(clash.data[0]['colleagues'], [])
+        self.assertEqual(clash.data[0]['reviewers'], [])
         self.assertNotIn('candidate', clash.data[0])
         self.assertEqual(free.data, [])
 
-        # Chọn đồng nghiệp Lan (người phỏng vấn của buổi đó): tên Lan tách khỏi "của bạn".
-        with_lan = self.client.get(
+    def test_two_hr_booking_the_same_reviewer_get_a_company_wide_warning(self):
+        """HR A (tin 1) và HR B (tin 2) cùng xếp Sếp C lúc 9:00: HR B được cảnh báo."""
+        start = timezone.now() + timedelta(days=2)
+        self.schedule(
+            starts_at=start.isoformat(),
+            reviewers=[{'name': 'Sếp C', 'email': 'sep.c@partner.vn'}],
+        )
+        self.login(self.colleague)
+
+        clash = self.client.get(
             reverse('employer-interview-conflicts'),
             {
-                'starts_at': (start + timedelta(minutes=30)).isoformat(),
-                'duration_minutes': 30,
-                'interviewers': self.colleague.public_id,
+                'starts_at': start.isoformat(),
+                'duration_minutes': 60,
+                'reviewers': 'SEP.C@partner.vn,other@partner.vn',
             },
         )
-        self.assertEqual(with_lan.data[0]['people'], ['HR', 'Lan'])
-        self.assertEqual(with_lan.data[0]['colleagues'], ['Lan'])
 
-        # Lan tự đặt lịch khác: buổi của HR mà Lan phỏng vấn là "của bạn" với Lan.
-        self.login(self.colleague)
-        mine = self.client.get(
+        self.assertEqual(len(clash.data), 1)
+        self.assertFalse(clash.data[0]['includes_me'])
+        self.assertEqual(clash.data[0]['reviewers'], ['Sếp C'])
+        self.assertEqual(clash.data[0]['organizer'], 'HR')
+        self.assertEqual(clash.data[0]['job_title'], self.job.title)
+        self.assertNotIn('candidate', clash.data[0])
+        self.login(self.outsider)
+        elsewhere = self.client.get(
             reverse('employer-interview-conflicts'),
-            {'starts_at': (start + timedelta(minutes=30)).isoformat(), 'duration_minutes': 30},
+            {'starts_at': start.isoformat(), 'reviewers': 'sep.c@partner.vn'},
         )
-        self.assertTrue(mine.data[0]['includes_me'])
-        self.assertEqual(mine.data[0]['colleagues'], [])
+        self.assertEqual(elsewhere.data, [])
 
     def test_editing_the_place_notifies_and_bumps_the_calendar(self):
         interview_id = self.schedule().data['public_id']
@@ -245,12 +273,11 @@ class InterviewCalendarTests(ConnectFixture, APITestCase):
 
         response = self.client.patch(
             reverse('employer-interview', args=[interview_id]),
-            {'meeting_url': 'https://meet.example.com/new', 'interviewers': []},
+            {'meeting_url': 'https://meet.example.com/new'},
             format='json',
         )
 
         self.assertEqual(response.status_code, 200, response.data)
-        self.assertEqual(response.data['interviewers'], [])
         interview = InterviewAppointment.objects.get(public_id=interview_id)
         self.assertEqual(interview.ics_sequence, 1)
         self.assertEqual(
@@ -263,13 +290,48 @@ class InterviewCalendarTests(ConnectFixture, APITestCase):
         )
         self.assertEqual(refused.status_code, 404)
 
-    def test_calendar_email_reaches_interviewers_and_cancel_sends_cancel(self):
+    def test_internal_note_reaches_the_team_but_never_the_candidate(self):
+        created = self.schedule(note='Mang theo CCCD', internal_note='Hỏi sâu System Design')
+        self.assertEqual(created.data['internal_note'], 'Hỏi sâu System Design')
+        interview_id = created.data['public_id']
+        edited = self.client.patch(
+            reverse('employer-interview', args=[interview_id]),
+            {'internal_note': 'Hỏi sâu Kafka'},
+            format='json',
+        )
+        self.assertEqual(edited.status_code, 200, edited.data)
+        self.assertEqual(
+            self.calendar(self.colleague, scope='company').data[0]['internal_note'],
+            'Hỏi sâu Kafka',
+        )
+        conversation_id = created.data['conversation_public_id']
+        self.login(self.recruiter)
+        recruiter_card = self.client.get(
+            reverse('employer-conversation-messages', args=[conversation_id])
+        ).data
+        self.assertIn('Hỏi sâu Kafka', str(recruiter_card))
+
+        self.login(self.candidate)
+        seen = [
+            self.client.get(reverse('candidate-interviews')).data,
+            self.client.get(
+                reverse('candidate-conversation-messages', args=[conversation_id])
+            ).data,
+            self.client.get(reverse('candidate-interview-ics', args=[interview_id])).content,
+        ]
+        self.assertIn('Mang theo CCCD', str(seen[0]))
+        for payload in seen:
+            self.assertNotIn(
+                'Kafka', str(payload) if not isinstance(payload, bytes) else payload.decode()
+            )
+
+    def test_calendar_email_reaches_both_sides_and_cancel_sends_cancel(self):
         enable_email_notifications()
         interview_id = self.schedule().data['public_id']
         interview = InterviewAppointment.objects.get(public_id=interview_id)
 
         mail.outbox.clear()
-        self.assertEqual(send_interview_calendar(interview), 3)
+        self.assertEqual(send_interview_calendar(interview), 2)
         self.assertIn('METHOD:PUBLISH', mail.outbox[0].attachments[0][1])
 
         cancelled = interview_ics(interview, cancelled=True)

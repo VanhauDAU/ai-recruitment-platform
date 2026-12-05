@@ -4,6 +4,7 @@ import {
   createApplicationReviewLink,
   getApplicationReviewLinks,
   revokeApplicationReviewLink,
+  sendApplicationReviewLink,
 } from '@/entities/application/application'
 import { interviewKeys } from '@/entities/messaging/interview'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
@@ -18,7 +19,6 @@ export default function useReviewLinks(publicId, { enabled }) {
     queryFn: () => getApplicationReviewLinks(publicId),
     enabled: enabled && Boolean(publicId),
   })
-  // Người chấm hiện ở chi tiết Sàng lọc và chi tiết từng vòng: làm mới cả hai.
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey })
     queryClient.invalidateQueries({ queryKey: applicationKeys.reviews(publicId) })
@@ -36,5 +36,9 @@ export default function useReviewLinks(publicId, { enabled }) {
     },
     onError: (error) => toast.error(getApiErrorMessage(error, m.employer_workspace_share_revoke_error())),
   })
-  return { linksQuery, createMutation, revokeMutation }
+  const sendMutation = useMutation({
+    mutationFn: (linkId) => sendApplicationReviewLink(publicId, linkId),
+    onSuccess: refresh,
+  })
+  return { linksQuery, createMutation, revokeMutation, sendMutation }
 }

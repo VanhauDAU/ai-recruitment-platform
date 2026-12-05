@@ -6,7 +6,6 @@ import { Button, Dialog, FormField, Input } from '@/shared/ui/core'
 
 const FORM_ID = 'announcement-name-form'
 
-/** Đổi tên vận hành hoặc nhân bản thông báo (cả hai chỉ cần một tên mới). */
 export default function AnnouncementNameModal({ initialValue = '', mode, onClose, onSubmit, open, pending }) {
   const form = useAppForm({ defaultValues: { internal_name: initialValue } })
   const { reset } = form

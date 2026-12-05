@@ -15,8 +15,6 @@ export default function AuthLayout() {
   const isAdmin = getCurrentPortal() === 'admin'
   const navigate = useNavigate()
 
-  // Về trang trước trong app (AuthGuard dùng replace nên không vòng lại trang cần
-  // đăng nhập); vào thẳng từ ngoài thì về trang chủ.
   function goBack() {
     if ((window.history.state?.idx ?? 0) > 0) navigate(-1)
     else navigate('/', { replace: true })

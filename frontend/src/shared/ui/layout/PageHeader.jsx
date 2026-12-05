@@ -5,11 +5,6 @@ import Button, { IconButton, LinkButton } from '@/shared/ui/core/Button'
 import Popover from '@/shared/ui/core/Popover'
 import './layout.css'
 
-/**
- * Đầu trang do chính page điền: `back` (đường dẫn) hoặc `onBack` (vd. `useSmartBack`) cho nút
- * quay lại, tiêu đề (h1), `help` (danh sách câu giải thích trang, mở bằng nút "?" cạnh tiêu đề),
- * `badge` cạnh tiêu đề, mô tả, `meta` (dòng phụ), `actions` (nút chính đặt cuối).
- */
 export default function PageHeader({ title, description, back, onBack, backLabel = m.ui_back(), help, badge, meta, actions, className }) {
   return (
     <header className={cx('ds-page-header', className)}>
@@ -39,7 +34,6 @@ export default function PageHeader({ title, description, back, onBack, backLabel
   )
 }
 
-// Popover thay Tooltip: giải thích dài, cần bấm/chạm được trên mobile.
 function PageHelp({ items }) {
   return (
     <Popover

@@ -24,7 +24,6 @@ const VERIFICATION_OPTIONS = [
   { value: '', label: m.admin_company_list_verification_all() },
   ...Object.entries(RECRUITER_VERIFICATION).map(([value, { label }]) => ({ value, label })),
 ]
-// Ô tóm tắt đầu tiên và chip cùng lọc theo `has_owner`; hai ô còn lại mở tab hàng chờ.
 const OWNER_CHIPS = [
   { value: 'false', label: m.admin_company_list_chip_no_owner() },
   { value: 'ineligible', label: m.admin_company_list_chip_ineligible() },
@@ -72,7 +71,6 @@ export default function AdminCompanyDirectory({ onOpenTab }) {
       loading={query.isPending}
       onRowClick={openCompany}
       ordering={ordering}
-      // Bỏ sắp xếp thì về mặc định; đang ở mặc định thì đảo chiều để cột thời điểm vẫn sắp tăng được.
       onOrderingChange={(next) => list.setOrdering(next === DEFAULT_ORDERING ? '' : next || (ordering === DEFAULT_ORDERING ? 'updated_at' : ''))}
       caption={m.admin_company_list_tab_directory()}
       className={query.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}

@@ -26,7 +26,6 @@ class EmployerJobVisibilityHoldSerializer(serializers.Serializer):
     held_at = serializers.DateTimeField(allow_null=True)
     reason_code = serializers.CharField(allow_blank=True)
     reason_label = serializers.CharField(allow_blank=True)
-    # Changes requested: the owner edits, then resubmits for review.
     editable = serializers.BooleanField()
     resubmitted_at = serializers.DateTimeField(allow_null=True)
     request_note = serializers.CharField(allow_blank=True)
@@ -51,7 +50,7 @@ class EmployerJobVisibilityHoldMixin(serializers.Serializer):
 
     @extend_schema_field(serializers.ChoiceField(choices=JobState.choices))
     def get_effective_state(self, obj):
-        job_visibility_issues(obj)  # loads the state when the queryset did not
+        job_visibility_issues(obj)
         return obj.effective_state
 
     @extend_schema_field(EmployerJobVisibilityIssueSerializer(many=True))

@@ -20,8 +20,7 @@
 }
 
 .auth-mascot-stage__robot {
-  /* Nâng robot nhưng nới phần crop để thân vẫn chạm mép card, không lộ khe. */
-  clip-path: inset(0 0 38% 0);
+    clip-path: inset(0 0 38% 0);
   filter: drop-shadow(0 12px 14px rgb(15 23 42 / 0.12));
   inset: 0;
   position: absolute;

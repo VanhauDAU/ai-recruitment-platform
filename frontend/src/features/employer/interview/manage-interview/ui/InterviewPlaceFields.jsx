@@ -7,11 +7,10 @@ const ERROR_TEXT = {
   meetingUrl: { invalid: m.interview_form_meeting_url_invalid },
 }
 
-/** Hình thức (trực tiếp, trực tuyến, điện thoại) và địa điểm hoặc link họp đi kèm. */
 export default function InterviewPlaceFields({ values, errors, disabled = false, onChange }) {
   const errorOf = (key) => (errors[key] ? ERROR_TEXT[key][errors[key]]() : '')
   return (
-    <>
+    <div className="iv-form__place">
       <Field group label={m.interview_form_mode()} disabled={disabled}>
         <Segmented
           block
@@ -37,6 +36,6 @@ export default function InterviewPlaceFields({ values, errors, disabled = false,
           />
         </Field>
       )}
-    </>
+    </div>
   )
 }

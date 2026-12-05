@@ -1,5 +1,3 @@
-// Ngày trên trang lịch tính theo giờ máy người dùng (NTD ở Việt Nam); server lọc theo ngày
-// lịch Việt Nam nên hai bên trùng nhau với người dùng trong nước.
 const pad = (number) => String(number).padStart(2, '0')
 
 export const RANGES = ['today', 'week', 'month', 'next30']
@@ -21,12 +19,10 @@ export function addDays(date, days) {
   return next
 }
 
-/** Monday of the week of `date` (Vietnamese weeks start on Monday). */
 export function startOfWeek(date) {
   return addDays(new Date(date.getFullYear(), date.getMonth(), date.getDate()), -((date.getDay() + 6) % 7))
 }
 
-/** `{ from, to }` (inclusive days) of a list range; `custom` uses its own days. */
 export function listRange(range, { from, to, today = new Date() } = {}) {
   const day = new Date(today.getFullYear(), today.getMonth(), today.getDate())
   if (range === 'custom') {
@@ -43,7 +39,6 @@ export function listRange(range, { from, to, today = new Date() } = {}) {
   return { from: day, to: addDays(day, 29) }
 }
 
-/** `YYYY-MM` → first day of that month (current month when invalid). */
 export function parseMonth(value, today = new Date()) {
   const match = /^(\d{4})-(\d{2})$/.exec(value || '')
   if (!match) return new Date(today.getFullYear(), today.getMonth(), 1)
@@ -54,7 +49,6 @@ export function monthKey(date) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}`
 }
 
-/** The 5–6 full weeks (Monday → Sunday) that show `month`; each day knows if it is outside. */
 export function monthGrid(month) {
   const first = new Date(month.getFullYear(), month.getMonth(), 1)
   const last = new Date(month.getFullYear(), month.getMonth() + 1, 0)
@@ -67,7 +61,6 @@ export function monthGrid(month) {
   return days
 }
 
-/** Interviews grouped by local day, in time order: `[{ key, date, items }]`. */
 export function groupByDay(interviews = []) {
   const groups = new Map()
   for (const interview of [...interviews].sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at))) {

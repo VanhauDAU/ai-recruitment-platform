@@ -17,10 +17,8 @@ import { CountBadge, EmptyState, IconButton, Popover, QueryState, SkeletonText, 
 import { useEmployerNotificationRealtime } from '../model/use-employer-notification-realtime'
 import './notification-bell.css'
 
-// Dự phòng khi socket đóng (mạng chặn WebSocket, server realtime bảo trì).
 const FALLBACK_POLL_MS = 60_000
 
-/** Chuông của workspace NTD: số chưa đọc luôn cập nhật, 5 thông báo mới nhất tải khi mở. */
 export default function EmployerNotificationBell() {
   const queryClient = useQueryClient()
   const live = useRealtimeOpen()

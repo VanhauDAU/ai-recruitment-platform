@@ -45,14 +45,14 @@ def main():
     model.load_state_dict({
         key: (1 - options.alpha) * value + options.alpha * tuned[key] if value.dtype.is_floating_point else tuned[key]
         for key, value in base.items()
-    })  # fmt: skip
+    })
     model.max_seq_length = 512
     target = folder / options.version
     target.mkdir(parents=True, exist_ok=True)
     model.save(str(target))
     short = {'multilingual-e5-base': 'e5-base'}.get(options.name, options.name)
     tuned_card = json.loads((folder / options.tuned / 'model_card.json').read_text(encoding='utf-8'))
-    commit = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True, cwd=REPO_ROOT).stdout.strip()  # fmt: skip
+    commit = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True, cwd=REPO_ROOT).stdout.strip()
     card = {
         'model_version': f'{short}-{options.version}',
         'base_model': tuned_card.get('base_model'),

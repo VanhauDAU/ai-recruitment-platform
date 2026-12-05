@@ -2,11 +2,6 @@ import { useEffect, useRef } from 'react'
 import { formatDateTime } from '@/shared/lib/date-time'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 
-/**
- * Bản cục bộ của trình soạn: mỗi lần người dùng gõ (watch `type === 'change'`, reset thì không) gọi
- * `onEdit` và ghi localStorage sau 400 ms; mở lại đúng phiên bản (`revisionToken`) thì hỏi khôi phục.
- * Đóng hộp hỏi vẫn giữ bản cục bộ; `clear()` xóa khi đã lưu lên máy chủ.
- */
 export function useLocalDraft({ form, enabled, storageKey, revisionToken, onEdit }) {
   const { confirmationModal, requestConfirmation } = useConfirmAction()
   const timer = useRef(null)

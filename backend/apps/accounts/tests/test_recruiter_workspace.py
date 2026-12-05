@@ -213,7 +213,6 @@ class AccountActivityTimelineTests(TestCase):
             target_public_id=self.user.public_id,
             payload={'reason': 'Nghi lộ mật khẩu', 'revoked_session_count': 2},
         )
-        # Status audit rows duplicate the transition table and must not show twice.
         AdminAccessAuditLog.objects.create(
             actor=self.admin,
             source='api',
@@ -247,7 +246,6 @@ class AccountActivityTimelineTests(TestCase):
             dedupe_key='app-1',
             summary='Có hồ sơ mới cho tin Kế toán',
         )
-        # Covered by the verification event table → skipped.
         EmployerActivity.objects.create(
             recipient=self.user,
             event_type='verification_approved',

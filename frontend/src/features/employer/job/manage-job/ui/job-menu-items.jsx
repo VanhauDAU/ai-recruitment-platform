@@ -7,7 +7,6 @@ import {
 } from '@/entities/job/job'
 import { m } from '@/shared/config/i18n'
 
-/** Mục "Sửa" theo trạng thái tin; null khi backend không cho sửa (bị giữ, đã đóng). */
 export function jobEditItem(job) {
   const to = employerJobPath(job.public_id, '/chinh-sua')
   if (isJobEditableUnderHold(job)) return { key: 'edit', label: m.employer_job_list_edit_as_requested(), icon: <PencilIcon />, to }
@@ -16,10 +15,6 @@ export function jobEditItem(job) {
   return { key: 'edit', label, icon: <PencilIcon />, to }
 }
 
-/**
- * Mục của Menu "…" cho một tin. `withLinks` thêm các liên kết (sửa, gia hạn, xem tin
- * công khai) khi nơi dùng chưa có nút riêng cho chúng; các lệnh đổi dữ liệu luôn có.
- */
 export function jobMenuItems(job, actions, { withLinks = true } = {}) {
   const publicUrl = publicJobUrl(job)
   const links = withLinks ? [

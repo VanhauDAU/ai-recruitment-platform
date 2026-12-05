@@ -399,7 +399,6 @@ class AccountManagementG3ApiTests(TestCase):
 
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(response.json()['status'], AdminInvitation.Status.REVOKED)
-        # Người chưa từng kích hoạt: tài khoản chờ bị xóa, chỉ còn dấu vết trong nhật ký.
         self.assertFalse(AdminInvitation.objects.filter(pk=invitation.pk).exists())
         self.assertFalse(User.objects.filter(pk=invitation.user_id).exists())
         log = AdminAccessAuditLog.objects.get(action='revoke_admin_invitation')
@@ -649,10 +648,6 @@ class AccountManagementG3DemoSeedTests(TestCase):
 
 @skipUnless(connection.features.has_select_for_update, 'Requires row-level locking support.')
 class AccountInvitationConcurrencyTests(TransactionTestCase):
-    # Keep the test database's data-migration snapshot consistent with the
-    # other row-locking TransactionTestCases in this app. A non-serialized
-    # flush between them recreates content types before Django restores its
-    # snapshot and causes duplicate fixtures in the following suite.
     serialized_rollback = True
     password = 'StrongPass123'
 

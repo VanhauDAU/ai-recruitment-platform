@@ -116,9 +116,13 @@ def _latest_role(experience_items):
     """Chức danh của việc đang làm, hoặc việc kết thúc gần nhất."""
     latest = max(
         experience_items,
-        key=lambda item: (not item['end_date'], str(item['end_date'] or ''), str(item['start_date'] or '')),
+        key=lambda item: (
+            not item['end_date'],
+            str(item['end_date'] or ''),
+            str(item['start_date'] or ''),
+        ),
         default=None,
-    )  # fmt: skip
+    )
     return latest['role'] if latest else ''
 
 
@@ -163,8 +167,6 @@ def cv_profile(content_json, catalog, *, today=None):
     ]
     entries += [('languages', line) for line in language_lines]
 
-    # Không có mục kinh nghiệm nào là CV ghi rõ chưa đi làm (0 tháng); có mục mà
-    # không có ngày thì không xác định được (None).
     has_dates = any(item['start_date'] for item in experience_items)
     if not experience_items:
         months, basis = 0, 'no_experience'
@@ -176,7 +178,6 @@ def cv_profile(content_json, catalog, *, today=None):
         '\n'.join(education_lines)
     )
     role = _latest_role(experience_items)
-    # Chức danh là phép so mạnh nhất với tiêu đề tin (xem scoring/semantic.py).
     if headline or role:
         entries.insert(0, ('title', headline or role))
     chunks = make_chunks(entries, MAX_CV_CHUNKS)
@@ -188,7 +189,6 @@ def cv_profile(content_json, catalog, *, today=None):
         skills=cv_skills(
             catalog,
             declared_names=declared,
-            # Mục ngoại ngữ không phải bằng chứng kỹ năng ("Tiếng Anh: Giao tiếp").
             sentences=[text for section, text in entries if section not in ('skills', 'languages')],
         ),
         experience={

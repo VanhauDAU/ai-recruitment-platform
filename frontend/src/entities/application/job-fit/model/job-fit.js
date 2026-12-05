@@ -1,9 +1,5 @@
-// Từ vựng của mức phù hợp CV–tin, dùng chung cho ứng viên ("Xem độ phù hợp") và nhà
-// tuyển dụng (xếp hạng hồ sơ). Khóa khớp `result_json` của backend
-// (apps/matching/services/scoring): mọi con số lấy từ kết quả, ở đây chỉ có nhãn.
 import { m } from '@/shared/config/i18n'
 
-// Bốn mức theo điểm tổng; `from` là điểm thấp nhất của mức.
 export const FIT_BANDS = [
   { key: 'low', from: 0, label: () => m.fit_level_low() },
   { key: 'medium', from: 50, label: () => m.fit_level_medium() },
@@ -25,7 +21,6 @@ const CRITERIA = {
   education: () => m.fit_criterion_education(),
   position_level: () => m.fit_criterion_position_level(),
   languages: () => m.fit_criterion_languages(),
-  // Chỉ còn trong kết quả cũ (`hybrid-v1`).
   location: () => m.fit_criterion_location(),
 }
 
@@ -141,11 +136,6 @@ function languagesSummary(detail) {
   return m.fit_summary_languages_missing({ languages: names })
 }
 
-/**
- * Kỹ năng còn thiếu, gộp các kỹ năng thay thế nhau thành một mục. Tin viết "một trong:
- * Golang, Node.js, PHP" thì cả nhóm chỉ là một yêu cầu; backend gắn cùng số `group` cho
- * các kỹ năng trong nhóm.
- */
 export function groupMissingSkills(missing = []) {
   const groups = new Map()
   for (const skill of missing) {
@@ -158,15 +148,10 @@ export function groupMissingSkills(missing = []) {
   return [...groups.values()]
 }
 
-/**
- * Câu tóm tắt một tiêu chí, dựng từ `component.detail` để dịch được. Dành cho nhà
- * tuyển dụng; kết quả của ứng viên có sẵn `summary` do backend viết.
- */
 export function criterionSummary(component) {
   const { key, status, detail = {} } = component
   if (status !== 'ok') return ''
   if (key === 'skills') {
-    // Đếm theo yêu cầu: một nhóm kỹ năng thay thế nhau là một yêu cầu (`detail.units`).
     const matched = detail.matched?.length || 0
     const units = detail.units || { met: matched, total: matched + (detail.missing?.length || 0) }
     return m.fit_summary_skills({ matched: units.met, total: units.total })

@@ -20,10 +20,6 @@ function Chip({ children }) {
   return <span className="company-job-card__chip">{children}</span>
 }
 
-/**
- * Thẻ tin trong trang công ty, cùng bố cục với thẻ ở danh sách việc làm (logo,
- * tên công ty, nhãn hệ thống). `pinned` gắn nhãn "Nổi bật" cho tin chủ trang ghim.
- */
 export default function CompanyJobCard({ job, pinned = false }) {
   const { isAuthenticated, user } = useSession()
   const { promptLogin } = useLoginPrompt()

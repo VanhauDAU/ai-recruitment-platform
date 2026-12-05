@@ -12,12 +12,6 @@ import { documentsNeedingAction } from './company-documents'
 
 const MEDIA_PURPOSE = 'employer_company_update'
 
-/**
- * Tạo công ty mới, hoặc gửi yêu cầu cập nhật công ty đang liên kết, rồi tải tệp vào đó. Mọi tệp
- * được mở phiên tải lên trước khi ghi để lỗi tệp không để lại yêu cầu dở dang. `proof` là
- * `{ reason, proofType, files: { business_registration?, authorization_letter?, identity_document? } }`
- * khi đổi thông tin pháp lý.
- */
 export async function saveCompany({ values, company, pendingRequest, uploads, proof }) {
   const normalized = normalizeCompanyValues(values)
   const isEdit = Boolean(company)

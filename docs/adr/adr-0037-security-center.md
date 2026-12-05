@@ -38,6 +38,13 @@ Lớp bảo vệ đã có khá đủ nhưng nằm rải rác và chỉ phản �
    Chuỗi không chống được việc xóa cả phần đuôi; mục tiêu là phát hiện sửa lén.
 5. **TOTP bắt buộc cho admin** (GĐ3), ứng viên và NTD không đổi. Production bắt buộc cấu hình
    Cloudflare Access, chỉ bỏ qua khi khai báo tường minh.
+
+   Cập nhật 05/12/2026: production đã bỏ Cloudflare Access (xóa application trên Zero
+   Trust, để trống `CLOUDFLARE_ACCESS_TEAM_DOMAIN`/`CLOUDFLARE_ACCESS_AUD`, đặt
+   `CLOUDFLARE_ACCESS_OPTIONAL=True`). Lý do: TOTP bắt buộc đã là lớp MFA của admin, còn
+   Access buộc thêm email từng quản trị viên mới vào policy nên lời mời không tự dùng
+   được. Còn lại: mật khẩu, TOTP, xác thực lại, giới hạn tần suất, quy tắc IP và cảnh
+   báo. Mã kiểm JWT (`apps/accounts/services/cf_access.py`) giữ nguyên để bật lại.
 6. **Cảnh báo** đi qua thông báo realtime trong app cho superuser và Telegram (chỉ mức cao).
 7. **Một mục sidebar "Bảo mật & dữ liệu"** (`/quan-tri/bao-mat/<mục>`), bên trong có menu mục như
    Cấu hình hệ thống: Giám sát (tổng quan, cảnh báo, phiên), Kiểm toán (nhật ký), Truy cập (quản trị

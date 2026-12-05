@@ -25,7 +25,6 @@ const FAILED_COPY = {
   cv_insufficient_content: () => m.employer_workspace_app_fit_failed_cv(),
   job_text_too_short: () => m.employer_workspace_app_fit_failed_job(),
 }
-// Màu theo mức: chỉ mức phù hợp trở lên dùng màu thương hiệu.
 const LEVEL_TONES = { very_high: 'text-brand-strong', high: 'text-brand-strong', medium: 'text-warning', low: 'text-fg-muted' }
 const REQUIREMENT = {
   met: { icon: CircleCheckIcon, className: 'text-success', label: () => m.employer_workspace_match_requirement_met() },
@@ -44,7 +43,6 @@ function Meter({ value, index = 0 }) {
 
 const RING_RADIUS = 42
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS
-/** Vòng điểm tổng: cung quét tới điểm kèm núm ở đầu cung, số ở giữa đếm lên cùng nhịp. */
 function ScoreRing({ score }) {
   const gradientId = `amx-${useId().replace(/[^\w-]/g, '')}`
   const still = prefersReducedMotion()
@@ -188,7 +186,6 @@ function Skills({ skills }) {
 }
 
 function Requirements({ requirements }) {
-  // Chỉ mục "Đạt" mới tính là đáp ứng; "Đạt một phần" đếm riêng để khớp biểu tượng từng dòng.
   const reached = requirements.filter((row) => row.status === 'met').length
   const partial = requirements.filter((row) => row.status === 'partial').length
   return (
@@ -237,11 +234,6 @@ function HowScored() {
   )
 }
 
-/**
- * Giải thích mức phù hợp của một hồ sơ: vòng điểm và kết luận, từng tiêu chí, kỹ năng có/thiếu
- * kèm câu trích CV, yêu cầu của tin đáp ứng tới đâu, và cách tính điểm. Bố cục theo bề ngang
- * vùng chứa (tab rộng của drawer hay Sheet hẹp). Đang phân tích thì hỏi lại mỗi 5 giây.
- */
 export default function ApplicationMatchDetail({ application }) {
   const matchQuery = useQuery({
     queryKey: applicationKeys.recruiterMatch(application.public_id),
@@ -263,10 +255,6 @@ export default function ApplicationMatchDetail({ application }) {
   return <ApplicationMatchView match={match} jobTitle={application.job_title} resetKey={application.public_id} />
 }
 
-/**
- * Phần hiển thị của Đánh giá AI từ dữ liệu `{status, analysed_at, error_code, result}` có sẵn
- * (drawer tự tải; trang link chấm nhận kèm dữ liệu trang). `resetKey` đổi thì chạy lại hiệu ứng.
- */
 export function ApplicationMatchView({ match, jobTitle, resetKey }) {
   if (match?.status !== 'ready' || !match.result) {
     const description = {

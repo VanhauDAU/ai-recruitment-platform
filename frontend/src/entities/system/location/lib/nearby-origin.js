@@ -1,6 +1,3 @@
-// Gốc tìm "Việc làm gần tôi" của phiên hiện tại: chỉ sessionStorage (không lưu
-// lên máy chủ, không đưa tọa độ GPS lên URL). Trang chi tiết tin đọc lại để hiện
-// "Cách bạn x km".
 const STORAGE_KEY = 'procv.nearby_origin'
 
 export function readNearbyOrigin() {
@@ -17,6 +14,5 @@ export function saveNearbyOrigin(origin) {
     if (origin) sessionStorage.setItem(STORAGE_KEY, JSON.stringify(origin))
     else sessionStorage.removeItem(STORAGE_KEY)
   } catch {
-    // Chế độ riêng tư chặn storage: gốc vẫn sống trong state của trang.
   }
 }

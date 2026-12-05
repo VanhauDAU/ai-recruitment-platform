@@ -22,13 +22,11 @@ import {
 } from '../model/category-tree'
 import CategoryDrawer from './CategoryDrawer'
 
-// Mục '' mang tên ô ("Loại") để bỏ lọc.
 const TYPE_OPTIONS = [
   { value: '', label: m.admin_catalog_col_type() },
   ...Object.entries(CATEGORY_TYPES).map(([value, type]) => ({ value, label: type.label() })),
 ]
 const FILTER_CLASS = 'min-w-36 flex-1 sm:flex-none sm:w-48'
-// Excel xuất cả cây đang lọc thành dòng phẳng; `parentName` ghép từ danh sách gốc.
 const EXPORT_COLUMNS = [
   { key: 'name', label: m.admin_catalog_col_name() },
   { key: 'name_en', label: m.admin_catalog_name_en() },
@@ -51,7 +49,6 @@ function Highlight({ text, term }) {
   )
 }
 
-/** Tab Ngành nghề: bảng cây ba cấp, tìm kiếm tự mở nhánh, ẩn/hiện có hoàn tác. */
 export default function CategoryCatalog() {
   const queryClient = useQueryClient()
   const [filters, setFilters] = useState({ search: '', type: '', status: 'all' })
@@ -188,7 +185,6 @@ export default function CategoryCatalog() {
               </Button>
             )}
             <Button variant="primary" icon={<PlusIcon aria-hidden />} onClick={() => setEditing({ parent: null })}>{m.admin_catalog_add_group()}</Button>
-            {/* Bộ lọc giữ trong state cục bộ nên không có liên kết chia sẻ. */}
             <DataActions
               rows={exportRows}
               columns={EXPORT_COLUMNS}

@@ -31,23 +31,18 @@ const BUBBLE_LAYOUT = [
 ]
 const BELT_HEIGHT = 246
 const BUBBLE_GAP = 34
-// Nửa dải chỉ cần rộng hơn màn hình lớn nhất; trước đây lặp cố định 12 lần nên với
-// 9 công ty là 216 logo, mỗi logo một animation và một lớp compositing.
 const MIN_HALF_STRIP_PX = 2560
 const AVERAGE_BUBBLE_PX = 105 + BUBBLE_GAP
 
 function seededRand(seed) {
-  // Simple deterministic pseudo-random: xorshift
   let x = (seed * 1664525 + 1013904223) & 0xffffffff
   return ((x >>> 0) / 0xffffffff)
 }
 
-// Dải logo nhà tuyển dụng trôi ngang toàn màn hình với hiệu ứng bồng bềnh.
 export default function EmployerLogoBelt({ employers, navigate }) {
   const beltRef = useRef(null)
   const hasEmployers = employers.length > 0
 
-  // Khuất màn hình thì dừng animation: không tốn khung hình khi người dùng gõ ở chỗ khác.
   useEffect(() => {
     const belt = beltRef.current
     if (!belt || typeof IntersectionObserver !== 'function') return undefined

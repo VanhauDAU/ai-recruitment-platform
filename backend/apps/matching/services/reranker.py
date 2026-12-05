@@ -57,7 +57,6 @@ class CrossEncoderReranker:
         from sentence_transformers.cross_encoder import CrossEncoder
 
         self.version = version
-        # Mô hình lưu đầu ra thô (logit); Sigmoid đổi thành xác suất như lúc huấn luyện.
         self._model = CrossEncoder(
             path,
             num_labels=1,

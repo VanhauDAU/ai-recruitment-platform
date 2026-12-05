@@ -1,4 +1,3 @@
-// Thứ tự server: 'field' tăng, '-field' giảm, '' mặc định. Bấm lần lượt tăng → giảm → bỏ.
 export function nextOrdering(ordering, field) {
   if (ordering === field) return `-${field}`
   if (ordering === `-${field}`) return ''

@@ -48,7 +48,6 @@ SAME_GROUP, SIMILAR, RANDOM = 5, 4, 4
 BATCH_DIR = DATA_DIR / 'calibration'
 POOL = LABELS_DIR / 'calibration_pool.json'
 LABELS = LABELING_DIR / 'calibration_labels.json'
-# Mục của CV không đưa cho người gán: như văn bản huấn luyện (`build_train_pairs.py`).
 DROPPED = ('activities', 'awards', 'interests')
 
 
@@ -91,7 +90,6 @@ def build():
             chosen[code] = 'random'
         order = sorted(chosen)
         rng.shuffle(order)
-        # Mã CV thật (TR-<tin>-<số>) lộ tin neo, nên phiếu dùng mã ẩn C01, C02…
         hidden = {code: f'C{number:02d}' for number, code in enumerate(order, start=1)}
         pool += [{'jd': job, 'cv': code, 'id': hidden[code], 'source': chosen[code]} for code in order]
         batch = {

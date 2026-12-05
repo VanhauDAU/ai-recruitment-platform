@@ -39,8 +39,6 @@ class KnowledgebaseQueryBudgetTests(APITestCase):
         self.client.force_authenticate(self.admin)
 
     def test_admin_article_list_query_count_is_flat(self):
-        # 1 COUNT pagination + 1 SELECT article/category/published revision +
-        # 1 batched prefetch cho toàn bộ revision/actor của trang.
         with self.assertNumQueries(ADMIN_KNOWLEDGE_ARTICLE_LIST_QUERY_BUDGET):
             response = self.client.get(
                 reverse('kb-admin-article-list'),

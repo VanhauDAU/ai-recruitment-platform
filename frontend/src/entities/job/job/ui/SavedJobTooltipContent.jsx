@@ -1,7 +1,6 @@
 import { Link } from 'react-router'
 import { m } from '@/shared/config/i18n'
 
-// Nội dung hướng dẫn dùng chung cho tooltip của các trái tim đã lưu.
 export default function SavedJobTooltipContent() {
   return (
     <div className="max-w-[260px] space-y-1 text-xs leading-relaxed">

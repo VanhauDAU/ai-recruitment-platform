@@ -13,13 +13,6 @@ const NO_FILES = {}
 const hasFiles = (files) => Boolean(files.logo || files.cover || files.gallery?.length)
 const keepValues = (values) => values
 
-/**
- * Một nhóm nội dung của trang công ty với form riêng: chỉ gửi các khoá của chính nhóm
- * đó. `direct` là lưu đăng ngay (hậu kiểm); không thì gửi duyệt. `toSubmission(values)`
- * trả `{ changes, files }`; `errorName(path)` dịch đường dẫn lỗi của API sang đường dẫn
- * trường của form (mặc định giữ nguyên); `afterSave(values)` là giá trị form sau khi lưu
- * (bỏ tệp đã tải lên). Lỗi không gắn được vào trường nào hiện ở đầu thẻ.
- */
 export default function ContentCard({
   card,
   title,

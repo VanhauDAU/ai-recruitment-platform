@@ -63,9 +63,6 @@ def _entry(source, rank, obj, *, occurred_at, category, event, title, actor, **e
     }
 
 
-# ---------------------------------------------------------------- sources ---
-
-
 def _sessions(user):
     return AuthSession.objects.filter(user=user)
 

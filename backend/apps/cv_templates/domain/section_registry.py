@@ -36,8 +36,6 @@ SECTION_REGISTRY = {
         SectionContract('activities', 'Hoạt động', allow_multiple=True),
         SectionContract('references', 'Người tham chiếu', allow_multiple=True),
         SectionContract('interests', 'Sở thích'),
-        # CVT-3. Mỗi item là một trường riêng của vị trí, định nghĩa được chụp
-        # vào document lúc tạo CV (apps/cv_templates/services/position_fields.py).
         SectionContract(
             'position_details',
             'Thông tin chuyên môn',
@@ -73,9 +71,6 @@ SECTION_REGISTRY = {
 }
 
 
-# Tên mục tiếng Anh và khung item trống, dùng khi hệ thống tự thêm một mục vào CV
-# (bộ mục của vị trí, CVT-4). Khung item khớp `defaultItem` ở frontend
-# (entities/cv/model/document.js) để editor hiện đúng các ô nhập.
 SECTION_TITLES_EN = {
     'summary': 'Career objective',
     'experience': 'Work experience',

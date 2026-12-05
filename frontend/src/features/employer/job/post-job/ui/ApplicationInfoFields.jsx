@@ -10,7 +10,6 @@ const FALLBACK_MAX_DEADLINE_DAYS = 90
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE = /^[+\d][\d\s().-]{7,29}$/
 
-/** Tạo nhanh một chiến dịch rồi chọn nó cho tin (không rời form). */
 function QuickCampaignDialog({ open, creating, onClose, onCreate }) {
   const [name, setName] = useState('')
   const [error, setError] = useState('')
@@ -53,6 +52,9 @@ function QuickCampaignDialog({ open, creating, onClose, onCreate }) {
   )
 }
 
+/** Chiến dịch còn nháp/hẹn giờ: đăng tin sẽ cho chiến dịch chạy từ hôm nay. */
+const STARTS_ON_PUBLISH = new Set(['draft', 'scheduled'])
+
 export default function ApplicationInfoFields({
   campaigns,
   creatingCampaign,
@@ -62,18 +64,15 @@ export default function ApplicationInfoFields({
   const { getValues, setValue, trigger } = useFormContext()
   const [quickCreateOpen, setQuickCreateOpen] = useState(false)
   const maxDays = Number.isInteger(maxDeadlineDays) && maxDeadlineDays > 0 ? maxDeadlineDays : FALLBACK_MAX_DEADLINE_DAYS
-  // Mốc ngày lúc mở form: hạn nộp từ hôm nay tới tối đa `maxDays` ngày sau.
   const [openedAt] = useState(() => new Date())
   const today = localDayKey(startOfDay(openedAt))
   const policyLatest = localDayKey(addDays(openedAt, maxDays))
-  // Chiến dịch đóng tin vào ngày kết thúc, nên hạn nộp không được vượt ngày đó.
   const campaignId = useWatch({ name: 'campaign' })
   const selectedCampaign = campaigns.find((item) => item.public_id === campaignId)
   const campaignEnd = selectedCampaign && !selectedCampaign.is_continuous ? selectedCampaign.target_date : null
   const capped = Boolean(campaignEnd && campaignEnd < policyLatest)
   const latest = capped ? campaignEnd : policyLatest
 
-  // Đổi chiến dịch thì soát lại hạn nộp đã chọn.
   useEffect(() => {
     if (getValues('deadline')) trigger('deadline')
   }, [campaignEnd, getValues, trigger])
@@ -115,7 +114,12 @@ export default function ApplicationInfoFields({
         </FormField>
       </div>
       <div className="flex flex-col gap-1.5">
-        <FormField name="campaign" label={m.employer_job_form_campaign()} optional>
+        <FormField
+          name="campaign"
+          label={m.employer_job_form_campaign()}
+          description={STARTS_ON_PUBLISH.has(selectedCampaign?.status) ? m.employer_job_form_campaign_starts_on_publish() : undefined}
+          optional
+        >
           <Combobox options={campaigns.map((item) => ({ value: item.public_id, label: item.name }))} placeholder={m.employer_job_form_campaign_placeholder()} />
         </FormField>
         <Button variant="link" size="sm" className="self-start" icon={<PlusIcon aria-hidden />} onClick={() => setQuickCreateOpen(true)}>

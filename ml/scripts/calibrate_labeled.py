@@ -50,7 +50,7 @@ def main():
         {'id': code, 'kind': 'cv', 'language': manifest[code]['language'],
          'data': {key: value for key, value in json.loads((TRAIN_CV_DIR / f'{code}.json').read_text(encoding='utf-8')).items() if key not in DROPPED_CV_SECTIONS}}
         for code in codes
-    ]  # fmt: skip
+    ]
     cvs, jobs = export_texts(items), job_texts()
 
     os.environ.setdefault('HF_HUB_OFFLINE', '1')
@@ -78,7 +78,7 @@ def main():
         float(job_titles[jobs[row['jd']]['title']] @ cv_titles[cvs[row['cv']]['title']])
         if jobs[row['jd']]['title'] and cvs[row['cv']].get('title') else np.nan
         for row in rows
-    ])  # fmt: skip
+    ])
 
     def marks(values):
         known = ~np.isnan(values)
@@ -119,7 +119,7 @@ def main():
     LABELS_DIR.joinpath(f'calibration_cosine_{options.version}.json').write_text(
         json.dumps([{'jd': row['jd'], 'cv': row['cv'], 'label': row['label'], 'document': float(d), 'title': None if np.isnan(t) else float(t)} for row, d, t in zip(rows, document, title, strict=True)]),
         encoding='utf-8',
-    )  # fmt: skip
+    )
     print('\n'.join(lines))
 
 

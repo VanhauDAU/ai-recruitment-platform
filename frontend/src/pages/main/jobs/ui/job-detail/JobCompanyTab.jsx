@@ -8,7 +8,6 @@ import useCompanyOtherJobs from '../../model/use-company-other-jobs'
 import { CompanyCard } from './JobDetailSidebar'
 import { SkeletonBlock } from '@/shared/ui/core'
 
-/** Tab "Công ty" trên mobile: thẻ công ty, giới thiệu, dải việc làm cùng công ty cuộn ngang. */
 export default function JobCompanyTab({ job, active }) {
   return (
     <>
@@ -74,7 +73,6 @@ function CompanyJobsRail({ job, enabled }) {
   )
 }
 
-// Thẻ thấp cho dải ngang: cùng công ty nên bỏ logo/tên công ty, chỉ còn tiêu đề, lương, nơi làm · kinh nghiệm.
 function CompanyJobMini({ job }) {
   const meta = [formatLocations(job), EXPERIENCE_YEARS_LABELS[job.experience_years]].filter(Boolean).join(' · ')
   return (

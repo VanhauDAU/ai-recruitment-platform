@@ -17,8 +17,6 @@ def release_follower_count(sender, instance, **kwargs):
     """
     if not CompanyFollow.objects.select_for_update().filter(pk=instance.pk).exists():
         return
-    # The floor keeps a follow row inserted outside the follow service from
-    # tripping the column's >= 0 check and aborting an account deletion.
     Company.objects.filter(pk=instance.company_id, follower_count__gt=0).update(
         follower_count=F('follower_count') - 1
     )

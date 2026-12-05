@@ -13,7 +13,6 @@ import ReasonField from '@/shared/ui/confirm-action/ReasonField'
 import useImpactConfirmation from '@/shared/ui/confirm-action/use-impact-confirmation'
 import { ACTION_COPY } from '../model/domain-review-options'
 
-/** Duyệt / từ chối / thu hồi xác minh tên miền: xem tác động đã ký rồi xác nhận kèm lý do. */
 export default function DomainReviewDialog({ review, onClose, onDone }) {
   const form = useAppForm({ defaultValues: { reason: '' } })
   const copy = ACTION_COPY[review?.action] || {}

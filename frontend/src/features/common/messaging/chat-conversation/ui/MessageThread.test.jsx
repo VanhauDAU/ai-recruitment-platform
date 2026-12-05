@@ -18,7 +18,6 @@ vi.mock('../model/use-mark-read', () => ({ useMarkRead: vi.fn() }))
 
 const conversation = { public_id: 'c1', can_send: true }
 
-// Khung chat cao 300px chứa 1000px nội dung; scrollTop gán được như trình duyệt.
 function fakeScrollBox(element) {
   let top = 0
   Object.defineProperty(element, 'scrollHeight', { configurable: true, value: 1000 })
@@ -71,7 +70,6 @@ describe('MessageThread on a phone keyboard', () => {
 
     thread.scrollTop = 700
     thread.dispatchEvent(new Event('scroll'))
-    // Bàn phím mở: khung còn 100px, scrollTop giữ nguyên nên còn hở 200px.
     Object.defineProperty(thread, 'clientHeight', { configurable: true, value: 100 })
     thread.dispatchEvent(new Event('scroll'))
     resize()

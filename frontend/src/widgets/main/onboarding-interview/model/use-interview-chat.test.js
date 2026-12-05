@@ -15,7 +15,6 @@ function start(result) {
   act(() => { result.current.start() })
 }
 
-/** Trả lời trọn năm lượt: lượt cuối (cho phép) không bắt buộc tick gì. */
 async function answerAll(result) {
   start(result)
   for (const patch of ANSWERS) {
@@ -23,7 +22,6 @@ async function answerAll(result) {
   }
 }
 
-/** Bước qua thời gian lưu tối thiểu bằng fake timer thay vì chờ 2,4s thật. */
 async function finishSaving() {
   await act(() => vi.advanceTimersByTimeAsync(MIN_SAVING_MS))
 }

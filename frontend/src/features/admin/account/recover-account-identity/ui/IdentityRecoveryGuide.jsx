@@ -10,10 +10,6 @@ function stepDotClass(index, done) {
   return 'border-line bg-surface text-fg-faint'
 }
 
-/**
- * Tiến trình khôi phục quyền truy cập: đổi email → gửi link đặt mật khẩu → người dùng tự hoàn tất.
- * Chỉ hiện khi đã bắt đầu (đã đổi email); gồm thanh 3 bước và đúng một việc tiếp theo cùng nút của nó.
- */
 export default function IdentityRecoveryGuide({
   account,
   emailCompleted = false,
@@ -27,7 +23,6 @@ export default function IdentityRecoveryGuide({
   const userCompleted = passwordResetSent
     && account.email_verified
     && account.has_usable_password
-  // Số bước đã xong: 0 chưa bắt đầu, 1 đã đổi email, 2 đã gửi link, 3 hoàn tất.
   const done = userCompleted ? 3 : (passwordResetSent ? 2 : (emailDone ? 1 : 0))
   if (done === 0) return null
 

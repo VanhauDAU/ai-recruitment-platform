@@ -1,5 +1,3 @@
-// Hình học nhỏ cho bản đồ/khoảng cách phía trình duyệt (ADR-0029). Máy chủ là
-// nguồn khoảng cách thật; đây chỉ để vẽ vòng bán kính và nhãn "Cách bạn".
 const EARTH_RADIUS_KM = 6371.0088
 const VN_BOUNDS = { south: 7, west: 102, north: 23.5, east: 117.9 }
 export const VIETNAM_CENTER = { latitude: 16.05, longitude: 106.2 }
@@ -12,7 +10,6 @@ export function isInVietnam(latitude, longitude) {
     && longitude >= VN_BOUNDS.west && longitude <= VN_BOUNDS.east
 }
 
-// ~110 m: đủ cho tìm việc, không gửi vị trí chính xác của người dùng đi đâu cả.
 export function roundCoordinate(value, decimals = 3) {
   const factor = 10 ** decimals
   return Math.round(value * factor) / factor
@@ -26,7 +23,6 @@ export function haversineKm(a, b) {
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(h)))
 }
 
-// "850 m" dưới 1 km, "3,4 km" từ 1 km (dấu thập phân theo locale).
 export function formatDistance(km, locale = 'vi-VN') {
   if (!Number.isFinite(km)) return ''
   if (km < 1) return `${Math.max(10, Math.round((km * 1000) / 10) * 10)} m`
@@ -34,7 +30,6 @@ export function formatDistance(km, locale = 'vi-VN') {
   return `${km.toLocaleString(locale, { maximumFractionDigits: digits, minimumFractionDigits: digits })} km`
 }
 
-// Đa giác xấp xỉ vòng tròn bán kính `radiusKm` (GeoJSON [lng, lat]).
 export function circlePolygon({ latitude, longitude }, radiusKm, steps = 72) {
   const angular = radiusKm / EARTH_RADIUS_KM
   const lat = toRad(latitude)

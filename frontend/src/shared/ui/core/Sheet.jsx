@@ -7,15 +7,6 @@ import { FieldContext } from './field-context'
 import './button.css'
 import './dialog.css'
 
-/**
- * Panel trượt (thay Drawer). `side`: `right` (mặc định) xem/sửa chi tiết mà không rời danh
- * sách; `left` cho menu điều hướng trên màn hẹp; `bottom` là tấm đáy cao theo nội dung (tối đa
- * 85dvh) có thanh kéo. `size` (chỉ trái/phải): sm 480, md 640, lg 880, `content` phủ vùng nội
- * dung của AppShell. `header` thay phần tiêu đề mặc định; `actions` nằm cạnh nút đóng; `flush`
- * bỏ padding thân; `bodyClassName` cho thân. Không tiêu đề thì truyền `label` làm tên truy cập.
- * `closable={false}` bỏ nút đóng. `closePlacement="start"` đặt nút đóng trước tiêu đề (dáng Drawer cũ ở cổng
- * ứng viên).
- */
 export default function Sheet({
   open,
   onClose,
@@ -83,5 +74,4 @@ export default function Sheet({
   )
 }
 
-/** Tiêu đề dùng trong `header` tùy biến, để Sheet vẫn có tên truy cập. */
 export const SheetTitle = BaseDialog.Title

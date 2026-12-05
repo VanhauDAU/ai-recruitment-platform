@@ -146,7 +146,6 @@ class CanonicalCvDocumentTests(TestCase):
             any(key.endswith('description.content') for key in context.exception.message_dict)
         )
 
-        # Căn lề thuộc về đoạn, không phải từng run chữ.
         content['inline_text_styles'] = {}
         content['sections'][0]['items'][0]['description']['content'][0] = {
             'type': 'paragraph',

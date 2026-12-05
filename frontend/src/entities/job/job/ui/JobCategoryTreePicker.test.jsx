@@ -36,8 +36,6 @@ describe('JobCategoryTreePicker', () => {
     await user.click(screen.getByRole('button', { name: 'Chọn vị trí chuyên môn Backend Developer' }))
     await user.click(screen.getByRole('button', { name: 'Chọn ngành nghề' }))
 
-    // This fixture has one profession branch, so selecting both leaves reduces
-    // all the way to the root group ID.
     expect(onChange).toHaveBeenCalledWith([1])
   })
 

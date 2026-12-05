@@ -11,15 +11,6 @@ import { RoundReviewDialog } from './lazy-dialogs'
 
 const RoundReviewsDialog = lazy(() => import('./RoundReviewsDialog'))
 
-/**
- * Nút đánh giá của một vòng theo cờ `actions` server trả: "Kết thúc & đánh giá" khi
- * buổi đang diễn ra, "Đánh giá"/"Sửa đánh giá" từ giờ bắt đầu (chấm ngay trong buổi),
- * "Mời đánh giá" cho người tổ chức. Trả về các nút rời để đặt chung hàng với thao tác lịch hẹn.
- * `autoReview` mở phiếu ngay (đến từ thông báo "mời bạn đánh giá").
- * `renderInvite(onClose, onSent)`: hộp thoại "Mời đánh giá" chung của hồ sơ (chọn sẵn vòng
- * này), do nơi dùng ghép vào vì nó thuộc feature khác; không truyền thì ẩn nút. Mời xong cho
- * vòng này thì mở luôn chi tiết đánh giá của vòng.
- */
 export default function RoundReviewActions({ interview, roundLabel, candidateName = '', autoReview = false, renderInvite }) {
   const actions = interview.actions || {}
   const refresh = useRefreshRound(interview)

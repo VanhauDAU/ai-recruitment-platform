@@ -10,7 +10,6 @@ from common.metrics import record_metric
 
 from ...models import CandidateJobDigest, CandidateJobEmailReceipt
 
-# Mức giữ lâu nhất; admin chỉ rút ngắn được (SiteSetting digest_history_retention_days).
 DIGEST_HISTORY_RETENTION_DAYS = 90
 
 

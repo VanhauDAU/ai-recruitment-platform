@@ -1,4 +1,3 @@
-/* Chuông thông báo trên thanh trên của workspace NTD. */
 .nb-trigger { position: relative; }
 .nb-trigger__count { position: absolute; top: 2px; right: 2px; pointer-events: none; }
 .nb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--ds-line); font-size: 14px; }

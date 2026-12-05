@@ -23,7 +23,7 @@ class LocationListView(generics.ListAPIView):
 
     serializer_class = LocationLookupSerializer
     permission_classes = [permissions.AllowAny]
-    pagination_class = None  # bounded lookup — selector đã cap kết quả
+    pagination_class = None
 
     def get_queryset(self):
         return location_lookup_queryset(self.request.query_params)

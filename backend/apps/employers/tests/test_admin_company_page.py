@@ -43,7 +43,6 @@ class AdminCompanyPublicPageTests(APITestCase):
     def test_permission_matrix(self):
         employer = make_employer('page-outsider@example.com')
         cases = [
-            # (user, GET public-page, POST policy-hold)
             (None, 401, 401),
             (employer, 403, 403),
             (make_admin('page-staff@example.com'), 200, 200),
@@ -98,7 +97,6 @@ class AdminCompanyPublicPageTests(APITestCase):
         self.assertEqual(hold['reason'], HOLD_REASON)
         self.assertEqual(hold['actor_name'], 'Quản trị Trang')
         self.assertIsNotNone(hold['at'])
-        # The moderator still previews what was hidden.
         self.assertEqual(response.data['profile']['identity']['display_name'], 'Alpha Tech')
         self.assertIs(response.data['profile']['indexable'], False)
 

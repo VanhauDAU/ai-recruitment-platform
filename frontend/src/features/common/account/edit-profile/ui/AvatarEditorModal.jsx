@@ -20,12 +20,7 @@ const CORNERS = [
   { key: 'br', sx: 1, sy: 1, className: `${HANDLE} -bottom-1.5 -right-1.5 cursor-nwse-resize` },
 ]
 
-/**
- * "Chỉnh sửa ảnh đại diện": chọn ảnh → kéo/đổi cỡ khung vuông trên ảnh gốc →
- * "Xong" mới cắt và tải lên (hoặc xoá ảnh). "Đóng lại" bỏ mọi thay đổi.
- */
 export default function AvatarEditorModal({ open, onClose }) {
-  // Dialog chỉ dựng nội dung khi mở nên mỗi lần mở lại bắt đầu từ trạng thái sạch.
   return (
     <Dialog open={open} onClose={onClose} size="lg" className="ds-native" title={m.account_avatar_title()}>
       <AvatarEditor onClose={onClose} />
@@ -164,7 +159,6 @@ function AvatarEditor({ onClose }) {
   )
 }
 
-// Ảnh gốc co theo khung 300px; vùng cắt đặt bằng % nên luôn vuông trên màn hình.
 function CropStage({ source, crop, onChange }) {
   const stageRef = useRef(null)
   const gestureRef = useRef(null)

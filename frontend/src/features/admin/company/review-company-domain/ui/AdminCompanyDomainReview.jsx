@@ -23,13 +23,11 @@ import DomainReviewDialog from './DomainReviewDialog'
 const PAGE_SIZE = 20
 const EMPTY_FILTERS = { status: '', method: '', search: '', page: 1 }
 
-// Ô "Tất cả" hoặc ô có bộ lọc trùng trạng thái + phương thức đang chọn.
 function activeTile(filters) {
   if (!filters.status && !filters.method) return 'all'
   return SUMMARY_TILES.find((tile) => tile.filter.status === filters.status && tile.filter.method === filters.method)?.key || ''
 }
 
-/** Hàng chờ xác minh tên miền công ty: tự làm mới khi không có realtime, duyệt/từ chối/thu hồi. */
 export default function AdminCompanyDomainReview() {
   const queryClient = useQueryClient()
   const [filters, setFilters] = useState(EMPTY_FILTERS)
@@ -99,7 +97,6 @@ export default function AdminCompanyDomainReview() {
             />
           )}
           end={(
-            // Bộ lọc giữ trong state cục bộ nên không có liên kết chia sẻ.
             <DataActions
               rows={claimsQuery.data?.results || []}
               columns={DOMAIN_CLAIM_EXPORT_COLUMNS}

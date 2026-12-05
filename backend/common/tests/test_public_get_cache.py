@@ -63,7 +63,6 @@ class CachePublicGetTests(SimpleTestCase):
         self.assertEqual(CountingView.calls, 2)
 
     def test_cache_backends_whose_set_returns_true_do_not_replace_the_response(self):
-        # django-redis (dev, production) returns True from set(); LocMem returns None.
         locmem_set = caching.cache.set
         with patch.object(
             caching.cache, 'set', side_effect=lambda *a, **kw: locmem_set(*a, **kw) or True

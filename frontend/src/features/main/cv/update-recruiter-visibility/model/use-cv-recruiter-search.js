@@ -10,7 +10,6 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
 
-// CV khác của ứng viên đang bật tìm kiếm, đọc từ các danh sách CV đã tải.
 function otherSearchableCv(queryClient, cv) {
   return queryClient
     .getQueriesData({ queryKey: cvKeys.mine })
@@ -18,17 +17,12 @@ function otherSearchableCv(queryClient, cv) {
     .find((item) => item.recruiter_searchable && item.public_id !== cv.public_id)
 }
 
-/**
- * Bật/tắt cho NTD tìm thấy một CV; lần bật đầu tiên xin đồng ý ở mức hồ sơ. Mỗi ứng
- * viên chỉ có một CV được bật: bật CV này thì máy chủ tắt CV đang bật trước đó.
- */
 export function useCvRecruiterSearch(cv, { source = 'cv_library' } = {}) {
   const queryClient = useQueryClient()
   const [enabled, setEnabled] = useState(Boolean(cv?.recruiter_searchable))
   const [updating, setUpdating] = useState(false)
   const [consentOpen, setConsentOpen] = useState(false)
   const consent = useQuery({ queryKey: candidatePreferenceKeys.recruiterVisibility, queryFn: getRecruiterVisibility, staleTime: 60_000 })
-  // Popup "Quản lý danh sách" có thể đổi cờ này ở nơi khác: cờ trên CV đổi thì theo cờ mới.
   const searchable = Boolean(cv?.recruiter_searchable)
   const [syncedSearchable, setSyncedSearchable] = useState(searchable)
   if (syncedSearchable !== searchable) {

@@ -22,7 +22,7 @@ from django.utils.translation import gettext_lazy as _lazy
 
 from apps.cvs.models import CvAccessLog
 from apps.cvs.services import record_application_snapshot_access
-from apps.employers.models import EmployerNotification, company_colleagues
+from apps.employers.models import EmployerNotification
 from apps.employers.selectors import email_company_card
 from apps.employers.services import emit_employer_event
 from apps.sitecontent.selectors import (
@@ -33,6 +33,7 @@ from apps.sitecontent.selectors import (
 )
 from common.email import EmailPriority, send_html_email
 from common.i18n import recipient_language
+from common.ics import calendar_event
 from common.portal_paths import employer_app_path, employer_marketing_path, employer_marketing_url
 from common.vietnam_time import vietnam_now
 
@@ -41,22 +42,13 @@ from .locking import lock_recruiter_application
 from .policy import review_link_max_days
 
 logger = logging.getLogger(__name__)
-# Link ngắn: tuyendung.procv.site/d/<12 ký tự>. Link cũ /danh-gia-ho-so/<43 ký tự> vẫn mở được.
 REVIEW_PAGE_PATH = employer_marketing_path('/d')
-# Thông báo của đồng nghiệp nhận link mở trang lịch, trang này đổi sang link chấm.
-RECIPIENT_LINK_PATH = employer_app_path('/lich-phong-van')
 SHORT_TOKEN_LENGTH = 12
 _BASE62 = string.digits + string.ascii_letters
-# Một lần mời tối đa chừng này đồng nghiệp.
-MAX_COLLEAGUES_PER_INVITE = 10
-# Một lần mời tối đa chừng này người ngoài (mỗi người một link).
 MAX_OUTSIDERS_PER_INVITE = 10
-# Mỗi link được nhắc (tự động hoặc bấm "Nhắc") tối đa một lần trong khoảng này.
 REMIND_COOLDOWN = timedelta(hours=24)
-# Link chấm một vòng phỏng vấn còn dùng được chừng này ngày sau giờ kết thúc dự kiến.
 ROUND_LINK_DAYS_AFTER_END = 7
 
-# Một vòng phỏng vấn có tối đa ngần này link chấm còn hiệu lực.
 MAX_ROUND_LINKS = 10
 
 
@@ -161,38 +153,36 @@ def create_review_link(
     expires_in_days=7,
     interview=None,
     email='',
-    recipient=None,
     notify=True,
 ):
     """Return ``(link, raw_token, created)``; the raw token is never persisted.
 
     ``interview``: a round of this application (organizer only, checked by the caller's
     queryset): the link scores that round and lasts until a week after it ends.
-    ``recipient``: a colleague; an active link for the same target is returned again
-    instead of a second one, and the colleague is told in ProCV as well as by email.
-    ``email``: the link is emailed to the reviewer once the transaction commits.
-    ``notify=False``: no email or notice now (links put in an exported schedule file).
+    One person, one link per target: an active link with the same email (case-insensitive)
+    is returned again, unsent (``created=False``), instead of a second one.
+    ``email``: the link is emailed to the reviewer once the transaction commits; for a round
+    the candidate has not accepted yet the email waits (``pending_email``) until they do.
+    ``notify=False``: no email at all (links put in an exported schedule file).
     """
-    if recipient is not None:
-        existing = active_review_links(
-            application=application, interview=interview, recipient=recipient
-        ).first()
-        if existing is not None:
-            return existing, link_token(existing), False
+    email = (email or '').strip().lower()
+    existing = (
+        active_review_links(application=application, interview=interview, email=email).first()
+        if email
+        else None
+    )
+    if existing is not None and existing.token_nonce:
+        return existing, link_token(existing), False
     if interview is not None:
         _check_round(application, interview)
     nonce = secrets.token_urlsafe(24)
     raw_token = _derived_token(nonce)
-    if recipient is not None:
-        reviewer_name = recipient.full_name or recipient.email
-        email = recipient.email
     link = ApplicationReviewLink.objects.create(
         application=application,
         interview=interview,
         created_by=actor,
-        recipient=recipient,
         reviewer_name=reviewer_name.strip()[:120],
-        email=(email or '').strip().lower(),
+        email=email,
         message=message.strip(),
         token_hash=_token_hash(raw_token),
         token_nonce=nonce,
@@ -203,55 +193,37 @@ def create_review_link(
         ),
     )
     if notify and link.email:
-        enqueue_review_link_email(link)
-    if notify and recipient is not None:
-        notify_link_recipient(link, kind='invited', actor=actor)
+        if interview is not None and interview.status != 'accepted':
+            ApplicationReviewLink.objects.filter(pk=link.pk).update(pending_email='invited')
+            link.pending_email = 'invited'
+        else:
+            enqueue_review_link_email(link)
     return link, raw_token, True
 
 
-def _invited_colleagues(actor, public_ids, interview):
-    ids = [value for value in dict.fromkeys(public_ids or []) if value]
-    if len(ids) > MAX_COLLEAGUES_PER_INVITE:
-        raise ReviewLinkRejected(
-            _('Mỗi lần mời tối đa %(count)s đồng nghiệp.') % {'count': MAX_COLLEAGUES_PER_INVITE}
-        )
-    users = list(company_colleagues(actor).filter(public_id__in=ids))
-    if len(users) != len(ids):
-        raise ReviewLinkRejected(_('Chỉ mời được đồng nghiệp đang hoạt động trong công ty.'))
-    if interview is not None:
-        joined = {user.pk for user in interview.interviewers.all()}
-        attending = [user for user in users if user.pk in joined]
-        if attending:
-            raise ReviewLinkRejected(
-                _('%(name)s là người phỏng vấn vòng này và chấm ngay trong ProCV.')
-                % {'name': attending[0].full_name or attending[0].email}
-            )
-    return users
+def release_pending_review_emails(interview):
+    """Ứng viên vừa chốt giờ: gửi các email mời/đổi giờ đang chờ của vòng này."""
+    links = list(active_review_links(interview=interview).exclude(pending_email=''))
+    ApplicationReviewLink.objects.filter(pk__in=[link.pk for link in links]).update(
+        pending_email=''
+    )
+    for link in links:
+        enqueue_review_link_email(link, kind=link.pending_email)
 
 
-def _outside_colleague(application, actor, outside):
-    """``public_id`` của đồng nghiệp có email người ngoài vừa nhập (nếu có).
-
-    Mời qua email như người ngoài thì đồng nghiệp không nhận thông báo trong ProCV, không
-    được dùng lại link còn hạn, và người phỏng vấn của vòng lọt qua kiểm tra. Email của
-    ứng viên bị từ chối: ứng viên không đọc phiếu chấm hồ sơ của chính mình.
-    """
-    email = ((outside or {}).get('email') or '').strip()
+def _check_reviewer_email(application, actor, email):
+    """Ứng viên không đọc phiếu chấm hồ sơ của chính mình; HR phụ trách chấm ngay trong ProCV."""
+    email = (email or '').strip().lower()
     if not email:
-        return None
-    candidate = application.candidate
-    if email.lower() in {
-        (value or '').lower() for value in (candidate.email, application.contact_email)
+        return
+    if email in {
+        (value or '').lower() for value in (application.candidate.email, application.contact_email)
     }:
         raise ReviewLinkRejected(
             _('Email này là của ứng viên, không mời ứng viên đánh giá chính mình.')
         )
-    return (
-        company_colleagues(actor)
-        .filter(email__iexact=email)
-        .values_list('public_id', flat=True)
-        .first()
-    )
+    if email == (actor.email or '').lower():
+        raise ReviewLinkRejected(_('Đây là email của bạn: bạn chấm ngay trong ProCV.'))
 
 
 @transaction.atomic
@@ -259,51 +231,39 @@ def invite_reviewers(
     application,
     *,
     actor,
-    colleagues=(),
     outsiders=(),
     interview=None,
     message='',
     expires_in_days=7,
+    notify=True,
 ):
-    """Một lần mời: đồng nghiệp (``public_id``) và/hoặc người ngoài (``[{name, email}]``).
-
-    Trả ``[(link, raw_token, created)]``; đồng nghiệp đã có link còn hiệu lực cho cùng mục
-    tiêu thì nhận lại link đó (không gửi thông báo lần nữa). Người ngoài mang email của
-    một đồng nghiệp được mời như đồng nghiệp đó.
+    """Một lần mời người chấm qua link (``[{name, email}]``), đồng nghiệp hay người ngoài
+    đều như nhau. Trả ``[(link, raw_token, created)]``; email đã có link còn hiệu lực cho
+    cùng mục tiêu thì nhận lại link đó, không gửi lần nữa.
     """
-    colleagues = list(colleagues or [])
-    others = []
-    for outside in outsiders or ():
-        colleague = _outside_colleague(application, actor, outside)
-        if colleague:
-            colleagues.append(colleague)
-        else:
-            others.append(outside)
-    if not colleagues and not others:
+    outsiders = list(outsiders or ())
+    if not outsiders:
         raise ReviewLinkRejected(_('Hãy chọn người nhận.'))
-    shared = {
-        'actor': actor,
-        'interview': interview,
-        'message': message,
-        'expires_in_days': expires_in_days,
-    }
-    results = [
-        create_review_link(application, recipient=user, **shared)
-        for user in _invited_colleagues(actor, colleagues, interview)
-    ]
-    results += [
+    for outside in outsiders:
+        _check_reviewer_email(application, actor, outside.get('email'))
+    return [
         create_review_link(
-            application, reviewer_name=outside['name'], email=outside.get('email', ''), **shared
+            application,
+            actor=actor,
+            reviewer_name=outside['name'],
+            email=outside.get('email', ''),
+            interview=interview,
+            message=message,
+            expires_in_days=expires_in_days,
+            notify=notify,
         )
-        for outside in others
+        for outside in outsiders
     ]
-    return results
 
 
 def _check_round(application, interview):
     if interview.application_id != application.pk:
         raise ReviewLinkRejected(_('Vòng phỏng vấn không thuộc hồ sơ này.'))
-    # Người gọi là người đăng tin (queryset của view), tức người tổ chức buổi.
     if not interview.round_actions('organizer', timezone.now())['invite_reviewers']:
         raise ReviewLinkRejected(_('Vòng này không còn mời đánh giá được.'))
     active = ApplicationReviewLink.objects.filter(
@@ -316,50 +276,90 @@ def _check_round(application, interview):
         )
 
 
-def enqueue_review_link_email(link, *, reminder=False):
-    """Gửi (hoặc nhắc) link qua email sau khi transaction ghi xong; lỗi hàng đợi không chặn."""
+EMAIL_KINDS = {
+    'invited': 'review_invitation',
+    'reminder': 'review_invitation_reminder',
+    'rescheduled': 'review_rescheduled',
+    'updated': 'review_updated',
+    'cancelled': 'review_cancelled',
+}
+MODE_LABELS = {
+    'onsite': _lazy('Trực tiếp'),
+    'online': _lazy('Trực tuyến'),
+    'phone': _lazy('Điện thoại'),
+}
+
+
+def _review_link_ics(link, *, cancelled):
+    """Lịch của người chấm theo link (UID của link): đổi giờ hay đổi vòng vẫn đè cùng sự kiện."""
+    interview = link.interview
+    job = link.application.job
+    return calendar_event(
+        uid=f'{link.public_id}@procv-review',
+        sequence=int(timezone.now().timestamp()),
+        start=interview.starts_at,
+        end=interview.ends_at,
+        summary=f'{interview.round_name or _("Phỏng vấn")} · {job.title} · '
+        f'{job.company.company_name}',
+        location=interview.meeting_url or interview.location,
+        description=link_url(link) if not cancelled else '',
+        cancelled=cancelled,
+    )
+
+
+def enqueue_review_link_email(link, *, kind='invited'):
+    """Email link sau khi transaction ghi xong; lỗi hàng đợi không chặn.
+
+    ``kind``: ``invited`` (mời), ``reminder`` (nhắc chấm), ``rescheduled`` (vòng đổi giờ, link
+    giữ nguyên), ``updated`` (đổi địa điểm hoặc link họp), ``cancelled`` (vòng bị hủy hoặc
+    ứng viên từ chối, link đã thu hồi).
+    """
     link_id = link.pk
 
     def enqueue():
         from ..tasks import send_review_link_email as task
 
         try:
-            task.delay(link_id, reminder=reminder)
+            task.delay(link_id, kind=kind)
         except Exception:  # noqa: BLE001 - HR vẫn sao chép được link
             logger.exception('Unable to enqueue review link email %s.', link_id)
 
     transaction.on_commit(enqueue)
 
 
-def send_review_link_email(link_id, *, reminder=False):
-    """Email the reviewer their link; returns True when sent.
+def send_review_link_email(link_id, *, kind='invited'):
+    """Email the reviewer about their link (see ``EMAIL_KINDS``); True when sent.
 
-    Only links with a nonce can be re-sent (the token is derived, never stored).
+    Only links with a nonce can be re-sent (the token is derived, never stored). A
+    ``cancelled`` notice goes to a just-revoked link and carries no link.
     """
-    link = (
-        ApplicationReviewLink.objects.select_related(
-            'application__job__company', 'created_by', 'interview'
+    cancelled = kind == 'cancelled'
+    reminder = kind == 'reminder'
+    links = ApplicationReviewLink.objects.select_related(
+        'application__job__company', 'created_by', 'interview'
+    ).filter(pk=link_id)
+    if not cancelled:
+        links = links.filter(revoked_at__isnull=True, expires_at__gt=timezone.now()).exclude(
+            token_nonce=''
         )
-        .filter(pk=link_id, revoked_at__isnull=True, expires_at__gt=timezone.now())
-        .exclude(email='')
-        .exclude(token_nonce='')
-        .first()
-    )
-    if link is None or not business_emails_enabled():
+    link = links.exclude(email='').first()
+    if link is None or kind not in EMAIL_KINDS or not business_emails_enabled():
         return False
-    if reminder and hasattr(link, 'review'):
+    if (reminder or cancelled) and hasattr(link, 'review'):
         return False
     job = link.application.job
     interview = link.interview
     inviter = link.created_by
-    # Người nhận không có tài khoản: dùng ngôn ngữ của người mời.
     with recipient_language(inviter):
         brand = email_brand_context()
-        title = (
-            _('Nhắc: mời bạn đánh giá ứng viên vị trí %(job)s')
-            if reminder
-            else _('Mời bạn đánh giá ứng viên vị trí %(job)s')
-        ) % {'job': job.title}
+        title = {
+            'invited': _('Mời bạn đánh giá ứng viên vị trí %(job)s'),
+            'reminder': _('Nhắc: mời bạn đánh giá ứng viên vị trí %(job)s'),
+            'rescheduled': _('Đổi giờ phỏng vấn vị trí %(job)s'),
+            'updated': _('Cập nhật địa điểm phỏng vấn vị trí %(job)s'),
+            'cancelled': _('Đã hủy buổi phỏng vấn vị trí %(job)s'),
+        }[kind] % {'job': job.title}
+        place = interview is not None and not cancelled
         context = {
             'brand': brand,
             'site_name': brand['site_name'],
@@ -372,10 +372,14 @@ def send_review_link_email(link_id, *, reminder=False):
             'starts_at_text': (
                 vietnam_now(interview.starts_at).strftime('%H:%M %d/%m/%Y') if interview else ''
             ),
+            'mode_text': str(MODE_LABELS.get(interview.mode, '')) if place else '',
+            'location': interview.location if place else '',
+            'meeting_url': interview.meeting_url if place else '',
             'message': link.message,
+            'kind': kind,
             'reminder': reminder,
             'expires_at_text': vietnam_now(link.expires_at).strftime('%H:%M %d/%m/%Y'),
-            'action_url': link_url(link),
+            'action_url': '' if cancelled else link_url(link),
             'home_url': employer_marketing_url(),
             'header_label': _('Đánh giá ứng viên'),
             'company': email_company_card(job.company.public_id),
@@ -386,95 +390,41 @@ def send_review_link_email(link_id, *, reminder=False):
             % {'site': brand['site_name']},
         }
         delivered = send_html_email(
-            kind='review_invitation_reminder' if reminder else 'review_invitation',
+            kind=EMAIL_KINDS[kind],
             priority=EmailPriority.BULK if reminder else EmailPriority.TRANSACTIONAL,
             subject=f'{title} · {brand["site_name"]}',
             text=render_email('applications/email/review_invitation.txt', context),
             html=render_email('applications/email/review_invitation.html', context),
             to=link.email,
+            attachments=(
+                [('phong-van.ics', _review_link_ics(link, cancelled=cancelled), 'text/calendar')]
+                if interview is not None and not reminder
+                else None
+            ),
             **email_sender(),
         )
-    # Địa chỉ không định tuyến được (vd @demo.local): không đóng dấu như đã gửi.
     if not delivered:
         return False
-    stamp = 'reminded_at' if reminder else 'emailed_at'
-    ApplicationReviewLink.objects.filter(pk=link.pk).update(**{stamp: timezone.now()})
+    if not cancelled:
+        stamp = 'reminded_at' if reminder else 'emailed_at'
+        ApplicationReviewLink.objects.filter(pk=link.pk).update(**{stamp: timezone.now()})
     return True
 
 
-LINK_REQUEST_MESSAGES = {
-    ('invited', False): _lazy('%(actor)s mời bạn đánh giá hồ sơ %(candidate)s (%(job)s).'),
-    ('invited', True): _lazy(
-        '%(actor)s mời bạn đánh giá buổi phỏng vấn %(candidate)s (%(job)s) lúc %(time)s. '
-        'Bạn đọc CV ngay được và gửi phiếu từ lúc buổi bắt đầu.'
-    ),
-    ('ended', True): _lazy('Buổi phỏng vấn %(candidate)s (%(job)s) đã kết thúc, mời bạn đánh giá.'),
-    ('reminder', False): _lazy('Nhắc: bạn chưa đánh giá hồ sơ %(candidate)s (%(job)s).'),
-    ('reminder', True): _lazy('Nhắc: bạn chưa đánh giá buổi phỏng vấn %(candidate)s (%(job)s).'),
-}
-
-
-def notify_link_recipient(link, *, kind, actor=None, stamp=''):
-    """Báo trong ProCV cho đồng nghiệp nhận link; thông báo mở thẳng trang chấm."""
-    recipient = link.recipient
-    if recipient is None:
-        return
-    application = link.application
-    interview = link.interview
-    candidate = application.candidate
-    with recipient_language(recipient):
-        message = str(LINK_REQUEST_MESSAGES[(kind, interview is not None)]) % {
-            'actor': (actor.full_name or actor.email) if actor else '',
-            'candidate': candidate.full_name or _('ứng viên'),
-            'job': application.job.title,
-            'time': vietnam_now(interview.starts_at).strftime('%H:%M %d/%m/%Y')
-            if interview
-            else '',
-        }
-    emit_employer_event(
-        recipient=recipient,
-        actor=actor,
-        event_type=(
-            EmployerNotification.EventType.INTERVIEW_REVIEW_REQUESTED
-            if interview is not None
-            else EmployerNotification.EventType.APPLICATION_REVIEW_REQUESTED
-        ),
-        dedupe_key=f'review-link-{kind}:{link.public_id}:{stamp}',
-        message=message,
-        subject_public_id=application.public_id,
-        # Không lưu token vào thông báo: trang lịch hỏi lại link qua `review-links/<id>/`.
-        action_path=f'{RECIPIENT_LINK_PATH}?review_link={link.public_id}',
-    )
-
-
-def recipient_review_link(user, link_public_id):
-    """Link chấm còn hiệu lực mà ``user`` là người nhận; ``ReviewLinkUnavailable`` nếu không."""
-    link = (
-        active_review_links(public_id=link_public_id, recipient=user)
-        .select_related('application__job', 'application__candidate', 'interview')
-        .first()
-    )
-    if link is None or not link.token_nonce:
-        raise ReviewLinkUnavailable
-    return link
-
-
 def remind_review_link(link, *, actor=None, now=None):
-    """Nhắc người giữ link chưa chấm: email (nếu có) và thông báo (đồng nghiệp).
+    """Nhắc qua email người giữ link chưa chấm.
 
-    Trả False khi chưa nhắc được (đã chấm, vừa nhắc trong 24 giờ, không có kênh nào).
+    Trả False khi chưa nhắc được (đã chấm, vừa nhắc trong 24 giờ, link không có email).
     """
     now = now or timezone.now()
-    if hasattr(link, 'review') or not (link.email or link.recipient_id):
+    if hasattr(link, 'review') or not link.email:
         return False
     last = max(filter(None, (link.emailed_at, link.reminded_at)), default=None)
     if last and last > now - REMIND_COOLDOWN:
         return False
     ApplicationReviewLink.objects.filter(pk=link.pk).update(reminded_at=now)
     link.reminded_at = now
-    if link.email:
-        enqueue_review_link_email(link, reminder=True)
-    notify_link_recipient(link, kind='reminder', actor=actor, stamp=f'{now:%Y%m%d%H%M}')
+    enqueue_review_link_email(link, kind='reminder')
     return True
 
 
@@ -484,7 +434,7 @@ def remind_application_review_link(application, *, link_public_id, actor):
     link = (
         active_review_links(application=application, public_id=link_public_id)
         .select_for_update(of=('self',))
-        .select_related('interview', 'recipient', 'application__job', 'application__candidate')
+        .select_related('interview', 'application__job', 'application__candidate')
         .first()
     )
     if link is None:
@@ -496,19 +446,33 @@ def remind_application_review_link(application, *, link_public_id, actor):
     if not remind_review_link(link, actor=actor):
         raise ReviewLinkRejected(
             _('Người này vừa được nhắc trong 24 giờ qua.')
-            if link.email or link.recipient_id
+            if link.email
             else _('Link không có email: hãy gửi lại link cho người nhận.')
         )
     return link
 
 
-def notify_round_links_ended(interview):
-    """Buổi kết thúc: đồng nghiệp giữ link của vòng nhận lời mời chấm trong ProCV."""
-    links = active_review_links(
-        interview=interview, recipient__isnull=False, review__isnull=True
-    ).select_related('recipient', 'interview', 'application__job', 'application__candidate')
-    for link in links:
-        notify_link_recipient(link, kind='ended')
+@transaction.atomic
+def send_application_review_link(application, *, link_public_id, actor):
+    """Nút "Gửi link qua email" cho link đã có (tạo khi xuất lịch hoặc mời trước đó)."""
+    link = (
+        active_review_links(application=application, public_id=link_public_id)
+        .select_for_update(of=('self',))
+        .select_related('interview', 'application__job', 'application__candidate')
+        .first()
+    )
+    if link is None:
+        raise ReviewLinkUnavailable
+    if hasattr(link, 'review'):
+        raise ReviewLinkRejected(_('Người này đã gửi đánh giá.'))
+    if not link.email:
+        raise ReviewLinkRejected(_('Link không có email: hãy gửi lại link cho người nhận.'))
+    if link.emailed_at and link.emailed_at > timezone.now() - REMIND_COOLDOWN:
+        raise ReviewLinkRejected(_('Link vừa được gửi trong 24 giờ qua.'))
+    if link.pending_email:
+        ApplicationReviewLink.objects.filter(pk=link.pk).update(pending_email='')
+    enqueue_review_link_email(link)
+    return link
 
 
 def _screening_fields(data):

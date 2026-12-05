@@ -65,7 +65,6 @@ function JsonField({ setting, value, onChange, label, disabled }) {
   return <JsonInput value={value} onChange={onChange} label={label} disabled={disabled} />
 }
 
-/** Control nhập liệu theo `value_type` + `options` của setting (schema-driven). */
 export default function SettingField({ setting, value, onChange, pendingFile, onFileSelected, disabled = false, invalid = false }) {
   const options = setting.options || {}
   const label = setting.label
@@ -110,7 +109,7 @@ export default function SettingField({ setting, value, onChange, pendingFile, on
       return <Textarea {...common} rows={3} maxLength={maxLength} showCount={Boolean(maxLength)} value={value ?? ''} onChange={(event) => onChange(event.target.value)} />
     case 'json':
       return <JsonField setting={setting} value={value} onChange={onChange} label={label} disabled={disabled} />
-    default: // text, email, url
+    default:
       return (
         <Input
           {...common}

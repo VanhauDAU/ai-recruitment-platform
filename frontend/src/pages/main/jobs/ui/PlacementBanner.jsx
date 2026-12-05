@@ -1,9 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { bannerBackgroundStyle, bannerQueries } from '@/entities/content/banner'
 
-// Banner do admin cấu hình theo placement (job_empty, job_list_inline...):
-// lấy banner đầu tiên đang bật, cả khối là 1 link nếu có cta_url. Không có
-// banner nào thì tự ẩn.
 export default function PlacementBanner({ placement }) {
   const { data: banner = null } = useQuery({ ...bannerQueries.public(placement), select: (items) => items[0] || null })
 

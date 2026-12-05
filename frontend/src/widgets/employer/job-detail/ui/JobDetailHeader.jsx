@@ -49,11 +49,8 @@ function Meta({ job }) {
   )
 }
 
-/** Đầu trang chi tiết tin: tiêu đề, trạng thái, thông tin ngắn và các thao tác với tin. */
-/** `returnUrl`: trang đã mở tin này (vd. chiến dịch); quay lại về đó và sửa tin xong cũng về lại đây. */
 export default function JobDetailHeader({ job, actions, onDeadlineAction, returnUrl = '' }) {
   const here = useCurrentUrl()
-  // Backend từ chối sửa, gia hạn và mở lại khi tin đang bị giữ.
   const held = isJobHeld(job)
   const edit = jobEditItem(job)
   const publicUrl = publicJobUrl(job)

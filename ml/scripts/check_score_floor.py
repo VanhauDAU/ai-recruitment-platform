@@ -87,7 +87,7 @@ def probe(version, labels):
     command = [
         'docker', 'compose', 'exec', '-T', '-e', 'MATCHING_ENCODER_BACKEND=sentence_transformers',
         '-e', f'MATCHING_MODEL_VERSION={version}', 'backend', 'python', 'manage.py', 'shell',
-    ]  # fmt: skip
+    ]
     result = subprocess.run(command, input=code, capture_output=True, text=True, cwd=REPO_ROOT, check=False)
     found = [line for line in result.stdout.splitlines() if line.startswith('RESULT ')]
     if result.returncode != 0 or not found:
@@ -119,7 +119,7 @@ def main():
         'JOB_CODES': {value['job_public_id']: code for code, value in json.loads(JD_IMPORT_MAP.read_text(encoding='utf-8')).items()},
         'SPECIALIZATION': {job['code']: job['specialization'] for job in load_jobs()},
         'FLOOR': FLOOR,
-    }  # fmt: skip
+    }
     measured = {version: probe(version, labels) for version in MODELS}
     header = [
         '| Mô hình | Khớp mạnh: số cặp | điểm P5 / trung vị | dưới ngưỡng | Khớp một phần: số cặp | điểm P5 / trung vị | dưới ngưỡng '

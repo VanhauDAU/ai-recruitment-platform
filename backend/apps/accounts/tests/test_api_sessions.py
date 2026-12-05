@@ -46,13 +46,11 @@ class SessionManagementTests(APITestCase):
         revoked = self.client.delete(reverse('auth-session-revoke', args=[other_row['id']]))
         self.assertEqual(revoked.status_code, status.HTTP_204_NO_CONTENT)
 
-        # Refresh token của thiết bị bị thu hồi không còn dùng được.
         set_refresh_cookie(self.client, 'main', other['refresh'])
         blocked = refresh_session(self.client)
         self.assertEqual(blocked.status_code, status.HTTP_401_UNAUTHORIZED)
         self.assertEqual(len(self.client.get(reverse('auth-sessions')).data), 1)
 
-        # Access JWT của thiết bị vừa thu hồi bị chặn ngay, không chờ hết hạn.
         self.client.credentials(HTTP_AUTHORIZATION='Bearer ' + other['access'])
         self.assertEqual(
             self.client.get(reverse('auth-me')).status_code, status.HTTP_401_UNAUTHORIZED
@@ -66,7 +64,6 @@ class SessionManagementTests(APITestCase):
         other_row = next(s for s in listed if not s['current'])
         self.client.delete(reverse('auth-session-revoke', args=[other_row['id']]))
 
-        # Mặc định vẫn chỉ trả phiên còn hiệu lực (hợp đồng cũ không đổi).
         self.assertEqual(len(self.client.get(reverse('auth-sessions')).data), 1)
 
         history = self.client.get(reverse('auth-sessions'), {'scope': 'history'}).data
@@ -113,7 +110,6 @@ class SessionManagementTests(APITestCase):
         rotated = refresh_session(self.client)
         self.assertEqual(rotated.status_code, status.HTTP_200_OK)
 
-        # Cùng một phiên (một hàng), chỉ đổi jti; `sid` giữ nguyên nên vẫn "current".
         self.assertEqual(AuthSession.objects.filter(user=self.user).count(), 1)
         session.refresh_from_db()
         self.assertNotEqual(session.refresh_jti, old_jti)
@@ -210,8 +206,6 @@ class SessionManagementTests(APITestCase):
 
 
 class ConcurrentRefreshTests(TransactionTestCase):
-    # This test needs real commits/row locks. Preserve data-migration fixtures
-    # (locales, benefits, footer links) when TransactionTestCase flushes tables.
     serialized_rollback = True
 
     def test_two_simultaneous_refreshes_create_only_one_rotation_branch(self):

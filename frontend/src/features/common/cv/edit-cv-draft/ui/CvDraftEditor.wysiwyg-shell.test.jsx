@@ -12,9 +12,6 @@ vi.mock('@/entities/cv/cv', async (importOriginal) => ({
   getCvDraft: mocks.getCvDraft,
 }))
 
-// The rollout smoke test verifies the editor shell. The editable canvas has
-// dedicated interaction tests and initializes DnD for every item, which makes
-// this otherwise small assertion flaky under coverage on two-core CI runners.
 vi.mock('./canvas/CvEditableCanvas', () => ({
   default: () => <div aria-label="CV A4 có thể chỉnh sửa" />,
 }))

@@ -25,19 +25,15 @@ from ...services import (
     delete_proxy_review,
     end_interview,
     present_calendar_interview,
-    remind_reviewer,
     round_actions,
     save_my_review,
     save_proxy_review,
-)
-from ..serializers import (
-    InterviewReviewRemindSerializer,
 )
 from .extras import InterviewWriteView
 
 
 def _round(request, public_id):
-    """Buổi người gọi tổ chức, dự phỏng vấn, hoặc (owner) của công ty."""
+    """Buổi người gọi tổ chức, hoặc của công ty (chỉ đọc)."""
     queryset = recruiter_interviews_queryset(request.user)
     interview = queryset.filter(public_id=public_id).first()
     if interview is None:
@@ -62,24 +58,7 @@ def board_payload(interview, viewer):
         'summary': review_summary(board['reviews']),
         'results': ApplicationReviewSerializer(board['reviews'], many=True).data,
         'mine': ApplicationReviewSerializer(board['mine']).data if board['mine'] else None,
-        'hidden_count': board['hidden_count'],
-        # Tên dễ trùng: kèm chức danh và email để biết rõ là ai.
-        'members': [
-            {
-                'public_id': user.public_id,
-                'name': user.full_name or user.email,
-                'email': user.email,
-                'position': getattr(getattr(user, 'recruiter_profile', None), 'position_title', '')
-                or '',
-                'access': str(member_access),
-                'reviewed': reviewed,
-                'is_me': user.pk == viewer.pk,
-            }
-            for user, member_access, reviewed in board['members']
-        ],
         'links': ReviewLinkSerializer(board['links'], many=True).data,
-        # `manage`: người tổ chức luôn sao chép, nhắc và thu hồi được link, kể cả khi vòng
-        # chưa kết thúc hoặc hồ sơ đã có kết quả (lúc đó `proxy_review` tắt).
         'actions': {
             **round_actions(interview, access),
             'manage': access == InterviewAccess.ORGANIZER,
@@ -155,18 +134,4 @@ class InterviewProxyReviewView(InterviewWriteView):
     @extend_schema(summary='Xóa phiếu HR nhập thay', responses={204: None})
     def delete(self, request, public_id, review_id):
         delete_proxy_review(request.user, public_id, review_id)
-        return Response(status=status.HTTP_204_NO_CONTENT)
-
-
-@extend_schema(
-    tags=['messaging'],
-    summary='Nhắc một người dự buổi chưa chấm vòng phỏng vấn (tối đa một lần mỗi 24 giờ)',
-    request=InterviewReviewRemindSerializer,
-    responses={204: None},
-)
-class InterviewReviewRemindView(InterviewWriteView):
-    def post(self, request, public_id):
-        serializer = InterviewReviewRemindSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        remind_reviewer(request.user, public_id, member=serializer.validated_data['member'])
         return Response(status=status.HTTP_204_NO_CONTENT)

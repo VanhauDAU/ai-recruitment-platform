@@ -64,7 +64,6 @@ const POSITIONS = [
 ]
 const PREVIEW = { document: { content_json: {}, style_json: {} }, renderer: { key: 'single_column_v1' } }
 
-// Cha giữ lựa chọn (trang chi tiết: URL; ở đây: state) — đúng cách dùng thật.
 function Harness({ initial = {}, onChange = () => {} }) {
   const [selection, setSelection] = useState({ source: 'sample', sampleLocale: 'vi-VN', experienceBand: 'junior', positionSlug: null, ...initial })
   const select = useCallback((patch) => {
@@ -136,7 +135,6 @@ describe('CvSourcePanel with useCvSource', () => {
     expect(mocks.onRequireLogin).toHaveBeenCalledTimes(1)
     expect(mocks.createCvFromTemplate).not.toHaveBeenCalled()
 
-    // Đăng nhập thành công ngay tại trang: phiên đổi, callback của hộp đăng nhập chạy.
     mocks.session = { isAuthenticated: true, user: { public_id: 'usr_1', role: 'candidate', email_verified: true } }
     act(() => mocks.onRequireLogin.mock.calls[0][0]())
     view.rerender(withQueryClient(<MemoryRouter><Harness /></MemoryRouter>))

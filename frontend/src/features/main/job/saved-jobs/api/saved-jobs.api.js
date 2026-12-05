@@ -1,7 +1,5 @@
 import api from '@/shared/api/client'
 
-// Dedupe/cache do TanStack Query đảm nhiệm (use-saved-jobs-query),
-// api layer chỉ còn HTTP contract thuần.
 export async function getSavedJobs() {
   const { data } = await api.get('/candidate/jobs/saved/')
   return data

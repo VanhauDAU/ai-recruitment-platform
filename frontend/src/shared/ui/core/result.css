@@ -1,4 +1,3 @@
-/* ResultState: kích thước và khoảng cách giữ như antd Result trước đây. */
 @layer components {
   .ds-result { padding: 48px 32px; text-align: center; }
   .ds-result__image { display: block; width: 250px; max-width: 100%; height: 295px; margin: 0 auto 24px; object-fit: none; object-position: left top; }

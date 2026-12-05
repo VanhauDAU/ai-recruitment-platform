@@ -54,9 +54,6 @@ function DefaultColorPicker({ colors, defaultId, onChange }) {
   )
 }
 
-// Màu ứng viên được chọn (bấm để thêm/bỏ), màu mặc định, font, cỡ chữ, giãn dòng.
-// Màu lưu ngay vào mẫu; font/cỡ chữ lưu vào bản nháp. Nơi dùng đặt `key` theo phiên bản
-// để font/cỡ chữ lấy lại giá trị của phiên bản mới.
 export default function StyleCard({ template, version, onSaveColors, onSaveStyle }) {
   const library = useQuery({ queryKey: adminCvKeys.library('colors'), queryFn: () => adminCvColors.list() })
   const style = version?.default_style_json

@@ -1,9 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { API_ROUTE } from './helpers'
 
-// Trang "Lưu CV thành công" hiện thẳng bản CV vừa lưu (không chụp ảnh html-to-image,
-// vốn tải lại ~100 font cho mỗi trang) và lật được từng trang.
-
 const paragraph = (text) => ({ format: 'rich_text_v1', content: [{ type: 'paragraph', text }] })
 const experience = Array.from({ length: 10 }, (_, i) => ({ item_id: `e${i}`, role: `Kỹ sư phần mềm ${i + 1}`, company: 'Công ty TNHH Công nghệ ABC', start_date: '2015-01', end_date: '2016-01', description: paragraph('Thiết kế và vận hành dịch vụ backend, phối hợp với nhóm sản phẩm để giao tính năng đúng hạn, viết kiểm thử tự động và đo lường hiệu quả sau khi phát hành.') }))
 const version = {
@@ -38,7 +35,6 @@ test('trang lưu CV hiện ngay bản xem trước nhiều trang và lật trang
   await expect(preview).toContainText('Kỹ sư phần mềm 1')
   await page.getByRole('button', { name: 'Trang sau' }).click()
   await expect(page.getByText('Trang 2/2')).toBeVisible()
-  // Khung chỉ hiện một trang: mục cuối (ở trang 2) nằm trong khung sau khi lật.
   const frame = await preview.boundingBox()
   const last = await preview.getByText('Kỹ sư phần mềm 10').boundingBox()
   expect(last.y).toBeGreaterThan(frame.y)

@@ -7,7 +7,6 @@ import { ReportActions } from './JobReportCells'
 
 const STATUS_TONES = { pending: 'warning', upheld: 'danger', dismissed: 'success' }
 
-/** Cột Excel của hàng chờ báo cáo tin: chữ thuần, cùng nhãn với bảng. */
 export const JOB_REPORT_EXPORT_COLUMNS = [
   { key: 'job_title', label: m.admin_report_csv_job() },
   { key: 'company_name', label: m.admin_report_csv_company() },
@@ -21,10 +20,6 @@ export const JOB_REPORT_EXPORT_COLUMNS = [
   { key: 'resolution_note', label: m.admin_report_csv_note() },
 ]
 
-/**
- * Cột hàng chờ báo cáo tin, gọn để vừa màn 1280px: công ty là dòng phụ của ô tin, người báo cáo
- * là dòng phụ của ô báo cáo. Các cột còn lại sắp xếp phía server theo `ordering` backend nhận.
- */
 export function jobReportColumns({ onDecide, busy }) {
   return [
     {

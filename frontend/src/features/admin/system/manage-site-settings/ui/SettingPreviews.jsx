@@ -52,7 +52,6 @@ function CopyrightPreview({ values }) {
 
 const PREVIEWS = { brand: BrandPreview, seo: SeoPreview, footer: CopyrightPreview }
 
-/** Xem trước theo giá trị đang sửa (chưa lưu) cho nhóm có ý nghĩa trực quan. */
 export default function SettingPreviews({ group, values, settingsByKey }) {
   const Preview = PREVIEWS[group]
   if (!Preview) return null

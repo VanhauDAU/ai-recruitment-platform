@@ -45,7 +45,6 @@ class SeedCvTemplatesTests(TestCase):
                     version.renderer_key, version.schema_version, regions
                 )
                 self.assertEqual(version.renderer_version, contract.version)
-                # Sections may only reference the renderer's own regions.
                 self.assertLessEqual(
                     set(version.sections.values_list('region_key', flat=True)),
                     contract.allowed_regions,
@@ -148,7 +147,6 @@ class CatalogGeometryTests(TestCase):
                     if sum(other['row'] == region['row'] for other in regions) > 1
                 }
                 if not resize['enabled']:
-                    # No row holds two regions, so there is no width to redistribute.
                     self.assertEqual(shared_rows, set())
                     continue
                 for region in regions:

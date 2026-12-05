@@ -1,6 +1,5 @@
 export { VERIFICATION_QUERY_KEYS } from './verification-query'
 
-/** Query param trên URL của danh sách ứng viên/nhà tuyển dụng (tên giữ nguyên vì menu link tới). */
 export const LIST_KEYS = [
   'q',
   'status',
@@ -25,7 +24,6 @@ export function pageSizeFromQuery(searchParams) {
   return PAGE_SIZES.includes(size) ? size : PAGE_SIZES[0]
 }
 
-/** Tham số API: bộ lọc trên URL + phạm vi; danh sách người dùng chỉ còn ứng viên. */
 export function accountApiParams(scope, listParams, pageSize) {
   const { next_action: nextAction, ...rest } = listParams
   return {

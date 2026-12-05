@@ -3,7 +3,6 @@ const GROUPS = [
   { key: 'cot', label: 'Bố cục', options: [{ value: '1', label: 'Một cột' }, { value: '2', label: 'Hai cột' }] },
 ]
 
-// Lọc theo hình thức mẫu: có ảnh hay không, một hay hai cột. Bấm lại để bỏ lọc.
 export default function LayoutFilters({ value, onChange }) {
   return <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
     {GROUPS.map((group) => <div key={group.key} role="group" aria-label={group.label} className="flex items-center gap-1.5">

@@ -11,7 +11,6 @@ from apps.matching.models import MatchDocument
 from apps.skills.domain import TRAIT_GROUP, duplicate_key
 from apps.skills.models import USAGE_RELATIONS, Skill, SkillGroup
 
-# Phân trang (COUNT + trang) và quyền admin; không tăng theo số kỹ năng.
 ADMIN_SKILL_LIST_BUDGET = 4
 
 

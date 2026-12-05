@@ -1,7 +1,6 @@
 import { SALARY_RANGES } from '@/entities/job/job'
 import { roundCoordinate } from '@/shared/lib/geo'
 
-// Khớp RADIUS_OPTIONS_KM của backend (apps/jobs/selectors/nearby.py).
 const RADIUS_OPTIONS = [3, 5, 10, 20, 50]
 
 export function radiusOptions(maxKm) {
@@ -14,8 +13,6 @@ function positiveInt(value, fallback) {
   return Number.isInteger(number) && number > 0 ? number : fallback
 }
 
-// URL chỉ giữ thứ chia sẻ được: bán kính, bộ lọc, trang và phường/xã gốc (`gan`).
-// Tọa độ GPS không bao giờ lên URL (xem lib/nearby-origin của entity location).
 export function readNearbyFilters(searchParams, { defaultRadius, maxRadius }) {
   const radius = positiveInt(searchParams.get('r'), defaultRadius)
   return {
@@ -44,8 +41,6 @@ export function nearbyApiParams(origin, filters) {
   return params
 }
 
-// Nhãn gọn trên ghim/thẻ: "Phường Điện Bàn" -> "P. Điện Bàn", "Thành phố Đà Nẵng" -> "Đà Nẵng".
-// Tên đơn vị hành chính là dữ liệu tiếng Việt ở mọi ngôn ngữ giao diện.
 const SHORT_PREFIXES = { 'Phường ': 'P. ', 'Xã ': 'X. ', 'Đặc khu ': 'ĐK. ', 'Thành phố ': '', 'Tỉnh ': '' }
 
 export function shortPlaceName(name = '') {

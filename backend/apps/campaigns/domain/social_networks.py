@@ -14,22 +14,17 @@ class Capabilities:
     max_chars: int
     max_images: int
     requires_image: bool = False
-    # False: the network's API cannot remove a post, so the recruiter removes it by hand.
     supports_delete: bool = True
-    # (narrowest, widest) width/height the network accepts; images outside are
-    # re-rendered as JPEG with white padding. None: images are sent as they are.
     image_ratio: tuple[float, float] | None = None
 
 
 @dataclass(frozen=True)
 class SocialNetwork:
     key: str
-    platform: str  # brand name used in error messages, e.g. "Facebook"
-    label: object  # what the recruiter connects, e.g. "Fanpage Facebook"
+    platform: str
+    label: object
     channel_kind: str
     capabilities: Capabilities
-    # Days an account token lasts; None: no expiry. Without ``token_refreshable``
-    # the recruiter is reminded to reconnect before it lapses.
     token_days: int | None = None
     token_refreshable: bool = True
 
@@ -47,8 +42,6 @@ NETWORKS = {
         channel_kind='facebook_page',
         capabilities=Capabilities(max_chars=5000, max_images=4),
     ),
-    # Instagram professional account linked to a Facebook Page, through Facebook
-    # Login: Page token, carousel up to 20 images, JPEG from 4:5 to 1.91:1.
     INSTAGRAM: SocialNetwork(
         key=INSTAGRAM,
         platform='Instagram',
@@ -58,8 +51,6 @@ NETWORKS = {
             max_chars=2200, max_images=10, requires_image=True, image_ratio=(0.8, 1.91)
         ),
     ),
-    # Threads profile through Threads Login: 60-day token refreshed daily, text up
-    # to 500 characters, JPEG/PNG up to 10:1 (sent as JPEG), carousel up to 20.
     THREADS: SocialNetwork(
         key=THREADS,
         platform='Threads',
@@ -68,9 +59,6 @@ NETWORKS = {
         capabilities=Capabilities(max_chars=500, max_images=10, image_ratio=(0.1, 10.0)),
         token_days=60,
     ),
-    # LinkedIn member profile through "Share on LinkedIn" (w_member_social): 60-day
-    # token that self-serve apps cannot refresh, posts up to 3000 characters,
-    # 2-20 images per multi-image post (sent as JPEG).
     LINKEDIN: SocialNetwork(
         key=LINKEDIN,
         platform='LinkedIn',

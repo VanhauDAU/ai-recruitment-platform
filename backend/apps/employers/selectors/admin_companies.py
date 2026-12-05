@@ -34,8 +34,6 @@ def _company_annotations():
             filter=Q(recruiters__company_role=RecruiterProfile.CompanyRole.OWNER),
             distinct=True,
         ),
-        # Owners who can approve joins (active, verified). Zero means join
-        # requests fall back to administrators.
         'has_eligible_owner': Exists(eligible_owners_queryset().filter(company_id=OuterRef('pk'))),
         'member_count': Count(
             'recruiters',
@@ -156,7 +154,6 @@ def admin_companies_queryset(*, params=None):
     elif has_owner == 'ineligible':
         queryset = queryset.filter(has_eligible_owner=False)
     elif has_owner == 'not_single':
-        # Same rule as the summary's companies_without_single_owner tile.
         queryset = queryset.exclude(owner_count=1)
 
     industry = params.get('industry', '').strip()

@@ -61,7 +61,6 @@ class JobPostingFixture:
             company=self.company,
             candidate_data=True,
         )
-        # The second recruiter can use the workspace but is not verified yet.
         make_employer_ready(self.other_user, company=self.company)
         self.category = JobCategory.objects.create(
             name='Backend', category_type=JobCategory.CategoryType.SPECIALIZATION
@@ -132,7 +131,6 @@ class JobPostingFixture:
         job.submitted_at = published_at
         job.published_at = published_at
         job.approved_at = published_at
-        # Public-cycle anchor of a job that asked for the longest window.
         job.requested_visibility_days = 90
         job.first_approved_at = job.visibility_starts_at = published_at
         job.visibility_ends_at = published_at + timedelta(days=90)

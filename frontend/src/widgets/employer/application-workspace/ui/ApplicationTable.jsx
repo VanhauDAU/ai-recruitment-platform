@@ -25,7 +25,6 @@ import InterviewBadge from './InterviewBadge'
 
 const cvTitleOf = (application) => application.submitted_cv_title || application.cv_title || m.employer_workspace_app_cv_fallback()
 
-/** Đổi trạng thái nhiều hồ sơ một lần; mỗi hồ sơ chỉ nhận quyết định hợp lệ của nó. */
 function BulkStatusMenu({ publicIds, onDone }) {
   const queryClient = useQueryClient()
   const mutation = useMutation({
@@ -93,11 +92,8 @@ function CandidateName({ application, onOpen }) {
   )
 }
 
-/** Bảng hồ sơ: sắp xếp ở tiêu đề cột, chọn nhiều để đổi trạng thái/xóa, bấm dòng mở chi tiết. */
 export default function ApplicationTable({ workspace }) {
   const { applications, listQuery, rankingEnabled, scheduleInterview } = workspace
-  // Một hook cho cả bảng: quyết định áp cho đúng dòng được chọn trong menu; chuyển sang
-  // "Phỏng vấn" mở form đặt lịch.
   const { confirmationModal, decide } = useApplicationDecision(null, '', {
     onInterview: (target, moveOnly) => scheduleInterview(target, { moveOnly }),
   })
@@ -140,7 +136,6 @@ export default function ApplicationTable({ workspace }) {
     },
     rankingEnabled && {
       key: 'fit',
-      // Điểm AI chỉ là tham khảo: nhãn ngay ở tiêu đề để NTD không coi đó là kết luận.
       title: (
         <span className="inline-flex items-center gap-1.5" title={m.employer_workspace_app_fit_reference_hint()}>
           {m.employer_workspace_app_fit()}
@@ -149,7 +144,6 @@ export default function ApplicationTable({ workspace }) {
       ),
       label: `${m.employer_workspace_app_fit()} (${m.employer_workspace_app_fit_reference()})`,
       sortField: 'ai_match',
-      // Bấm chip mở drawer thẳng tab Đánh giá AI (tab chỉ có khi hồ sơ có trạng thái đối sánh).
       render: (application) => application.ai_match_status && (
         <button type="button" className="fit-chip-button" aria-label={m.employer_workspace_match_open_aria()} onClick={() => open(application, 'ai')}>
           <FitScoreChip status={application.ai_match_status} score={application.ai_match_score} level={application.ai_match_level} />

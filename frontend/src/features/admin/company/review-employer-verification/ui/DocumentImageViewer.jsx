@@ -17,10 +17,6 @@ const ZOOM_STEP = 25
 
 const clampZoom = (value) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value))
 
-/**
- * Kích thước hiển thị theo khung xem. Ảnh xoay 90°/270° đổi chiều rộng–cao nên khung bọc mang
- * kích thước sau khi xoay để vùng cuộn khớp với ảnh. 100% = ảnh (đã xoay) rộng bằng khung.
- */
 function imageLayout({ natural, box, rotation, fit, zoom }) {
   if (!natural || !box?.width || !box?.height) return null
   const sideways = rotation % 180 !== 0
@@ -39,7 +35,6 @@ function imageLayout({ natural, box, rotation, fit, zoom }) {
   }
 }
 
-/** Khung xem ảnh giấy tờ có phóng/thu, xoay, toàn màn hình. Nơi dùng đặt `key` theo ảnh để về mặc định khi đổi ảnh. */
 export default function DocumentImageViewer({ src, alt, onError }) {
   const viewerRef = useRef(null)
   const canvasRef = useRef(null)

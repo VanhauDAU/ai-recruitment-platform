@@ -14,7 +14,6 @@ import CompanyPageHeader from './CompanyPageHeader'
 import CompanyPagePreview from './CompanyPagePreview'
 import '@/shared/ui/layout/tab-frame.css'
 
-// Thêm tab mới bằng một phần tử: `visible(page)` đọc payload, `render` nhận ngữ cảnh workspace.
 const WORKSPACE_TABS = [
   {
     value: 'layout',
@@ -45,7 +44,6 @@ const WORKSPACE_TABS = [
 
 function CompanyPageWorkspace({ page }) {
   const controller = useCompanyLayoutDraft(page)
-  // Từ 1280px bản xem trước đứng cạnh điều khiển; hẹp hơn thì mở trong Sheet.
   const wide = useMediaQuery('(min-width: 1280px)')
   const [previewOpen, setPreviewOpen] = useState(false)
   const [activeTab, setActiveTab] = useState('layout')
@@ -60,7 +58,6 @@ function CompanyPageWorkspace({ page }) {
     showPending,
     onShowPendingChange: setShowPending,
   }
-  // Mục còn thiếu của thước đo mở tab "Nội dung" rồi cuộn tới thẻ tương ứng.
   const openContentCard = (id) => {
     setActiveTab('content')
     setFocusCard({ id })
@@ -105,12 +102,10 @@ function CompanyPageWorkspace({ page }) {
   )
 }
 
-/** Workspace "Trang công ty" của nhà tuyển dụng: bố cục tức thì, nội dung, người biên tập và bản xem trước. */
 export default function EmployerCompanyPage() {
   const query = useQuery({
     queryKey: employerCompanyPageKeys.page,
     queryFn: ({ signal }) => getEmployerCompanyPage({ signal }),
-    // Lỗi 4xx (404: chưa liên kết công ty) không đổi khi thử lại; lỗi khác thử thêm một lần.
     retry: (failureCount, error) => !(error?.response?.status < 500) && failureCount < 1,
   })
   return (

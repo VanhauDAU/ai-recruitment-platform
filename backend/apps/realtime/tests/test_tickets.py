@@ -84,6 +84,5 @@ class RealtimeTicketTests(APITestCase):
 
         self.assertFalse(identity_is_authorized(identity))
         session.refresh_from_db()
-        # The check is read-only: it neither revokes nor refreshes the session.
         self.assertIsNone(session.revoked_at)
         self.assertLess(session.last_seen_at, timezone.now() - timedelta(minutes=60))

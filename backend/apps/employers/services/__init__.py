@@ -50,11 +50,16 @@ from .company_page import (
 from .company_page_content import PAGE_CONTENT_FIELDS, normalize_page_content_changes
 from .company_page_editors import grant_company_page_editor, revoke_company_page_editor
 from .company_recovery import (
+    LEAVE_AUTO_APPROVE_HOURS,
     MEMBER_REMOVAL_BLOCKERS,
     CompanyUnlinkError,
+    approve_company_leave,
+    cancel_company_leave,
     company_unlink_impact,
     confirm_company_unlink,
+    process_due_company_leave_requests,
     remove_company_member,
+    request_company_leave,
 )
 from .company_reports import (
     resolve_company_report,
@@ -203,9 +208,14 @@ __all__ = [
     'BADGE_CRITERIA',
     'trust_report_reasons',
     'COMPANY_DESCRIPTION_MIN_LENGTH',
+    'LEAVE_AUTO_APPROVE_HOURS',
     'CompanyUnlinkError',
+    'approve_company_leave',
+    'cancel_company_leave',
     'company_unlink_impact',
     'confirm_company_unlink',
+    'process_due_company_leave_requests',
+    'request_company_leave',
     'emit_employer_event',
     'campaign_weekly_report_email_enabled',
     'connect_message_email_enabled',

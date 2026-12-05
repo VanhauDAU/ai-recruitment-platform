@@ -4,9 +4,6 @@ import { useConsent } from '@/entities/system/consent'
 import { useSiteSetting } from '@/entities/system/site-settings'
 import { isAdminPath } from '@/shared/config/portals'
 
-// GA4 theo mã admin đặt ở Cấu hình → SEO; chỉ chạy khi đã đồng ý Hiệu năng và
-// không đo cổng quản trị. Bộ tải nằm ở chunk riêng: đa số người xem chưa đồng ý
-// nên không phải tải nó (ngân sách JS khởi tạo).
 export default function GoogleAnalyticsTag() {
   const id = useSiteSetting('seo_ga4_measurement_id')
   const { consent, status } = useConsent()

@@ -42,17 +42,13 @@ class Conversation(models.Model):
     recruiter_last_read_seq = models.PositiveIntegerField(default=0)
     candidate_unread = models.PositiveIntegerField(default=0)
     recruiter_unread = models.PositiveIntegerField(default=0)
-    # Email nhắc tin chưa đọc đã báo tới seq này (GĐ5); đọc xong thì lần sau báo lại.
     candidate_emailed_seq = models.PositiveIntegerField(default=0)
     recruiter_emailed_seq = models.PositiveIntegerField(default=0)
-    # Lần cuối cuộc trò chuyện nằm trong một email tin chưa đọc: giãn cách email theo người.
     candidate_emailed_at = models.DateTimeField(null=True, blank=True)
     recruiter_emailed_at = models.DateTimeField(null=True, blank=True)
     recruiter_replied_at = models.DateTimeField(null=True, blank=True)
-    # "Xóa cuộc trò chuyện" chỉ phía mình: ẩn mọi tin tới seq này; tin mới hiện lại hội thoại.
     candidate_cleared_seq = models.PositiveIntegerField(default=0)
     recruiter_cleared_seq = models.PositiveIntegerField(default=0)
-    # Một phía chặn nhắn tin trong hội thoại này: không bên nào gửi được tới khi người chặn gỡ.
     candidate_blocked_at = models.DateTimeField(null=True, blank=True)
     recruiter_blocked_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -122,7 +118,6 @@ class Message(models.Model):
     sender_role = models.CharField(max_length=20)
     kind = models.CharField(max_length=20, choices=Kind.choices)
     body = models.TextField(blank=True)
-    # Ảnh chụp thẻ (tin, CV, sự kiện hệ thống) lúc gửi: không đổi theo dữ liệu gốc.
     payload = models.JSONField(default=dict, blank=True)
     cv_version = models.ForeignKey(
         'cvs.CvVersion', on_delete=models.SET_NULL, null=True, blank=True, related_name='+'
@@ -139,12 +134,10 @@ class Message(models.Model):
     attachment_type = models.CharField(max_length=120, blank=True)
     attachment_size = models.PositiveIntegerField(default=0)
     client_id = models.UUIDField(null=True, blank=True)
-    # Mỗi phía thả tối đa một cảm xúc vào một tin, lưu theo phía như trạng thái đọc.
     candidate_reaction = models.CharField(max_length=16, blank=True)
     recruiter_reaction = models.CharField(max_length=16, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     erased_at = models.DateTimeField(null=True, blank=True)
-    # Người gửi thu hồi tin: xóa nội dung với cả hai phía, giữ hàng cho seq liền mạch.
     recalled_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:

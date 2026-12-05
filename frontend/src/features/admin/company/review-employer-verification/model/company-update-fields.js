@@ -1,4 +1,3 @@
-// Nhãn và cách hiển thị các trường của yêu cầu cập nhật công ty trong màn đối chiếu.
 export const FIELD_LABELS = {
   business_type: 'Loại hình',
   tax_code: 'Mã số thuế',
@@ -34,8 +33,6 @@ export const FIELD_LABELS = {
 }
 
 export const SOCIAL_LABELS = { facebook: 'Facebook', linkedin: 'LinkedIn', youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram' }
-// Danh sách chỉ có mã (benefit_id, province_id) trong `changes`; bản dễ đọc nằm ở
-// `previews` (đề xuất) và `current_values` (hiện tại).
 export const PREVIEW_LIST_FIELDS = new Set(['benefits', 'offices'])
 
 export const VALUE_LABELS = {

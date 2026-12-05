@@ -99,7 +99,6 @@ class EmployerNotificationListView(generics.ListAPIView):
 
     def list(self, request, *args, **kwargs):
         response = super().list(request, *args, **kwargs)
-        # Unread count of every category tab, whichever tab is open.
         if isinstance(response.data, dict):
             response.data['unread_counts'] = employer_notification_unread_counts(request.user)
         return response
@@ -182,12 +181,10 @@ class EmployerActivityListView(generics.ListAPIView):
 
     def list(self, request, *args, **kwargs):
         response = super().list(request, *args, **kwargs)
-        # Tab counts follow the period but not the open tab.
         if isinstance(response.data, dict):
             response.data['category_counts'] = employer_activity_category_counts(
                 request.user, days=self._days()
             )
-            # Chart of the last 14 days for the open tab, independent of the period.
             response.data['daily_counts'] = employer_activity_daily_counts(
                 request.user, category=request.query_params.get('category')
             )

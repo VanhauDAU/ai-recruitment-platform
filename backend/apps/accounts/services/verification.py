@@ -26,7 +26,6 @@ def resend_verification_email(user):
 
 def confirm_email_verification(token):
     """Consume a verification token and mark its account verified (idempotent)."""
-    # Import lazily: task delivery imports account services to render email.
     from ..tasks import queue_welcome_email
 
     identity = email_verification.consume_token(token)
@@ -65,8 +64,6 @@ def confirm_email_verification(token):
 
 
 def ensure_email_change_allowed(user):
-    # Chỉ dành cho tài khoản CHƯA xác thực (đúng mục đích thiết kế). Tài khoản
-    # đã xác thực đổi email = đường cướp tài khoản, không mở ở đây.
     if user.email_verified:
         raise ValidationError({'detail': _EMAIL_CHANGE_LOCKED})
 
@@ -83,7 +80,6 @@ def change_unverified_email(user, email):
         user.email_verified = False
         user.save(update_fields=['email', 'email_verified', 'updated_at'])
 
-        # Cảnh báo địa chỉ cũ để chủ tài khoản thật phát hiện nếu bị chiếm phiên.
         queue_auth_email(
             AuthEmailJob.Kind.EMAIL_CHANGED_NOTICE,
             user,

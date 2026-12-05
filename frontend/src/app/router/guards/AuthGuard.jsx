@@ -3,7 +3,6 @@ import { withReturnUrl } from '@/shared/lib/return-url'
 import { useSession } from '@/entities/account/session'
 import PageLoading from '@/shared/ui/PageLoading'
 
-// Chỉ quyết định trạng thái session. Role/portal được giao cho RoleGuard.
 export default function AuthGuard({ loginPath = '/dang-nhap', children }) {
   const { loading, isAuthenticated } = useSession()
   const location = useLocation()

@@ -2,10 +2,6 @@ from django.core.management.base import BaseCommand
 
 from apps.locations.models import Location
 
-# Sáp nhập đơn vị hành chính cấp tỉnh 2025 (hiệu lực 1/7/2025): 63 -> 34 tỉnh/thành.
-# Key = tên tỉnh MỚI (đã bỏ tiền tố "Tỉnh/Thành phố"); value = danh sách tên các tỉnh CŨ
-# hợp thành (gồm cả tỉnh giữ tên). 11 tỉnh không sáp nhập không có trong dict -> merged_from = [].
-# Nguồn: Nghị quyết sắp xếp ĐVHC cấp tỉnh 2025 (xaydungchinhsach.chinhphu.vn, thuvienphapluat.vn).
 PROVINCE_MERGES = {
     'Tuyên Quang': ['Hà Giang', 'Tuyên Quang'],
     'Lào Cai': ['Yên Bái', 'Lào Cai'],
@@ -32,7 +28,6 @@ PROVINCE_MERGES = {
     'An Giang': ['Kiên Giang', 'An Giang'],
 }
 
-# Bỏ tiền tố đơn vị hành chính để so khớp theo tên ngắn ("Thành phố Đà Nẵng" -> "Đà Nẵng").
 _PREFIXES = ('Thành phố ', 'Tỉnh ')
 
 

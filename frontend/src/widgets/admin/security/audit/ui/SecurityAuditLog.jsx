@@ -31,26 +31,22 @@ const KIND_OPTIONS = [
   ...SECURITY_EVENT_KINDS.map((code) => ({ value: code, label: securityEventKindLabel(code) })),
 ]
 
-// Mỗi tab chỉ gửi bộ lọc mà API của nó hiểu.
 const pick = (params, keys) => Object.fromEntries(Object.entries(params).filter(([key]) => keys.includes(key)))
 const ACTION_PARAMS = ['page', 'q', 'action', 'ip', 'date_from', 'date_to', 'ordering']
 const FILTER_KEYS = ['q', 'action', 'kind', 'ip', 'date_from', 'date_to']
 const EVENT_PARAMS = ['page', 'kind', 'ip', 'date_from', 'date_to', 'ordering']
 
-/** Trang Nhật ký kiểm toán: thao tác quản trị (mọi admin, của mình) + sự kiện bảo mật (superuser). */
 export default function SecurityAuditLog() {
   const { user } = useSession()
   const { isSuperuser } = useAdminAccess(user)
   const list = useListParams({ keys: LIST_KEYS })
   const tab = isSuperuser && list.filters.tab === 'events' ? 'events' : 'actions'
   const scope = isSuperuser && list.filters.scope !== 'mine' ? 'all' : 'mine'
-  // Tab và phạm vi là chế độ xem, không phải bộ lọc: "Xóa bộ lọc" giữ nguyên chúng.
   const hasFilters = FILTER_KEYS.some((key) => list.filters[key])
   const clear = () => list.set(Object.fromEntries(FILTER_KEYS.map((key) => [key, ''])))
   const actionList = { ...list, hasFilters, clear, params: pick(list.params, ACTION_PARAMS) }
   const eventList = { ...list, hasFilters, clear, params: pick(list.params, EVENT_PARAMS) }
 
-  // Bảng nằm trong component con: tải lại theo khóa query của tab đang mở. CSV đã có nút xuất phía server.
   const queryClient = useQueryClient()
   const tableKey = tab === 'actions' ? adminAccessKeys.auditLogs() : securityEventKeys.all
   const refreshing = useIsFetching({ queryKey: tableKey }) > 0

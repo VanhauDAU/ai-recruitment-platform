@@ -20,32 +20,15 @@ from apps.skills.models import Skill
 from ..models import Job, JobCategory, JobCategoryAssignment, JobLocation, JobSkill, SavedJob
 from .factories import open_visibility_window
 
-# +1 cho mỗi request vào API cổng ứng viên/NTD/công khai: middleware bảo trì đọc
-# `maintenance_mode` (ADR-0026). Trong TestCase mọi request nằm trong transaction nên
-# selector đọc thẳng DB; ở production đọc từ cache.
 MAINTENANCE_CHECK_QUERIES = 1
-# 1 COUNT (pagination) + 1 SELECT jobs + 3 prefetch (categories, locations,
-# skills). select_related company nằm trong SELECT chính.
-#
-# +3 cho huy hiệu tin cậy nhà tuyển dụng (`company_verified`): setting tuổi,
-# recruiter + correlated legal/report evidence, và active domain claims. Các
-# query chạy một lần cho cả response nên tổng vẫn phẳng theo số bản ghi.
 BADGE_QUERY_BUDGET = 3
-# +1 cho ngưỡng nhãn "Sắp hết hạn" (`job_closing_soon_days`, ADR-0030): đọc một lần
-# cho cả trang; giống MAINTENANCE_CHECK_QUERIES, production đọc từ cache.
 LABEL_SETTING_QUERIES = 1
 CARD_QUERIES = BADGE_QUERY_BUDGET + LABEL_SETTING_QUERIES + MAINTENANCE_CHECK_QUERIES
 JOB_LIST_QUERY_BUDGET = 5 + CARD_QUERIES
-# Homepage preview adds two relation prefetches (benefits + schedules).
 HOMEPAGE_BEST_JOB_LIST_QUERY_BUDGET = JOB_LIST_QUERY_BUDGET + 2
-# Chip địa điểm: đếm theo tỉnh + đếm theo phường + 1 SELECT tên (kèm tỉnh cha).
 HOMEPAGE_BEST_JOB_LOCATIONS_QUERY_BUDGET = 3 + MAINTENANCE_CHECK_QUERIES
-# Dashboard thống kê trang chủ: tài khoản, tổng/tăng trưởng/lương (một aggregate),
-# danh mục gộp theo gốc, việc mới nhất + prefetch địa điểm.
 JOB_STATS_QUERY_BUDGET = 5 + MAINTENANCE_CHECK_QUERIES
 ADMIN_JOB_LIST_QUERY_BUDGET = 2
-# +1 aggregate for the status-tab counts and +1 category prefetch (one query
-# each whatever the page size).
 EMPLOYER_JOB_LIST_QUERY_BUDGET = 7 + MAINTENANCE_CHECK_QUERIES
 SAVED_JOB_SIMILARITY_QUERY_BUDGET = 8 + CARD_QUERIES
 SAVED_JOB_FALLBACK_QUERY_BUDGET = 9 + CARD_QUERIES
@@ -150,7 +133,6 @@ class JobListQueryBudgetTests(APITestCase):
         self.assertEqual([item['count'] for item in response.data['demand']], [5])
         self.assertEqual(len(response.data['latest_jobs']), 5)
         self.assertEqual(response.data['latest_jobs'][0]['location_names'], ['P'])
-        # Lần sau đọc payload từ cache: chỉ còn query của middleware bảo trì.
         with self.assertNumQueries(MAINTENANCE_CHECK_QUERIES):
             self.assertEqual(self.client.get(reverse('job-stats')).data, response.data)
 
@@ -211,10 +193,6 @@ class EmployerJobListQueryBudgetTests(APITestCase):
         self.client.force_authenticate(self.employer)
 
     def test_employer_job_list_query_count_is_flat_with_candidate_previews(self):
-        # 1 canonical readiness query + 1 COUNT + 1 SELECT jobs
-        # (candidate_count and unviewed_application_count are correlated
-        # subqueries) + 1 locations prefetch + 1 category prefetch + 1 batched
-        # candidate-preview query + 1 status-tab aggregate.
         with self.assertNumQueries(EMPLOYER_JOB_LIST_QUERY_BUDGET):
             response = self.client.get(reverse('employer-job-list-create'))
 

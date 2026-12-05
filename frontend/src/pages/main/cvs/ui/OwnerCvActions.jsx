@@ -22,7 +22,6 @@ function DownloadSourceAction({ cv }) {
   return <button type="button" disabled={busy} onClick={download} className={VIEWER_ACTION_CLASS}><DownloadIcon /> Tải CV PDF</button>
 }
 
-/** Tải CV PDF, Sửa CV và Copy CV trên thanh xem CV của chủ sở hữu. */
 export default function OwnerCvActions({ cv, version }) {
   const navigate = useNavigate()
   const [copying, setCopying] = useState(false)

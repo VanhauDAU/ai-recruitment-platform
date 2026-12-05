@@ -1,9 +1,3 @@
-/*
- * CV ứng tuyển: chỉ phần Tailwind không diễn đạt gọn — khung xem CV (cuộn hai chiều khi
- * phóng to) và bảng Kanban (trạng thái kéo thả). Tải lười cùng trang.
- */
-
-/* Khung xem CV vừa phần còn lại của Sheet; trang CV căn giữa khi nhỏ hơn khung. */
 .aw-cv-viewport {
   height: clamp(320px, calc(100dvh - 300px), 900px);
   overflow: auto;
@@ -21,7 +15,6 @@
 .aw-cv-page--loading { width: 100%; max-width: 48rem; margin: 0 auto; padding: 32px; }
 .aw-cv-file { height: 100%; min-height: 24rem; border-radius: 6px; }
 
-/* Kanban: cột cuộn ngang, cột nhận thả viền màu thương hiệu, cột không nhận thả mờ đi. */
 .aw-kanban {
   display: grid;
   grid-auto-columns: minmax(240px, 1fr);
@@ -63,19 +56,12 @@
   .aw-kcol { transition: none; }
 }
 
-/* Tab Phỏng vấn: mỗi vòng một hàng — thẻ buổi hẹn bên trái (nút thao tác thành cột dọc
-   bên phải thẻ), đánh giá của vòng bên phải khi khung đủ rộng; tông trung tính. */
-.iv-rounds { display: flex; margin: 0; padding: 0; flex-direction: column; gap: 12px; list-style: none; container: ivr / inline-size; }
+.iv-rounds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(440px, calc((100% - 12px) / 2))), 1fr)); margin: 0; padding: 0; gap: 12px; list-style: none; container: ivr / inline-size; }
 .iv-round { display: grid; min-width: 0; align-items: start; gap: 12px; }
+.iv-round[data-side] { grid-column: 1 / -1; }
+.iv-round:not([data-side]) > .iv-stub { display: flex; height: 100%; flex-direction: column; }
+.iv-round:not([data-side]) > .iv-stub > .iv-stub__zones { flex: 1; }
 .iv-round .iv-stub--current { border-color: var(--ds-line-strong); box-shadow: none; }
-.iv-round__wait { margin: 0; padding: 14px 16px; border: 1px dashed var(--ds-line); border-radius: 12px; color: var(--ds-fg-subtle); font-size: 13px; line-height: 1.5; }
-@container ivr (min-width: 640px) {
-  .iv-stub--side { display: flex; }
-  .iv-stub--side > .iv-stub__zones { min-width: 0; flex: 1; }
-  .iv-stub--side > .iv-stub__actions { width: 156px; flex: none; flex-direction: column; flex-wrap: nowrap; border-top: 0; border-left: 1px solid var(--ds-line); }
-  .iv-stub--side > .iv-stub__actions > .ds-btn { flex: 0 0 auto; justify-content: flex-start; }
-  .iv-stub--side > .iv-stub__actions > .ds-btn + .ds-btn { border-top: 1px solid var(--ds-line); border-left: 0; }
-}
 @container ivr (min-width: 960px) {
   .iv-round[data-side] { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; }
 }

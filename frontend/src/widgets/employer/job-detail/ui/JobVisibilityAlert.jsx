@@ -4,7 +4,6 @@ import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 import { Alert, Button, TextLink } from '@/shared/ui/core'
 
-// Mã giữ tin đã nói ở phần tạm giữ; gia hạn là nút ở đầu trang.
 const HOLD_CODES = new Set(['moderation_hold', 'account_hold'])
 
 function issueLink(issue, job) {
@@ -15,11 +14,6 @@ function issueLink(issue, job) {
   return employerReadinessAction(issue.action)
 }
 
-/**
- * Mọi lý do ứng viên không thấy tin trong MỘT cảnh báo: tin bị quản trị viên/tài khoản giữ
- * (kèm yêu cầu sửa và nút gửi duyệt lại) và các điều kiện hiển thị còn thiếu, mỗi điều kiện
- * kèm cách khắc phục.
- */
 export default function JobVisibilityAlert({ job, onResubmit, resubmitting = false }) {
   const hold = job.visibility_hold
   const issues = job.effective_state === 'hidden'

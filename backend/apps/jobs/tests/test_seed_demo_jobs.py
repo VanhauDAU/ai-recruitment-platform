@@ -64,7 +64,6 @@ class SeedDemoJobsTests(TestCase):
         self.assertEqual((job.currency, job.salary_min, job.salary_max), ('USD', 2500, 4000))
         self.assertEqual(job.company.company_name, 'VNG Corporation')
         self.assertIn('<li>', job.requirements)
-        # Tin ở TP.HCM không có phường trong DB test -> bỏ qua, tin Hà Nội có địa điểm.
         self.assertFalse(job.job_locations.exists())
         hanoi_job = Job.objects.get(title='Kỹ sư AI thị giác máy tính (Camera AI)')
         self.assertEqual(hanoi_job.job_locations.get().location.name, 'Phường Ba Đình')

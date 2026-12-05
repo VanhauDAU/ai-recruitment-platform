@@ -27,7 +27,6 @@ function ContactRow({ icon, href, children }) {
     : <span className="mk-footer__contact">{content}</span>
 }
 
-/** Footer trang marketing NTD: dải kêu gọi hành động, các cột liên kết và liên hệ trên nền tối. */
 export default function EmployerFooter() {
   const { settings, siteName } = useSiteSettings()
   const { isAuthenticated, user } = useSession()

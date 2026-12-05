@@ -34,7 +34,6 @@ function TimePresets() {
   )
 }
 
-// Ô tích trong Field nhóm nhận id/tên của Field (lỗi core), nên nhóm nhắc lại tự vẽ nhãn và lỗi.
 function RepeatField() {
   const { field, fieldState } = useController({
     name: 'repeats',
@@ -56,7 +55,6 @@ function RepeatField() {
   )
 }
 
-/** Phần riêng của kênh tự đăng: tài khoản, ảnh, đăng ngay / hẹn giờ / đăng nhiều lần. */
 export default function PostScheduleFields({ campaign, channel, network, connections }) {
   const values = useWatch()
   const [today] = useState(() => toDateKey(new Date()))

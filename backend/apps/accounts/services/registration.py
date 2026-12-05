@@ -8,8 +8,6 @@ from ..models import User
 from .exceptions import RegistrationClosed
 from .verification_delivery import queue_verification_email
 
-# Công tắc admin cho từng cổng (ADR-0026); áp cho form đăng ký và tài khoản
-# tạo lần đầu qua mạng xã hội. Lời mời quản trị viên không đi qua đây.
 REGISTRATION_SWITCHES = {
     User.Role.CANDIDATE: 'candidate_allow_registration',
     User.Role.EMPLOYER: 'employer_allow_registration',

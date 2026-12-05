@@ -1,8 +1,6 @@
 from django.db import models
 from pgvector.django import HalfVectorField
 
-# Số chiều của `intfloat/multilingual-e5-base`. Đổi sang mô hình khác số chiều
-# thì phải có migration đổi kích thước cột và tính lại toàn bộ vector.
 EMBEDDING_DIMENSIONS = 768
 
 
@@ -45,9 +43,6 @@ class MatchDocument(models.Model):
     extractor_version = models.CharField(max_length=32)
     model_version = models.CharField(max_length=64)
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.PENDING)
-    # Bản mới nhất của nguồn này với cùng phiên bản trích xuất và mô hình. Bản cũ (CV/tin
-    # đã đổi nội dung) vẫn được giữ cho các phân tích đã lưu, nhưng tìm kiếm theo vector
-    # chỉ dùng bản hiện hành để không ra tin trùng hay nội dung lỗi thời.
     is_current = models.BooleanField(default=False, db_default=False)
     error_code = models.CharField(max_length=80, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -84,7 +79,6 @@ class MatchDocument(models.Model):
             ),
         ]
         indexes = [
-            # Tìm việc theo vector quét các tin hiện hành, sẵn sàng của một phiên bản mô hình.
             models.Index(
                 fields=['kind', 'model_version', 'extractor_version'],
                 condition=models.Q(is_current=True, status='ready'),

@@ -12,7 +12,6 @@ async function loadInterestedJobs({ isCandidate, categoryKey, locationKey }) {
     try {
       preference = await getCandidateJobPreferences()
     } catch {
-      // Không đọc được nhu cầu -> rơi về bộ lọc trên URL như khách.
     }
   }
   const tiers = buildInterestedJobTiers({
@@ -35,14 +34,10 @@ async function loadInterestedJobs({ isCandidate, categoryKey, locationKey }) {
       }
     }
   } catch {
-    // Giữ những gì đã gom được; rỗng thì khối gợi ý tự ẩn.
   }
   return collected
 }
 
-// Gom đủ SUGGESTION_LIMIT việc gợi ý bằng cách gọi lần lượt các tầng nới lỏng
-// (xem interested-jobs-tiers), khử trùng lặp theo public_id. Lỗi mạng thì trả
-// danh sách rỗng để khối gợi ý tự ẩn thay vì hiện thông báo lỗi.
 export default function useInterestedJobs({ selectedCategories, selectedLocations }) {
   const { isAuthenticated, user } = useSession()
   const isCandidate = isAuthenticated && user?.role === 'candidate'

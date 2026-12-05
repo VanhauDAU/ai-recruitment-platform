@@ -65,7 +65,7 @@ class SemanticRecommendationTests(MatchingApiBase):
     def recommendations(self):
         return self.client.get(reverse('candidate-job-recommendations'))
 
-    def test_jobs_closest_to_the_cv_come_first_with_reasons_only(self):  # TC-18
+    def test_jobs_closest_to_the_cv_come_first_with_reasons_only(self):
         response = self.recommendations()
 
         self.assertEqual(response.status_code, 200)
@@ -76,14 +76,13 @@ class SemanticRecommendationTests(MatchingApiBase):
         self.assertEqual(slugs[0], self.job.slug)
         first = body['results'][0]
         self.assertIn('Trùng kỹ năng: ReactJS', first['match_reasons'])
-        # Không có điểm thành phần để hiển thị: điểm duy nhất ứng viên thấy là của "Xem độ phù hợp".
         self.assertEqual(first['match_details'], [])
 
-    def test_without_preferences_the_cv_is_enough(self):  # TC-18
+    def test_without_preferences_the_cv_is_enough(self):
         self.assertFalse(self.candidate.candidate_profile.job_preferences_configured)
         self.assertEqual(self.recommendations().json()['status'], 'ready')
 
-    def test_cv_without_vector_falls_back_to_the_rule_recommender(self):  # TC-19
+    def test_cv_without_vector_falls_back_to_the_rule_recommender(self):
         MatchDocument.objects.filter(kind=MatchDocument.Kind.CV).delete()
 
         body = self.recommendations().json()
@@ -91,20 +90,19 @@ class SemanticRecommendationTests(MatchingApiBase):
         self.assertEqual(body['strategy'], 'candidate-preference-rule-v2')
         self.assertEqual(body['status'], 'preferences_required')
 
-    def test_no_job_close_enough_falls_back_to_the_rule_recommender(self):  # TC-19
+    def test_no_job_close_enough_falls_back_to_the_rule_recommender(self):
         with patch('apps.jobs.selectors.recommendations.rank_jobs_for_cv', return_value=[]):
             body = self.recommendations().json()
 
         self.assertEqual(body['strategy'], 'candidate-preference-rule-v2')
 
-    def test_no_ai_consent_means_no_semantic_ranking(self):  # TC-20
+    def test_no_ai_consent_means_no_semantic_ranking(self):
         CandidateConsent.objects.filter(candidate_profile=self.candidate.candidate_profile).update(
             decision=CandidateConsent.Decision.DENIED
         )
 
         body = self.recommendations().json()
 
-        # Chưa khai nhu cầu và tắt AI: tin mới nhất, không đọc CV, không lý do.
         self.assertEqual(body['strategy'], 'latest-v1')
         self.assertFalse(body['ai_recommendation_enabled'])
         self.assertIsNone(body['source_cv'])
@@ -120,7 +118,7 @@ class SemanticRecommendationTests(MatchingApiBase):
         slugs = [job['slug'] for job in self.recommendations().json()['results']]
         self.assertEqual(slugs, [self.unrelated.slug])
 
-    def test_applied_and_hidden_jobs_are_never_recommended(self):  # TC-21
+    def test_applied_and_hidden_jobs_are_never_recommended(self):
         Application.objects.create(
             candidate=self.candidate,
             job=self.job,
@@ -134,7 +132,7 @@ class SemanticRecommendationTests(MatchingApiBase):
         self.assertNotIn(self.job.slug, slugs)
         self.assertNotIn(self.unrelated.slug, slugs)
 
-    def test_flag_off_uses_the_rule_recommender(self):  # TC-22
+    def test_flag_off_uses_the_rule_recommender(self):
         SiteSetting.objects.filter(key=FLAG).update(value=False)
 
         self.assertEqual(self.recommendations().json()['strategy'], 'candidate-preference-rule-v2')
@@ -145,7 +143,6 @@ class SemanticRecommendationTests(MatchingApiBase):
         body = response.json()
         self.assertEqual(body['strategy'], 'semantic-v1')
         self.assertEqual(body['results'][0]['slug'], self.job.slug)
-        # Không phải CV của mình: 404 như trước.
         other_cv = self.other.cvs.get()
         missing = self.client.get(reverse('cv-job-recommendations', args=[other_cv.public_id]))
         self.assertEqual(missing.status_code, 404)
@@ -189,7 +186,6 @@ class SemanticRecommendationTests(MatchingApiBase):
         return next((item for item in body['results'] if item['slug'] == job.slug), None)
 
     def test_desired_position_brings_in_jobs_of_the_new_direction(self):
-        # CV frontend, nhưng ứng viên khai muốn làm kế toán thuế: CV kể quá khứ, nhu cầu nói hướng đi.
         self.assertIsNone(self.result_for(self.unrelated))
         accounting = JobCategory.objects.create(
             name='Kế toán thuế', category_type=JobCategory.CategoryType.SPECIALIZATION
@@ -233,7 +229,6 @@ class SemanticRecommendationTests(MatchingApiBase):
         self.assertIn('Mức lương hợp mong muốn của bạn', reasons)
         self.assertIn('Số năm kinh nghiệm vừa với tin', reasons)
         CandidateJobPreference.objects.update(desired_salary_vnd=90_000_000)
-        # Lương xa mức mong muốn: mất lý do, tin vẫn được gợi ý.
         self.assertNotIn(
             'Mức lương hợp mong muốn của bạn', self.result_for(self.job)['match_reasons']
         )
@@ -241,7 +236,7 @@ class SemanticRecommendationTests(MatchingApiBase):
     def test_experience_bonus_only_for_a_close_band(self):
         self.assertTrue(_experience_fits('2', '3'))
         self.assertTrue(_experience_fits('none', 'under_1'))
-        self.assertFalse(_experience_fits('none', 'over_5'))  # người 5+ năm và tin không yêu cầu
+        self.assertFalse(_experience_fits('none', 'over_5'))
         self.assertFalse(_experience_fits('3', '1'))
         self.assertFalse(_experience_fits('2', ''))
 
@@ -260,7 +255,6 @@ class CurrentDocumentTests(MatchingApiBase):
 
         self.assertNotEqual(first.pk, second.pk)
         self.assertEqual((first.is_current, second.is_current), (False, True))
-        # Quay lại nội dung cũ thì bản cũ được dùng lại và thành hiện hành.
         Job.objects.filter(pk=self.job.pk).update(requirements=self.job.requirements)
         again = ensure_job_document(jobs_for_profile().get(pk=self.job.pk), encoder=encoder)
         second.refresh_from_db()

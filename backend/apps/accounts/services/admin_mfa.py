@@ -48,7 +48,6 @@ def mfa_enforced():
 def _fernet():
     key = settings.ADMIN_MFA_ENCRYPTION_KEY
     if not key:
-        # Chỉ local/test: production.py bắt buộc khóa riêng.
         key = base64.urlsafe_b64encode(
             hashlib.sha256(settings.SECRET_KEY.encode()).digest()
         ).decode()
@@ -87,9 +86,6 @@ def mfa_status(user):
         'confirmed_at': device.confirmed_at if confirmed else None,
         'backup_codes_remaining': len(device.backup_code_hashes) if confirmed else 0,
     }
-
-
-# ---- Bước hai của đăng nhập ----
 
 
 def issue_challenge(user, request):
@@ -209,7 +205,6 @@ def verify_challenge(token, code, request):
             device.save(update_fields=['confirmed_at', 'backup_code_hashes', 'updated_at'])
     if not accepted:
         _register_failure(user, nonce, request)
-    # Một challenge chỉ đổi được một phiên.
     cache.set(f'admin_mfa:burned:{nonce}', 1, CHALLENGE_MAX_AGE)
     if enrolling:
         emit_security_event('mfa_enrolled', request=request, user=user, portal='admin')
@@ -220,9 +215,6 @@ def verify_challenge(token, code, request):
             target_public_id=user.public_id,
         )
     return user, backup_codes
-
-
-# ---- Tự quản lý và superuser ----
 
 
 def regenerate_backup_codes(user, code, request):
@@ -267,9 +259,6 @@ def reset_admin_mfa(*, actor, user, reason):
         actor_identifier='' if actor else 'manage.py',
     )
     emit_security_event('mfa_reset', user=user, portal='admin', metadata=payload)
-
-
-# ---- Xác thực lại cho thao tác nhạy cảm ----
 
 
 def reauthenticate(user, code, request):

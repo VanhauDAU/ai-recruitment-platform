@@ -54,7 +54,6 @@ const interviews = [
     job: { public_id: 'jb_2', title: 'Kế toán' },
     organizer: { public_id: '2003', name: 'Phạm Bình' },
     interviewers: [{ public_id: '2001', name: 'Nguyễn An', position: 'Kế toán trưởng', email: 'hr@example.com' }],
-    // Người phỏng vấn đọc CV (chỉ đọc) khi vòng còn hiệu lực.
     application_public_id: 'app_2',
     application_status: null,
     conversation_public_id: null,
@@ -62,7 +61,6 @@ const interviews = [
   },
 ]
 
-// Buổi đã xong, người xem chỉ được mời chấm: mở từ thông báo "mời bạn đánh giá".
 const doneRound = {
   ...interviews[1],
   public_id: 'itv_done',
@@ -90,7 +88,6 @@ const doneBoard = {
   actions: doneRound.actions,
 }
 
-// CV đã nộp người phỏng vấn đọc trong khung xem nhanh.
 const snapshot = {
   submitted_cv_title: 'CV Kế toán',
   submitted_cv_source: 'builder',
@@ -165,15 +162,12 @@ test('employer interview calendar: list, month and read-only view of an invited 
   await expect(calendar.getByText('Đã xác nhận')).toBeVisible()
   await expect(page.getByRole('group', { name: 'Số buổi phỏng vấn' }).getByRole('button', { name: /Chờ ứng viên xác nhận\s*1/ })).toBeVisible()
 
-  // Người được mời phỏng vấn chỉ xem: không có thao tác đổi giờ/hủy.
   await calendar.getByRole('button', { name: /Lê Hoà/ }).click()
   const quick = page.getByRole('dialog', { name: 'Lê Hoà' })
   await expect(quick.getByText('Người tổ chức: Phạm Bình')).toBeVisible()
   await expect(quick.getByRole('button', { name: 'Hủy lịch' })).toHaveCount(0)
-  // CV gốc ngay bên cạnh; không tải, không mời đánh giá.
   await expect(quick.getByLabel('Xem trước CV single_column_v1 trang 1')).toBeVisible()
   await expect(quick.getByRole('button', { name: /Tải PDF|Mời đánh giá/ })).toHaveCount(0)
-  // Người phỏng vấn thu gọn mặc định, mở ra thấy chức danh và email.
   await expect(quick.getByText('Kế toán trưởng · hr@example.com')).toBeHidden()
   await quick.getByText('Đồng nghiệp tham gia (1)').click()
   await expect(quick.getByText('Kế toán trưởng · hr@example.com')).toBeVisible()
@@ -209,7 +203,6 @@ test('employer interview calendar: an invited reviewer scores a finished round f
   })
   await page.goto('/tuyendung/app/lich-phong-van?itv=itv_done&review=1')
 
-  // Thông báo mở thẳng phiếu chấm của vòng; khung xem nhanh nằm phía sau.
   const scorecard = page.getByRole('dialog', { name: 'Đánh giá: Vòng chuyên môn' })
   await expect(scorecard).toBeVisible()
   await scorecard.getByText('Nên tuyển', { exact: true }).click()

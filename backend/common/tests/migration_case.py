@@ -23,8 +23,6 @@ def drop_not_null(model, field_name):
     quote = connection.ops.quote_name
     column = model._meta.get_field(field_name).column
     with connection.cursor() as cursor:
-        # Hàng vừa tạo trong test để lại trigger khóa ngoại deferred; ALTER TABLE sẽ
-        # báo "pending trigger events" nếu không kiểm chúng ngay.
         cursor.execute('SET CONSTRAINTS ALL IMMEDIATE')
         cursor.execute(
             f'ALTER TABLE {quote(model._meta.db_table)} ALTER COLUMN {quote(column)} DROP NOT NULL'

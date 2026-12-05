@@ -1,5 +1,3 @@
-// Bỏ dấu từng ký tự (giữ nguyên độ dài) để vị trí khớp trên chuỗi đã bỏ dấu
-// trùng vị trí trên chuỗi gốc: "ke toan" tô đậm được "Kế Toán".
 function foldChar(char) {
   if (char === 'đ' || char === 'Đ') return 'd'
   return (char.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase() || char).charAt(0)
@@ -7,7 +5,6 @@ function foldChar(char) {
 
 const fold = (text) => Array.from(text, foldChar).join('')
 
-/** Tách `text` thành các đoạn `{ text, match }` theo mọi từ của `query`, không phân biệt dấu. */
 export function highlightParts(text, query) {
   const chars = Array.from(text || '')
   const folded = fold(chars.join(''))

@@ -1,8 +1,8 @@
 """Kết thúc sớm và đánh giá theo vòng phỏng vấn.
 
-Người dự buổi (người tổ chức, người phỏng vấn) chấm trong ProCV, mỗi người một phiếu.
-Người chỉ chấm (đồng nghiệp hay người ngoài) dùng link cá nhân gắn vòng (ADR-0043), và
-HR nhập thay khi người phỏng vấn chỉ nhận xét miệng. Quyết định cuối vẫn là nút Trúng tuyển / Không phù hợp
+Người tổ chức (người phụ trách tin) chấm trong ProCV; người khác, đồng nghiệp hay người
+ngoài, chấm qua link cá nhân gắn vòng (ADR-0045), và HR nhập thay khi ai đó chỉ nhận xét
+miệng. Quyết định cuối vẫn là nút Trúng tuyển / Không phù hợp
 của người tổ chức; phiếu chỉ để tham khảo, không chặn quyết định.
 """
 
@@ -16,7 +16,6 @@ from rest_framework.exceptions import NotFound, PermissionDenied, ValidationErro
 from apps.applications.models import Application, ApplicationReview
 from apps.applications.services import (
     active_review_links,
-    notify_round_links_ended,
     remind_review_link,
 )
 from apps.employers.models import EmployerNotification
@@ -28,10 +27,7 @@ from .interviews import _push_cards, sync_interview_end
 from .notifications import notify_review_request, notify_review_submitted
 
 Status = InterviewAppointment.Status
-# Mỗi người chỉ được nhắc chấm (tự động hoặc bấm "Nhắc") một lần trong khoảng này.
 REMIND_COOLDOWN = timedelta(hours=24)
-# Buổi kết thúc lâu hơn chừng này trước khi tác vụ nền chạy thì không mời chấm nữa
-# (tránh dồn thông báo cho các buổi cũ ngay sau lần triển khai đầu).
 REQUEST_WINDOW = timedelta(days=1)
 
 
@@ -44,7 +40,6 @@ def _locked(user, public_id):
     interview = (
         InterviewAppointment.objects.select_for_update(of=('self',))
         .select_related('conversation__job__posted_by', 'conversation__candidate', 'application')
-        .prefetch_related('interviewers')
         .filter(public_id=public_id)
         .first()
     )
@@ -61,7 +56,7 @@ def _require(interview, access, action, message):
 
 @transaction.atomic
 def end_interview(user, public_id):
-    """Kết thúc buổi đang diễn ra; mời các thành viên khác chấm ngay."""
+    """Kết thúc buổi đang diễn ra; người giữ link chấm có thể chấm ngay."""
     interview, access = _locked(user, public_id)
     ensure_recruiter_candidate_data_access(user)
     _require(interview, access, 'end', _('Chỉ kết thúc được buổi phỏng vấn đang diễn ra.'))
@@ -72,9 +67,6 @@ def end_interview(user, public_id):
     interview.save(update_fields=['ended_at', 'ended_by', 'review_requested_at', 'updated_at'])
     sync_interview_end(interview.application_id)
     _push_cards(interview.conversation, [interview])
-    others = [member for member, _access in interview.round_members() if member.pk != user.pk]
-    notify_review_request(interview, others, kind='ended')
-    notify_round_links_ended(interview)
     return interview
 
 
@@ -161,34 +153,6 @@ def _reminded_recently(user, interview, now):
     ).exists()
 
 
-@transaction.atomic
-def remind_reviewer(user, public_id, *, member):
-    """Nhắc một người dự buổi chưa chấm (thông báo). Link chấm nhắc ở hồ sơ (ADR-0043)."""
-    interview = _organizer_interview(
-        user, public_id, 'proxy_review', _('Chỉ nhắc được sau khi buổi phỏng vấn kết thúc.')
-    )
-    now = timezone.now()
-    target = next(
-        (
-            person
-            for person, _access in interview.round_members()
-            if person.public_id == member and person.pk != user.pk
-        ),
-        None,
-    )
-    if target is None:
-        raise NotFound
-    if ApplicationReview.objects.filter(
-        interview=interview, author=target, source=ApplicationReview.Source.MEMBER
-    ).exists():
-        raise ValidationError({'detail': _('Người này đã gửi đánh giá.')})
-    if _reminded_recently(target, interview, now):
-        raise ValidationError({'detail': _('Người này vừa được nhắc trong 24 giờ qua.')})
-    notify_review_request(
-        interview, [target], kind='reminder', actor=user, stamp=f'{now:%Y%m%d%H%M%S}'
-    )
-
-
 def _pending_members(interview):
     reviewed = set(
         ApplicationReview.objects.filter(
@@ -199,16 +163,12 @@ def _pending_members(interview):
 
 
 def _due_rounds(now):
-    return (
-        InterviewAppointment.objects.select_related(
-            'conversation__job__posted_by', 'conversation__candidate', 'application'
-        )
-        .prefetch_related('interviewers')
-        .filter(
-            status=Status.ACCEPTED,
-            application__status=Application.Status.INTERVIEWED,
-            starts_at__lte=now,
-        )
+    return InterviewAppointment.objects.select_related(
+        'conversation__job__posted_by', 'conversation__candidate', 'application'
+    ).filter(
+        status=Status.ACCEPTED,
+        application__status=Application.Status.INTERVIEWED,
+        starts_at__lte=now,
     )
 
 
@@ -216,7 +176,6 @@ def send_interview_review_requests(now=None, *, batch=200):
     """Tác vụ nền: mời chấm khi buổi hết giờ, nhắc một lần sau 24 giờ nếu còn người chưa chấm."""
     now = now or timezone.now()
     sent = 0
-    # Buổi dài nhất 8 giờ: lọc thô theo giờ bắt đầu, phần chính xác do giờ kết thúc quyết định.
     fresh = _due_rounds(now).filter(
         review_requested_at__isnull=True,
         starts_at__gte=now - REQUEST_WINDOW - timedelta(hours=8),
@@ -228,7 +187,6 @@ def send_interview_review_requests(now=None, *, batch=200):
         if interview.ends_at < now - REQUEST_WINDOW:
             continue
         notify_review_request(interview, _pending_members(interview), kind='ended')
-        notify_round_links_ended(interview)
         sent += 1
     stale = _due_rounds(now).filter(
         review_reminded_at__isnull=True,
@@ -242,9 +200,10 @@ def send_interview_review_requests(now=None, *, batch=200):
             if not _reminded_recently(member, interview, now)
         ]
         notify_review_request(interview, pending, kind='reminder', stamp='auto')
-        links = active_review_links(interview=interview, review__isnull=True).select_related(
-            'recipient', 'interview', 'application__job', 'application__candidate'
-        )
+        # Người được mời không kèm email mời (chỉ có link trong file lịch) không nhận nhắc tự động.
+        links = active_review_links(
+            interview=interview, review__isnull=True, emailed_at__isnull=False
+        ).select_related('interview', 'application__job', 'application__candidate')
         for link in links:
             remind_review_link(link, now=now)
         sent += 1

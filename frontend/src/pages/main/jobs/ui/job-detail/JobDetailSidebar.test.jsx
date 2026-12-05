@@ -20,7 +20,6 @@ function renderSidebar(job) {
   ))
 }
 
-// Máy có chuột: link nội bộ mở tab mới; điện thoại mở ngay trong trang (useNewTabLinkProps).
 function stubPointer(fine) {
   vi.stubGlobal('matchMedia', (query) => ({
     matches: fine, media: query, addEventListener() {}, removeEventListener() {},

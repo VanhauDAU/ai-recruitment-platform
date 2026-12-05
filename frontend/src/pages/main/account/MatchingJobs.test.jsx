@@ -98,7 +98,6 @@ describe('MatchingJobs', () => {
     expect(screen.getByText('Hà Nội & 2 nơi khác')).toBeInTheDocument()
     expect(screen.getByText('Đăng 2 tuần trước')).toBeInTheDocument()
     expect(screen.getByText(/Tìm thấy/)).toHaveTextContent('Tìm thấy 1 việc làm phù hợp với yêu cầu của bạn.')
-    // Lý do nằm trong chú thích "Vì sao phù hợp?".
     fireEvent.click(screen.getByRole('button', { name: /Vì sao phù hợp\?/ }))
     expect(await screen.findByText('Phù hợp với tìm kiếm của bạn')).toBeInTheDocument()
     expect(screen.queryByText('Gợi ý việc làm đang tắt')).not.toBeInTheDocument()

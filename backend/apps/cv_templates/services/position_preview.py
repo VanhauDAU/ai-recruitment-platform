@@ -12,7 +12,6 @@ from .composition import CvCompositionError, compose_cv_document, finalize_previ
 from .demo_identity import with_demo_identity
 from .position_content import blank_cv_content
 
-# Thời gian giữ document xem trước trong cache máy chủ (Redis).
 PREVIEW_CACHE_SECONDS = 300
 
 

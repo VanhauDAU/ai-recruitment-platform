@@ -31,7 +31,6 @@ from ..models import (
 )
 
 IDENTITY_SECTIONS = ('nameplate', 'contact')
-# Section của nội dung mẫu phổ biến; phiên bản phải đặt chúng vào một vùng.
 CORE_SECTIONS = ('summary', 'experience', 'education', 'skills')
 FONT_SCALE_RANGE = (0.85, 1.15)
 LINE_HEIGHT_RANGE = (1.2, 1.8)
@@ -116,7 +115,6 @@ def _regions_with_widths(renderer_key, widths):
     for region in regions:
         rows.setdefault(region['row'], []).append(region)
     for row in rows.values():
-        # Vùng chiếm cả hàng luôn rộng 100%; chỉ hàng nhiều cột nhận độ rộng.
         if len(row) > 1:
             for region in row:
                 region['width_percent'] = int(widths.get(region['id'], region['width_percent']))
@@ -276,7 +274,6 @@ def set_template_colors(template, color_public_ids, default_public_id):
     if len(colors) != len(set(color_public_ids)):
         raise ValidationError({'colors': 'Có màu không tồn tại hoặc đã tắt.'})
     template.color_links.exclude(color__public_id__in=color_public_ids).delete()
-    # Bỏ cờ mặc định trước để ràng buộc "một màu mặc định" không vướng khi đổi.
     template.color_links.update(is_default=False)
     existing = {link.color.public_id: link for link in template.color_links.select_related('color')}
     for order, public_id in enumerate(color_public_ids):

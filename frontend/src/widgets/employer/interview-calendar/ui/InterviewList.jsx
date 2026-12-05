@@ -6,7 +6,6 @@ import { formatClockTime } from '@/shared/lib/date-time'
 import { Avatar, Badge, LinkButton, StatusDot } from '@/shared/ui/core'
 import { groupByDay } from '../model/calendar-range'
 
-/** Một người: avatar nhỏ và tên (tên đầy đủ trong title khi bị cắt). */
 function Person({ person }) {
   return (
     <span className="ic-person" title={person.name}>
@@ -16,21 +15,20 @@ function Person({ person }) {
   )
 }
 
-/** Người tham gia phỏng vấn: một người thì hiện tên, nhiều người thì xếp avatar + tên đầu. */
-function Participants({ people = [] }) {
-  if (!people.length) return <span className="ic-row__cell ic-row__none">—</span>
-  if (people.length === 1) return <span className="ic-row__cell"><Person person={people[0]} /></span>
-  const names = people.map((person) => person.name).join(', ')
+function Reviewers({ reviewers = [] }) {
+  if (!reviewers.length) return <span className="ic-row__cell ic-row__none">—</span>
+  const names = reviewers.map((person) => person.name).join(', ')
+  const done = reviewers.filter((person) => person.reviewed).length
   return (
     <span className="ic-row__cell ic-people" title={names}>
-      {people.slice(0, 3).map((person) => <Avatar key={person.public_id} name={person.name} size="xs" className="ic-people__avatar" />)}
-      {people.length > 3 && <span className="ic-people__more" aria-hidden>+{people.length - 3}</span>}
+      {reviewers.slice(0, 3).map((person, index) => <Avatar key={index} name={person.name} size="xs" className="ic-people__avatar" />)}
+      {reviewers.length > 3 && <span className="ic-people__more" aria-hidden>+{reviewers.length - 3}</span>}
       <span className="ic-people__names">{names}</span>
+      {done > 0 && <span className="ic-people__more">{m.interview_reviewers_done({ done, total: reviewers.length })}</span>}
     </span>
   )
 }
 
-/** One interview row: time, who and what, where, organizer, interviewers, status; the row opens it. */
 function InterviewRow({ interview, focused, onOpen }) {
   const ref = useRef(null)
   useEffect(() => {
@@ -51,7 +49,6 @@ function InterviewRow({ interview, focused, onOpen }) {
         <span className="ic-row__who">
           <strong>
             {interview.candidate?.name}
-            {/* Người tổ chức đã rời công ty / bị khóa và buổi còn hiệu lực: owner cần bàn giao. */}
             {interview.organizer_unavailable && isLiveInterview(interview) && (
               <Badge tone="warning" className="ml-1.5 align-middle">{m.interview_needs_handover()}</Badge>
             )}
@@ -60,10 +57,9 @@ function InterviewRow({ interview, focused, onOpen }) {
         </span>
         <span className="ic-row__place">{place}</span>
         <span className="ic-row__cell">{interview.organizer ? <Person person={interview.organizer} /> : <span className="ic-row__none">—</span>}</span>
-        <Participants people={interview.interviewers} />
+        <Reviewers reviewers={interview.reviewers} />
         <StatusDot tone={status.tone} className="ic-row__status">{status.label}</StatusDot>
       </button>
-      {/* Ô hành động luôn chiếm chỗ để cột của mọi dòng thẳng hàng, có nút "Tham gia" hay không. */}
       <span className="ic-row__action">
         {joinable && (
           <LinkButton
@@ -87,23 +83,18 @@ function dayTitle(group, todayKey, tomorrowKey) {
   return { text, tag: '' }
 }
 
-/**
- * Interviews grouped by day (a sticky day header per group). `empty` is shown when the
- * range has nothing; `focusId` highlights (and scrolls to) one interview.
- */
 export default function InterviewList({ interviews, focusId, todayKey, tomorrowKey, onOpen, empty }) {
   const groups = groupByDay(interviews)
   if (!groups.length) return empty
   return (
     <div className="ic-list">
-      {/* Tiêu đề cột (màn rộng): cùng lưới với các dòng, chừa ô hành động bên phải. */}
       <div className="ic-cols" aria-hidden>
         <span className="ic-cols__grid">
           <span>{m.interview_col_time()}</span>
           <span>{m.interview_col_candidate()}</span>
           <span>{m.interview_col_place()}</span>
           <span>{m.interview_col_organizer()}</span>
-          <span>{m.interview_col_participants()}</span>
+          <span>{m.interview_col_reviewers()}</span>
           <span>{m.interview_col_status()}</span>
         </span>
         <span className="ic-row__action" />

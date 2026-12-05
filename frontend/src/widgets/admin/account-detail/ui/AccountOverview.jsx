@@ -6,7 +6,6 @@ import { Badge, DescriptionList } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import { ROLE_TONES, STATUS_TONES } from '../model/presentation'
 
-/** "Tổng quan" của quản trị viên: thông tin tài khoản và phiên (ứng viên và NTD có tổng quan riêng). */
 export default function AccountOverview({ account }) {
   const info = [
     { key: 'name', label: 'Họ và tên', value: account.full_name || 'Chưa cập nhật' },

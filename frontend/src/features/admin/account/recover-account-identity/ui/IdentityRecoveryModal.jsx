@@ -31,7 +31,6 @@ function normalize(values = {}) {
   }
 }
 
-/** Chờ ngừng gõ để không xem trước tác động ở mỗi phím. */
 function useSettled(value, delay = 400) {
   const [settled, setSettled] = useState(value)
   useEffect(() => {

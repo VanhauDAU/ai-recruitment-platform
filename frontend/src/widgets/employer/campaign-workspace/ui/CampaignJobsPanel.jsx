@@ -25,7 +25,6 @@ const STATUS_FILTERS = {
 }
 const filterJobs = (jobs, status) => (status ? jobs.filter(STATUS_FILTERS[status] || ((job) => job.status === status)) : jobs)
 
-// Tin không có số đo (`available` false) để trống như dấu "—" trên bảng.
 const metric = (key) => (job) => (job.available ? job[key] : '')
 function exportColumns(campaignPaused) {
   return [
@@ -40,7 +39,6 @@ function exportColumns(campaignPaused) {
   ]
 }
 
-/** Cột bảng "Hiệu quả theo từng tin". */
 function jobColumns({ campaignPaused, candidateDataAccess, selectedId, onViewReport, here }) {
   return [
     {
@@ -106,10 +104,6 @@ function ReportMetrics({ summary, updating }) {
   )
 }
 
-/**
- * Tab Tin tuyển dụng: báo cáo tổng hợp hoặc riêng một tin (chọn ở bảng), biểu đồ theo ngày và
- * bảng hiệu quả từng tin. Đổi bộ lọc trạng thái bảng không đổi phạm vi báo cáo.
- */
 export default function CampaignJobsPanel({ publicId, campaign, candidateDataAccess = false }) {
   const [days, setDays] = useState(7)
   const [jobPublicId, setJobPublicId] = useState('')
@@ -121,7 +115,6 @@ export default function CampaignJobsPanel({ publicId, campaign, candidateDataAcc
     placeholderData: keepPreviousData,
   })
   const paused = campaign?.status === 'paused'
-  // Mở tin từ đây thì quay lại (hoặc lưu xong) về đúng trang chiến dịch này.
   const here = useCurrentUrl()
   const addJob = (
     <LinkButton size="sm" variant="primary" icon={<Plus aria-hidden />} to={withReturnUrl(employerAppPath(`/tin-tuyen-dung/tao-moi?campaign=${publicId}`), here)}>

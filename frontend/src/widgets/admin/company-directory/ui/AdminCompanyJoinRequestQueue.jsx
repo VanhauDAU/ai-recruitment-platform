@@ -27,10 +27,6 @@ const EXPORT_COLUMNS = [
   { key: 'created_at', label: m.admin_join_request_csv_created() },
 ]
 
-/**
- * "Duyệt tham gia" requests. Owners decide their own company's requests; an
- * administrator decides only those of a company without a verified owner.
- */
 export default function AdminCompanyJoinRequestQueue({ companyPublicId }) {
   const queryClient = useQueryClient()
   const [scope, setScope] = useState(companyPublicId ? 'all' : 'awaiting_admin')
@@ -57,7 +53,6 @@ export default function AdminCompanyJoinRequestQueue({ companyPublicId }) {
     && decide.variables?.publicId === row.public_id
     && decide.variables?.decision === decision
 
-  // Máy chủ không nhận `ordering` cho hàng chờ này: danh sách luôn theo thời điểm gửi.
   const columns = [
     {
       key: 'requester',
@@ -113,7 +108,6 @@ export default function AdminCompanyJoinRequestQueue({ companyPublicId }) {
       title="Yêu cầu tham gia công ty"
       description="Duyệt tham gia là việc của quản lý công ty. Quản trị viên chỉ duyệt khi công ty chưa có quản lý đã xác thực tài khoản."
     >
-      {/* Phạm vi và trang giữ trong state cục bộ nên không có liên kết chia sẻ. */}
       <Toolbar
         end={(
           <DataActions

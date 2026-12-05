@@ -8,7 +8,6 @@ import { toast } from '@/shared/lib/toast'
 import ConfirmActionModal from '@/shared/ui/confirm-action/ConfirmActionModal'
 import { IconButton, Menu } from '@/shared/ui/core'
 
-/** Nút 3 chấm của một dòng hội thoại: xóa phía mình, chặn / bỏ chặn nhắn tin. */
 export default function ConversationMenu({ portal, conversation, active }) {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)

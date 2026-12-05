@@ -15,7 +15,6 @@ MAX_QUERY_LENGTH = 100
 MAX_COMPANIES = 4
 MAX_CATEGORIES = 3
 MAX_POPULAR = 8
-# pg_trgm word similarity a mistyped keyword must reach to be offered as "did you mean".
 DID_YOU_MEAN_MIN_SIMILARITY = 0.4
 PHRASE_PUNCTUATION = '()[]{}-/,.:;|+&!?"\''
 

@@ -23,7 +23,6 @@ from ..models.querysets import job_visibility_issues
 from ..selectors import admin_job_management_summary, employer_job_status_counts
 from .factories import open_visibility_window
 
-# 18:30 UTC on 15/11 is already 01:30 on 16/11 in Vietnam.
 VIETNAM_EARLY_MORNING = datetime(2026, 11, 15, 18, 30, tzinfo=UTC)
 
 

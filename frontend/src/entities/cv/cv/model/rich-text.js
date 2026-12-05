@@ -103,7 +103,6 @@ export function toggleBulletBlocks(value, startBlock, endBlock = startBlock) {
   return document
 }
 
-// Căn lề từng đoạn (khối) trong vùng chọn; trái là mặc định nên không lưu.
 export function setBlockAlign(value, startBlock, endBlock, align) {
   const document = structuredClone(toRichTextV2(value))
   document.content = document.content.map((block, index) => {

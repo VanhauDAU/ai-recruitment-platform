@@ -2,7 +2,12 @@ import { useQuery } from '@tanstack/react-query'
 import { ArrowLeftIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { employerProfileKeys, getCompanyJoinRequests, resolveEmployerVerificationState } from '@/entities/account/employer-profile'
+import {
+  employerProfileKeys,
+  getCompanyJoinRequests,
+  getCompanyLeaveRequests,
+  resolveEmployerVerificationState,
+} from '@/entities/account/employer-profile'
 import { m } from '@/shared/config/i18n'
 import { EMPLOYER_VERIFY_URL } from '@/shared/config/portals'
 import { Alert, Button, Field, LinkButton, RadioGroup, SkeletonText, Tabs } from '@/shared/ui/core'
@@ -19,7 +24,6 @@ const FLOWS = [
   { value: 'create', label: m.employer_company_flow_create_title(), description: m.employer_company_flow_create_description() },
 ]
 
-/** Chưa liên kết: tìm hồ sơ có sẵn để xin tham gia, hoặc tạo công ty mới. */
 function CompanyLinkFlow({ catalogs, industries, onLinked }) {
   const [flow, setFlow] = useState('search')
   return (
@@ -34,7 +38,6 @@ function CompanyLinkFlow({ catalogs, industries, onLinked }) {
   )
 }
 
-/** Vừa liên kết công ty ngoài luồng xác thực: báo bước xác thực kế tiếp. */
 function linkedNotice(profile) {
   const state = resolveEmployerVerificationState(profile)
   if (state.verificationApproved) return null
@@ -55,11 +58,12 @@ function linkedNotice(profile) {
   )
 }
 
-/** Quản lý công ty làm việc trong hai tab (giữ ở `?tab=members`): thông tin công ty và thành viên. */
 function ManagerTabs({ info, onRefresh }) {
   const [params, setParams] = useSearchParams()
   const requestsQuery = useQuery({ queryKey: employerProfileKeys.companyJoinRequests, queryFn: getCompanyJoinRequests })
-  const pending = Array.isArray(requestsQuery.data) ? requestsQuery.data.length : 0
+  const leaveRequestsQuery = useQuery({ queryKey: employerProfileKeys.companyLeaveRequests, queryFn: getCompanyLeaveRequests })
+  const pending = (Array.isArray(requestsQuery.data) ? requestsQuery.data.length : 0)
+    + (Array.isArray(leaveRequestsQuery.data) ? leaveRequestsQuery.data.length : 0)
   return (
     <Tabs
       ariaLabel={m.employer_company_tab_info()}
@@ -78,10 +82,6 @@ function ManagerTabs({ info, onRefresh }) {
   )
 }
 
-/**
- * Công ty đang liên kết: xem (quản lý có thêm tab Thành viên) hoặc sửa khi URL có `?update=true`
- * — link "bước công ty" của luồng xác thực dùng chính tham số này. Đang thẩm định thì luôn xem.
- */
 function LinkedCompany({ profile, catalogs, industries, justLinked, onRefresh }) {
   const [params, setParams] = useSearchParams()
   const request = useMyUpdateRequest({ enabled: Boolean(profile.company), onChanged: onRefresh })
@@ -95,7 +95,6 @@ function LinkedCompany({ profile, catalogs, industries, justLinked, onRefresh })
   if (params.get('update') === 'true' && !request.inReview) {
     return (
       <div className="grid gap-4">
-        {/* Tiêu đề trang (h1 của khung cài đặt) đã là "Cập nhật thông tin công ty": chỉ cần nút về chế độ xem. */}
         <Button variant="ghost" size="sm" icon={<ArrowLeftIcon aria-hidden />} className="w-fit" onClick={() => setEditing(false)}>
           {m.employer_company_form_back_to_info()}
         </Button>
@@ -131,15 +130,12 @@ function LinkedCompany({ profile, catalogs, industries, justLinked, onRefresh })
       request={request}
       notice={justLinked ? linkedNotice(profile) : null}
       onEdit={() => setEditing(true)}
+      onRefresh={onRefresh}
     />
   )
   return owner ? <ManagerTabs info={info} onRefresh={onRefresh} /> : info
 }
 
-/**
- * Cài đặt công ty theo trạng thái liên kết: chưa liên kết (tìm/tạo), chờ duyệt tham gia, đã
- * liên kết (xem/sửa) và quản lý công ty (thêm tab Thành viên).
- */
 export default function EmployerCompanySettings() {
   const settings = useCompanySettings()
   const { profile, catalogs, industries, joinRequestQuery, refresh } = settings

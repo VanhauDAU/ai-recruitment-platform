@@ -35,12 +35,10 @@ def next_delivery(after):
 class RecruiterReminderDigestTests(TestCase):
     def setUp(self):
         self.candidate, self.employer, first = create_status_application('digest')
-        # Ngôn ngữ mặc định lấy theo ngôn ngữ đang bật khi tạo user: cố định để test ổn định.
         self.employer.preferred_language = 'vi'
         self.employer.save(update_fields=['preferred_language'])
         self.applications = [first, *(self.apply(first, f'Digest Job {index}') for index in (2, 3))]
         now = timezone.now()
-        # Tin 1 và 2: ứng viên chờ kết quả phỏng vấn; tin 3: hồ sơ sắp tự từ chối.
         Application.objects.filter(pk__in=[item.pk for item in self.applications[:2]]).update(
             status=Application.Status.INTERVIEWED, interviewed_at=now - timedelta(days=4)
         )
@@ -81,7 +79,6 @@ class RecruiterReminderDigestTests(TestCase):
         later_same_day = send_recruiter_reminder_digests(now=delivery + timedelta(hours=3))
 
         self.assertEqual((before_hour, first, later_same_day), (0, 1, 0))
-        # Chuông giữ nguyên: một chuông mỗi tin.
         self.assertEqual(
             EmployerNotification.objects.filter(
                 recipient=self.employer, event_type='application_awaiting_reply'
@@ -141,7 +138,6 @@ class RecruiterReminderDigestTests(TestCase):
 
     def test_query_count_stays_flat(self):
         def queries(delivery):
-            # Nhật ký/ngân sách email tốn query theo từng email và có test riêng (common, sitecontent).
             with use_delivery_hooks(DeliveryHooks()), CaptureQueriesContext(connection) as context:
                 send_recruiter_reminder_digests(now=delivery)
             return len(context)
@@ -151,7 +147,6 @@ class RecruiterReminderDigestTests(TestCase):
             read_at=timezone.now()
         )
         one_job = queries(delivery)
-        # Lượt sau: hai người nhận, mỗi người ba tin.
         EmployerNotification.objects.update(read_at=None)
         EmployerNotificationPreference.objects.update(reminder_digest_sent_at=None)
         _candidate, other, _application = create_status_application('digest-other')

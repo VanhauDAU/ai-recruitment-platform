@@ -1,14 +1,17 @@
-"""Audited recovery for a recruiter linked to the wrong company."""
+"""Gỡ liên kết công ty, quản lý gỡ thành viên và luồng NTD xin rời công ty (ADR-0046)."""
 
 from __future__ import annotations
 
 import hashlib
 import json
+from datetime import timedelta
 
 from django.db import transaction
 from django.db.models import Q
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
+from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 
 from apps.accounts.api.permissions import require_admin
 from apps.accounts.models import User
@@ -26,6 +29,7 @@ from common.i18n import recipient_language
 from ..models import (
     Company,
     CompanyDocument,
+    CompanyLeaveRequest,
     CompanyUpdateRequest,
     EmployerCompanyLinkEvent,
     EmployerComplianceHold,
@@ -36,12 +40,19 @@ from ..models import (
 )
 from ..models.company_update import REQUESTER_EDITABLE_COMPANY_UPDATE_STATUSES
 from ..signals import recruiter_left_company
-from .company_handover import hand_over_recruiter_resources, handover_resources
+from .company_handover import (
+    close_recruiter_open_resources,
+    default_handover_receiver,
+    eligible_handover_receiver,
+    handover_resources,
+    transfer_company_resources,
+)
 from .company_membership import company_owners
 from .company_page_editors import revoke_page_editor_grants_on_unlink
 from .notifications import emit_employer_event
 
 COMPANY_UNLINK_OPERATION = 'employer.company.unlink'
+LEAVE_AUTO_APPROVE_HOURS = 72
 
 
 class CompanyUnlinkError(ValueError):
@@ -95,11 +106,6 @@ def _identity(user, *, lock):
 
 
 def _verification_documents(verification_case, *, recruiter=None, company=None):
-    """Current proof for the company being left, approved or not.
-
-    It only ever proved representation of that company, so none of it may
-    show up as current proof for the next one.
-    """
     owned = Q(pk__in=[])
     if verification_case is not None:
         owned |= Q(verification_case=verification_case)
@@ -121,25 +127,22 @@ def _open_update_requests(user, company):
 
 
 def _clean_snapshot(user, recruiter, verification_case, company):
-    """Group what the link carries: kept as is, withdrawn by the unlink, or blocking.
-
-    History is audit evidence, so it does not block. Verification proved
-    representation of this company only, so it is withdrawn with the link even
-    when approved. Compliance holds stay on the recruiter until the next
-    approval, so they do not block here either. Only live business under this
-    company blocks, with the step to undo it.
-    """
+    """Chỉ chặn khi là Quản lý công ty còn thành viên khác; tin tuyển dụng và chiến dịch được
+    hệ thống tự bàn giao về Quản lý công ty hoặc tự đóng khi gỡ."""
     case_status = verification_case.status if verification_case is not None else ''
+    jobs_qs, campaigns_qs = handover_resources(company, recruiter)
+    receiver = default_handover_receiver(company, exclude_recruiter_id=recruiter.pk)
+    company_jobs = jobs_qs.count()
+    company_campaigns = campaigns_qs.count()
+    has_resources = bool(company_jobs or company_campaigns)
     counts = {
         'jobs': Job.objects.filter(posted_by=user).count(),
-        'active_jobs': Job.objects.filter(
-            posted_by=user, company=company, status=Job.Status.ACTIVE
+        'active_jobs': jobs_qs.filter(status=Job.Status.ACTIVE).count(),
+        'company_jobs': company_jobs,
+        'company_campaigns': company_campaigns,
+        'open_campaigns': campaigns_qs.exclude(
+            status__in=RecruitmentCampaign.TERMINAL_STATUSES
         ).count(),
-        # Tin ở mọi trạng thái tại công ty: hồ sơ, lịch phỏng vấn, hội thoại đi theo tin.
-        'company_jobs': Job.objects.filter(posted_by=user, company=company).count(),
-        'open_campaigns': RecruitmentCampaign.objects.filter(owner=recruiter)
-        .exclude(status__in=RecruitmentCampaign.TERMINAL_STATUSES)
-        .count(),
         'active_compliance_holds': EmployerComplianceHold.objects.filter(
             recruiter=recruiter,
             status=EmployerComplianceHold.Status.ACTIVE,
@@ -155,13 +158,7 @@ def _clean_snapshot(user, recruiter, verification_case, company):
     blockers = []
     if recruiter.company_role == RecruiterProfile.CompanyRole.OWNER and counts['other_members']:
         blockers.append('COMPANY_OWNER_WITH_MEMBERS')
-    if counts['active_jobs']:
-        blockers.append('ACTIVE_JOBS_EXIST')
-    elif counts['company_jobs']:
-        # Owner bàn giao trước (ADR-0043): không để hồ sơ của tin cũ không ai phụ trách.
-        blockers.append('HANDOVER_REQUIRED')
-    if counts['open_campaigns']:
-        blockers.append('OPEN_CAMPAIGNS_EXIST')
+
     withdrawals = []
     if case_status not in {'', EmployerVerificationCase.Status.DRAFT}:
         withdrawals.append('VERIFICATION_CASE')
@@ -169,6 +166,12 @@ def _clean_snapshot(user, recruiter, verification_case, company):
         withdrawals.append('VERIFICATION_DOCUMENTS')
     if counts['cancelled_update_requests']:
         withdrawals.append('COMPANY_UPDATE_REQUESTS')
+
+    resource_resolution = (
+        'none'
+        if not has_resources
+        else ('handover_to_owner' if receiver is not None else 'close_open')
+    )
     snapshot = {
         'user_public_id': user.public_id,
         'user_status': user.status,
@@ -188,6 +191,8 @@ def _clean_snapshot(user, recruiter, verification_case, company):
         'counts': counts,
         'blockers': blockers,
         'withdrawals': withdrawals,
+        'resource_resolution': resource_resolution,
+        'default_receiver_public_id': receiver.public_id if receiver is not None else '',
     }
     encoded = json.dumps(snapshot, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
     snapshot['integrity_revision'] = int(hashlib.sha256(encoded.encode()).hexdigest()[:15], 16)
@@ -195,13 +200,11 @@ def _clean_snapshot(user, recruiter, verification_case, company):
 
 
 def _withdraw_company_evidence(user, verification_case, company, *, actor, event):
-    """Every proof submitted for this company stops being current with the link."""
     recruiter = RecruiterProfile.objects.filter(user=user).first()
     _verification_documents(verification_case, recruiter=recruiter, company=company).update(
         is_current=False
     )
     _open_update_requests(user, company).update(status=CompanyUpdateRequest.Status.CANCELLED)
-    # Bulk updates send no signal for the admin queue receivers.
     notify_admin_queue('recruiter_verification')
     notify_admin_queue('company_updates')
     if verification_case is None:
@@ -218,7 +221,6 @@ def _withdraw_company_evidence(user, verification_case, company, *, actor, event
                 'link_event_public_id': event.public_id,
             },
         )
-    # Back to a clean draft for the next company; anti-abuse counters stay.
     verification_case.company = None
     verification_case.status = EmployerVerificationCase.Status.DRAFT
     verification_case.verification_method = ''
@@ -233,12 +235,85 @@ def _withdraw_company_evidence(user, verification_case, company, *, actor, event
     verification_case.save()
 
 
+def _detach_from_company(
+    *,
+    user,
+    recruiter,
+    verification_case,
+    company,
+    actor,
+    event_type,
+    reason,
+    snapshot,
+    handed_over,
+):
+    CompanyLeaveRequest.objects.filter(
+        recruiter=recruiter, status=CompanyLeaveRequest.Status.PENDING
+    ).update(
+        status=CompanyLeaveRequest.Status.CANCELLED,
+        decided_by=actor,
+        decided_at=timezone.now(),
+    )
+    event_snapshot = {
+        key: value
+        for key, value in snapshot.items()
+        if key not in {'integrity_revision', 'recruiter_updated_at', 'company_updated_at'}
+    }
+    event = EmployerCompanyLinkEvent.objects.create(
+        recruiter=recruiter,
+        company=company,
+        actor=actor,
+        event_type=event_type,
+        reason=reason,
+        impact_snapshot=event_snapshot,
+    )
+    revoke_page_editor_grants_on_unlink(recruiter, actor=actor)
+    _withdraw_company_evidence(user, verification_case, company, actor=actor, event=event)
+    recruiter.company = None
+    recruiter.company_role = ''
+    recruiter.save(update_fields=['company', 'company_role', 'updated_at'])
+    recruiter_left_company.send(
+        sender=RecruiterProfile,
+        user=user,
+        company_id=company.pk,
+        cancel_organized_rounds=not handed_over,
+    )
+    return event
+
+
+def _settle_departure_resources(
+    company, recruiter, *, actor, resource_action='handover', handover_to=''
+):
+    """Xử lý tin & chiến dịch khi rời công ty; trả ``True`` nếu đã giao sang người nhận mới."""
+    jobs, campaigns = handover_resources(company, recruiter)
+    if not jobs.exists() and not campaigns.exists():
+        return True
+    if resource_action == 'close_open':
+        close_recruiter_open_resources(company, recruiter, actor=actor)
+        return False
+    receiver = (
+        eligible_handover_receiver(company, handover_to)
+        if handover_to
+        else default_handover_receiver(company, exclude_recruiter_id=recruiter.pk)
+    )
+    if receiver is None or receiver.pk == recruiter.pk:
+        if handover_to:
+            raise ValidationError(
+                {'handover_to': _('Chỉ giao được cho thành viên khác đã xác thực của công ty.')}
+            )
+        close_recruiter_open_resources(company, recruiter, actor=actor)
+        return False
+    transfer_company_resources(company, recruiter, receiver, actor=actor)
+    return True
+
+
 def company_unlink_impact(user, *, actor, reason):
     """Preview the unlink; the reason may still be blank (checked on confirm)."""
     require_admin(actor)
     normalized_reason = (reason or '').strip()
     user, recruiter, verification_case, company = _identity(user, lock=False)
     snapshot = _clean_snapshot(user, recruiter, verification_case, company)
+    receiver = default_handover_receiver(company, exclude_recruiter_id=recruiter.pk)
     can_apply = not snapshot['blockers']
     return {
         'operation': COMPANY_UNLINK_OPERATION,
@@ -252,6 +327,10 @@ def company_unlink_impact(user, *, actor, reason):
         'counts': snapshot['counts'],
         'blockers': snapshot['blockers'],
         'withdrawals': snapshot['withdrawals'],
+        'resource_resolution': snapshot['resource_resolution'],
+        'default_receiver_name': (
+            (receiver.user.full_name or receiver.user.email) if receiver is not None else ''
+        ),
         'can_apply': can_apply,
         'impact_token': (
             create_impact_token(
@@ -285,22 +364,23 @@ def confirm_company_unlink(user, *, actor, reason, impact_token):
     if snapshot['blockers']:
         raise CompanyUnlinkError(
             'COMPANY_LINK_NOT_CLEAN',
-            _('Liên kết đang có dữ liệu đã có hiệu lực với công ty; xử lý các mục chặn trước.'),
+            _('Cần chuyển quyền quản lý công ty cho thành viên khác trước khi gỡ.'),
             blockers=snapshot['blockers'],
         )
 
-    event_snapshot = {
-        key: value
-        for key, value in snapshot.items()
-        if key not in {'integrity_revision', 'recruiter_updated_at', 'company_updated_at'}
-    }
-    event = EmployerCompanyLinkEvent.objects.create(
+    handed_over = _settle_departure_resources(
+        company, recruiter, actor=actor, resource_action='handover'
+    )
+    event = _detach_from_company(
+        user=user,
         recruiter=recruiter,
+        verification_case=verification_case,
         company=company,
         actor=actor,
         event_type=EmployerCompanyLinkEvent.EventType.ADMIN_UNLINKED,
         reason=normalized_reason,
-        impact_snapshot=event_snapshot,
+        snapshot=snapshot,
+        handed_over=handed_over,
     )
     emit_employer_event(
         recipient=user,
@@ -314,12 +394,6 @@ def confirm_company_unlink(user, *, actor, reason, impact_token):
             'event_public_id': event.public_id,
         },
     )
-    revoke_page_editor_grants_on_unlink(recruiter, actor=actor)
-    _withdraw_company_evidence(user, verification_case, company, actor=actor, event=event)
-    recruiter.company = None
-    recruiter.company_role = ''
-    recruiter.save(update_fields=['company', 'company_role', 'updated_at'])
-    recruiter_left_company.send(sender=RecruiterProfile, user=user, company_id=company.pk)
     record_admin_action(
         actor=actor,
         action='unlink_employer_company',
@@ -335,23 +409,24 @@ def confirm_company_unlink(user, *, actor, reason, impact_token):
     return event
 
 
-# What still blocks a manager from removing a member once the jobs are handed over.
-# Unlike admin unlink, a manager cannot move a member held for compliance out.
 MEMBER_REMOVAL_BLOCKERS = {
-    'ACTIVE_JOBS_EXIST': gettext_lazy('Còn tin đang tuyển'),
-    'OPEN_CAMPAIGNS_EXIST': gettext_lazy('Còn chiến dịch tuyển dụng đang mở'),
-    'COMPLIANCE_HOLDS_EXIST': gettext_lazy('Đang bị giữ để kiểm tra tuân thủ'),
+    'COMPANY_OWNER_WITH_MEMBERS': gettext_lazy(
+        'Hãy chuyển quyền quản lý trước khi rời vai trò này'
+    ),
 }
 
 
 @transaction.atomic
-def remove_company_member(manager_user, member_public_id, *, reason, handover_to=None):
-    """The company manager removes a member; the member leaves with nothing pending.
-
-    A member still holding jobs or campaigns here (any status: their applications,
-    interview rounds and conversations come with them) is removed only together with a
-    handover to ``handover_to``, in this one transaction (ADR-0043).
-    """
+def remove_company_member(
+    manager_user,
+    member_public_id,
+    *,
+    reason,
+    handover_to=None,
+    resource_action='handover',
+):
+    """Quản lý công ty gỡ một thành viên, tự giao lại công việc (mặc định về chính quản lý)
+    hoặc tự đóng các tin đang chạy khi chọn ``resource_action='close_open'``."""
     reason = (reason or '').strip()
     if not reason:
         raise CompanyUnlinkError(
@@ -378,44 +453,29 @@ def remove_company_member(manager_user, member_public_id, *, reason, handover_to
             'COMPANY_MANAGER_NOT_REMOVABLE',
             _('Không thể gỡ quản lý công ty. Hãy chuyển quyền quản lý trước.'),
         )
-    jobs, campaigns = handover_resources(manager.company, target)
-    if jobs.exists() or campaigns.exists():
-        if not handover_to:
-            raise CompanyUnlinkError(
-                'HANDOVER_REQUIRED',
-                _('Thành viên này còn tin tuyển dụng; hãy chọn người nhận bàn giao.'),
-                blockers=['HANDOVER_REQUIRED'],
-            )
-        hand_over_recruiter_resources(
-            manager_user, source_id=target.public_id, target_id=handover_to
-        )
+
     user, recruiter, verification_case, company = _identity(target.user, lock=True)
     snapshot = _clean_snapshot(user, recruiter, verification_case, company)
-    blockers = [code for code in snapshot['blockers'] if code in MEMBER_REMOVAL_BLOCKERS]
-    if snapshot['counts']['active_compliance_holds']:
-        blockers.append('COMPLIANCE_HOLDS_EXIST')
-    if blockers:
-        raise CompanyUnlinkError(
-            'COMPANY_MEMBER_NOT_REMOVABLE',
-            _('Chưa thể gỡ: %(blockers)s.')
-            % {
-                'blockers': ', '.join(
-                    str(MEMBER_REMOVAL_BLOCKERS[code]).lower() for code in blockers
-                )
-            },
-            blockers=blockers,
-        )
-    event = EmployerCompanyLinkEvent.objects.create(
+    chosen_target = str(handover_to or '').strip()
+    if resource_action != 'close_open' and not chosen_target:
+        chosen_target = manager.public_id
+    handed_over = _settle_departure_resources(
+        company,
+        recruiter,
+        actor=manager_user,
+        resource_action=resource_action,
+        handover_to=chosen_target if resource_action != 'close_open' else '',
+    )
+    event = _detach_from_company(
+        user=user,
         recruiter=recruiter,
+        verification_case=verification_case,
         company=company,
         actor=manager_user,
         event_type=EmployerCompanyLinkEvent.EventType.MEMBER_REMOVED,
         reason=reason,
-        impact_snapshot={
-            key: value
-            for key, value in snapshot.items()
-            if key not in {'integrity_revision', 'recruiter_updated_at', 'company_updated_at'}
-        },
+        snapshot=snapshot,
+        handed_over=handed_over,
     )
     with recipient_language(user):
         message = _('Quản lý công ty đã gỡ bạn khỏi %(company)s.') % {
@@ -430,10 +490,242 @@ def remove_company_member(manager_user, member_public_id, *, reason, handover_to
         subject_public_id=company.public_id,
         metadata={'company_public_id': company.public_id, 'event_public_id': event.public_id},
     )
-    revoke_page_editor_grants_on_unlink(recruiter, actor=manager_user)
-    _withdraw_company_evidence(user, verification_case, company, actor=manager_user, event=event)
-    recruiter.company = None
-    recruiter.company_role = ''
-    recruiter.save(update_fields=['company', 'company_role', 'updated_at'])
-    recruiter_left_company.send(sender=RecruiterProfile, user=user, company_id=company.pk)
     return event
+
+
+@transaction.atomic
+def request_company_leave(user, *, reason=''):
+    """NTD xin rời công ty: rời ngay nếu công ty chỉ có 1 mình hoặc không còn Owner hoạt động;
+    ngược lại tạo yêu cầu chờ Owner duyệt (tự hoàn tất sau 72 giờ)."""
+    reason = (reason or '').strip()
+    user, recruiter, verification_case, company = _identity(user, lock=True)
+    snapshot = _clean_snapshot(user, recruiter, verification_case, company)
+    if 'COMPANY_OWNER_WITH_MEMBERS' in snapshot['blockers']:
+        raise ValidationError(
+            {
+                'detail': _(
+                    'Bạn đang là quản lý công ty. Hãy chuyển quyền quản lý cho một thành viên '
+                    'khác trước khi rời công ty.'
+                )
+            }
+        )
+
+    existing = CompanyLeaveRequest.objects.filter(
+        recruiter=recruiter, status=CompanyLeaveRequest.Status.PENDING
+    ).first()
+    if existing is not None:
+        return existing, False
+
+    owners = list(company_owners(company).exclude(pk=recruiter.pk))
+    now = timezone.now()
+    if not owners:
+        # Công ty 1 thành viên hoặc không còn quản lý đang hoạt động: hoàn tất rời ngay.
+        close_recruiter_open_resources(company, recruiter, actor=user)
+        leave_request = CompanyLeaveRequest.objects.create(
+            recruiter=recruiter,
+            company=company,
+            reason=reason,
+            status=CompanyLeaveRequest.Status.AUTO_APPROVED,
+            auto_approve_at=now,
+            decided_by=user,
+            decided_at=now,
+        )
+        _detach_from_company(
+            user=user,
+            recruiter=recruiter,
+            verification_case=verification_case,
+            company=company,
+            actor=user,
+            event_type=EmployerCompanyLinkEvent.EventType.MEMBER_LEFT,
+            reason=reason or 'Nhà tuyển dụng chủ động rời công ty.',
+            snapshot=snapshot,
+            handed_over=False,
+        )
+        return leave_request, True
+
+    auto_at = now + timedelta(hours=LEAVE_AUTO_APPROVE_HOURS)
+    leave_request = CompanyLeaveRequest.objects.create(
+        recruiter=recruiter,
+        company=company,
+        reason=reason,
+        status=CompanyLeaveRequest.Status.PENDING,
+        auto_approve_at=auto_at,
+    )
+    requester_name = user.full_name or user.email
+    for owner in owners:
+        with recipient_language(owner.user):
+            message = _(
+                '%(requester)s gửi yêu cầu rời %(company)s. Vui lòng duyệt và chọn phương án '
+                'xử lý tin tuyển dụng trong vòng 72 giờ.'
+            ) % {'requester': requester_name, 'company': company.company_name}
+        emit_employer_event(
+            recipient=owner.user,
+            actor=user,
+            event_type=EmployerNotification.EventType.COMPANY_LEAVE_REQUESTED,
+            dedupe_key=f'company-leave-requested:{leave_request.public_id}',
+            message=message,
+            subject_public_id=leave_request.public_id,
+            metadata={'company_public_id': company.public_id},
+        )
+    return leave_request, False
+
+
+@transaction.atomic
+def cancel_company_leave(user):
+    updated = CompanyLeaveRequest.objects.filter(
+        recruiter__user=user, status=CompanyLeaveRequest.Status.PENDING
+    ).update(
+        status=CompanyLeaveRequest.Status.CANCELLED, decided_by=user, decided_at=timezone.now()
+    )
+    if not updated:
+        raise NotFound(_('Không có yêu cầu rời công ty nào đang chờ.'))
+
+
+@transaction.atomic
+def approve_company_leave(owner_user, public_id, *, resource_action='handover', handover_to=''):
+    """Quản lý công ty duyệt yêu cầu rời, kèm giao công việc hoặc tự đóng các tin đang chạy."""
+    leave_request = (
+        CompanyLeaveRequest.objects.select_for_update()
+        .select_related('company', 'recruiter__user')
+        .filter(public_id=public_id)
+        .first()
+    )
+    if leave_request is None:
+        raise NotFound(_('Không tìm thấy yêu cầu rời công ty.'))
+    owner = company_owners(leave_request.company).filter(user=owner_user).first()
+    if owner is None:
+        raise PermissionDenied(_('Chỉ quản lý công ty đã xác thực mới duyệt được yêu cầu này.'))
+    if leave_request.status != CompanyLeaveRequest.Status.PENDING:
+        raise ValidationError({'detail': _('Yêu cầu rời công ty này đã được xử lý.')})
+
+    departing_user = leave_request.recruiter.user
+    user, recruiter, verification_case, company = _identity(departing_user, lock=True)
+    if company.pk != leave_request.company_id:
+        leave_request.status = CompanyLeaveRequest.Status.CANCELLED
+        leave_request.decided_by = owner_user
+        leave_request.decided_at = timezone.now()
+        leave_request.save(update_fields=['status', 'decided_by', 'decided_at'])
+        return leave_request
+
+    snapshot = _clean_snapshot(user, recruiter, verification_case, company)
+    chosen_target = str(handover_to or '').strip()
+    if resource_action != 'close_open' and not chosen_target:
+        chosen_target = owner.public_id
+    handed_over = _settle_departure_resources(
+        company,
+        recruiter,
+        actor=owner_user,
+        resource_action=resource_action,
+        handover_to=chosen_target if resource_action != 'close_open' else '',
+    )
+    leave_request.status = CompanyLeaveRequest.Status.APPROVED
+    leave_request.decided_by = owner_user
+    leave_request.decided_at = timezone.now()
+    leave_request.save(update_fields=['status', 'decided_by', 'decided_at'])
+
+    _detach_from_company(
+        user=user,
+        recruiter=recruiter,
+        verification_case=verification_case,
+        company=company,
+        actor=owner_user,
+        event_type=EmployerCompanyLinkEvent.EventType.MEMBER_LEFT,
+        reason=leave_request.reason or 'Quản lý công ty duyệt yêu cầu rời công ty.',
+        snapshot=snapshot,
+        handed_over=handed_over,
+    )
+    with recipient_language(user):
+        message = _(
+            'Yêu cầu rời %(company)s đã được xác nhận. Bạn có thể liên kết với công ty mới.'
+        ) % {'company': company.company_name}
+    emit_employer_event(
+        recipient=user,
+        actor=owner_user,
+        event_type=EmployerNotification.EventType.COMPANY_LEAVE_APPROVED,
+        dedupe_key=f'company-leave-approved:{leave_request.public_id}',
+        message=message,
+        subject_public_id=leave_request.public_id,
+        metadata={'company_public_id': company.public_id},
+    )
+    return leave_request
+
+
+def process_due_company_leave_requests(now=None):
+    """Tự động hoàn tất yêu cầu rời công ty quá 72 giờ chưa được phản hồi và đóng tin đang chạy."""
+    now = now or timezone.now()
+    due_ids = list(
+        CompanyLeaveRequest.objects.filter(
+            status=CompanyLeaveRequest.Status.PENDING,
+            auto_approve_at__lte=now,
+        )
+        .order_by('auto_approve_at', 'pk')
+        .values_list('pk', flat=True)[:100]
+    )
+    completed = 0
+    for pk in due_ids:
+        with transaction.atomic():
+            req = (
+                CompanyLeaveRequest.objects.select_for_update()
+                .select_related('company', 'recruiter__user')
+                .filter(pk=pk, status=CompanyLeaveRequest.Status.PENDING)
+                .first()
+            )
+            if req is None:
+                continue
+            departing_user = req.recruiter.user
+            if req.recruiter.company_id != req.company_id:
+                req.status = CompanyLeaveRequest.Status.CANCELLED
+                req.decided_at = now
+                req.save(update_fields=['status', 'decided_at'])
+                continue
+            user, recruiter, verification_case, company = _identity(departing_user, lock=True)
+            snapshot = _clean_snapshot(user, recruiter, verification_case, company)
+            if 'COMPANY_OWNER_WITH_MEMBERS' in snapshot['blockers']:
+                continue
+            close_recruiter_open_resources(company, recruiter, actor=user)
+            req.status = CompanyLeaveRequest.Status.AUTO_APPROVED
+            req.decided_by = user
+            req.decided_at = now
+            req.save(update_fields=['status', 'decided_by', 'decided_at'])
+            _detach_from_company(
+                user=user,
+                recruiter=recruiter,
+                verification_case=verification_case,
+                company=company,
+                actor=user,
+                event_type=EmployerCompanyLinkEvent.EventType.MEMBER_AUTO_LEFT,
+                reason=req.reason or 'Tự động hoàn tất rời công ty sau 72 giờ.',
+                snapshot=snapshot,
+                handed_over=False,
+            )
+            with recipient_language(user):
+                user_msg = _(
+                    'Yêu cầu rời %(company)s đã tự động hoàn tất sau 72 giờ. Bạn có thể liên kết '
+                    'với công ty mới.'
+                ) % {'company': company.company_name}
+            emit_employer_event(
+                recipient=user,
+                actor=user,
+                event_type=EmployerNotification.EventType.COMPANY_LEAVE_APPROVED,
+                dedupe_key=f'company-leave-auto:{req.public_id}',
+                message=user_msg,
+                subject_public_id=req.public_id,
+                metadata={'company_public_id': company.public_id},
+            )
+            for owner in company_owners(company):
+                with recipient_language(owner.user):
+                    owner_msg = _(
+                        'Yêu cầu rời công ty của %(requester)s đã tự hoàn tất sau 72 giờ; các tin '
+                        'đang chạy đã được tự động đóng.'
+                    ) % {'requester': user.full_name or user.email}
+                emit_employer_event(
+                    recipient=owner.user,
+                    actor=user,
+                    event_type=EmployerNotification.EventType.COMPANY_LEAVE_APPROVED,
+                    dedupe_key=f'company-leave-auto-owner:{req.public_id}',
+                    message=owner_msg,
+                    subject_public_id=req.public_id,
+                    metadata={'company_public_id': company.public_id},
+                )
+            completed += 1
+    return completed

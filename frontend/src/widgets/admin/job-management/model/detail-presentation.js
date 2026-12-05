@@ -58,9 +58,6 @@ export function formatAdminJobSalary(job) {
   return 'Thỏa thuận'
 }
 
-
-// Tông Badge/StatusDot theo trạng thái tin: chỉ tin đang tuyển là xanh.
-/** Số tín hiệu tín nhiệm của NTD cần chú ý (xác thực hồ sơ, email, điện thoại, cấp tài khoản). */
 export function employerWarningCount(job) {
   return [
     !job.employer_verification_completed,

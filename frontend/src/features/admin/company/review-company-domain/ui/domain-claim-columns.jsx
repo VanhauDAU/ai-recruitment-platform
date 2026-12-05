@@ -8,7 +8,6 @@ import ClaimActions from './ClaimActions'
 
 const CAPTION = 'text-xs text-fg-muted'
 
-/** Cột Excel của hàng chờ tên miền: chữ thuần, cùng nhãn với bảng. */
 export const DOMAIN_CLAIM_EXPORT_COLUMNS = [
   { key: 'domain', label: m.admin_company_domain_csv_domain() },
   { key: 'company_name', label: m.admin_company_domain_csv_company() },
@@ -21,7 +20,6 @@ export const DOMAIN_CLAIM_EXPORT_COLUMNS = [
   { key: 'review_reason', label: m.admin_company_domain_csv_reason() },
 ]
 
-/** Cột hàng chờ tên miền. Backend xếp cố định (yêu cầu thủ công mới nhất trước) nên không có cột sắp xếp. */
 export function domainClaimColumns({ onReview, onOpenDetail }) {
   return [
     {

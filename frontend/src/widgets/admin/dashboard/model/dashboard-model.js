@@ -25,9 +25,7 @@ export const ACTIVITY_METRICS = [
 const dayFormat = new Intl.DateTimeFormat(getIntlLocale(), { weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' })
 const shortDayFormat = new Intl.DateTimeFormat(getIntlLocale(), { day: '2-digit', month: '2-digit' })
 const longDayFormat = new Intl.DateTimeFormat(getIntlLocale(), { weekday: 'long', day: '2-digit', month: '2-digit' })
-// Intl trả thứ viết thường ("thứ tư"); đứng đầu dòng thì viết hoa chữ đầu.
 const capitalize = (text) => text.charAt(0).toLocaleUpperCase() + text.slice(1)
-// Ngày "YYYY-MM-DD" của API theo lịch địa phương, không lệch múi giờ như `new Date('YYYY-MM-DD')`.
 const parseDay = (value) => new Date(`${value}T00:00:00`)
 
 export const formatToday = (date = new Date()) => capitalize(dayFormat.format(date))
@@ -40,7 +38,6 @@ export function ratio(part, whole) {
   return whole > 0 ? part / whole : 0
 }
 
-/** Relative change; `null` when there is no previous base to compare with. */
 export function periodChange({ current = 0, previous = 0 } = {}) {
   if (!previous) return current ? null : 0
   return (current - previous) / previous
@@ -54,7 +51,6 @@ export function greeting(date = new Date()) {
   return 'Chào buổi tối'
 }
 
-/** Tỷ lệ hồ sơ trên lượt xem tin của cả kỳ, và chuỗi theo ngày cho sparkline. */
 export function conversion(kpis, activity) {
   const rate = (applications, views) => (views > 0 ? applications / views : 0)
   return {
@@ -64,7 +60,6 @@ export function conversion(kpis, activity) {
   }
 }
 
-// "Thành phố Hà Nội" → "Hà Nội": tên tỉnh đủ phân biệt, nhãn biểu đồ ngắn hơn.
 export const shortProvince = (name = '') => name.replace(/^(Thành phố|Tỉnh)\s+/i, '')
 
 const million = (range) => m.admin_dash_salary_million({ range })
@@ -75,9 +70,7 @@ export const SALARY_BANDS = [
   { key: 'negotiable', label: m.job_salary_negotiable(), full: m.job_salary_negotiable() },
 ]
 
-// Thứ theo ISO của API (1 = thứ Hai … 7 = Chủ nhật); 01/01/2024 là thứ Hai.
 const weekdayLong = new Intl.DateTimeFormat(getIntlLocale(), { weekday: 'long' })
-// Tiếng Việt dạng hẹp là "T2"…"CN"; tiếng Anh dạng hẹp chỉ một chữ nên dùng dạng ngắn.
 const weekdayShort = new Intl.DateTimeFormat(getIntlLocale(), { weekday: getLocale() === 'vi' ? 'narrow' : 'short' })
 export const WEEKDAYS = Array.from({ length: 7 }, (_, index) => {
   const date = new Date(2024, 0, 1 + index)
@@ -86,7 +79,6 @@ export const WEEKDAYS = Array.from({ length: 7 }, (_, index) => {
 
 export const formatHourRange = (hour) => m.admin_dash_hour_range({ from: hour, to: hour + 1 })
 
-/** Lưới 7×24 từ các ô có số liệu, kèm ô cao điểm, ngày đông nhất và tỷ lệ trong giờ hành chính. */
 export function hourGrid(cells = []) {
   const grid = WEEKDAYS.map(() => Array(24).fill(0))
   cells.forEach(({ weekday, hour, count }) => { grid[weekday - 1][hour] = count })

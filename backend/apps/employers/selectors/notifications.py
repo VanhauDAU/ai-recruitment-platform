@@ -10,7 +10,6 @@ from ..models import EmployerActivity, EmployerNotification, EmployerNotificatio
 
 _Event = EmployerNotification.EventType
 
-# Groups of the activity history and notification pages, each a set of event types.
 EMPLOYER_ACTIVITY_CATEGORIES = {
     'applications': (
         _Event.APPLICATION_RECEIVED,
@@ -36,10 +35,8 @@ EMPLOYER_ACTIVITY_CATEGORIES = {
         _Event.SOCIAL_CONNECTION_EXPIRING,
     ),
 }
-# Everything else is about the company: verification, documents, membership, page.
 EMPLOYER_ACTIVITY_COMPANY_CATEGORY = 'company'
 EMPLOYER_ACTIVITY_PERIOD_DAYS = (7, 30, 90)
-# Days in the activity chart of the history page, today included.
 EMPLOYER_ACTIVITY_CHART_DAYS = 14
 EMPLOYER_EVENT_CATEGORY_KEYS = (*EMPLOYER_ACTIVITY_CATEGORIES, EMPLOYER_ACTIVITY_COMPANY_CATEGORY)
 _CATEGORY_BY_EVENT = {

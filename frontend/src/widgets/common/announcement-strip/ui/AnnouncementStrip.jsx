@@ -66,8 +66,6 @@ function AnnouncementStripRuntime({
     [feed?.items, systemItems],
   )
   const queueSignature = queue.map((item) => item.id).join('|')
-  // Hàng đợi đổi: nạp mốc đã tắt (lưu trên máy) của thông báo mới và quay về thông báo đầu,
-  // ngay trong lần vẽ này thay vì một lượt vẽ thừa sau effect.
   const [syncedQueue, setSyncedQueue] = useState(null)
   const [syncedSignature, setSyncedSignature] = useState(queueSignature)
   if (syncedQueue !== queue) {
@@ -88,7 +86,6 @@ function AnnouncementStripRuntime({
   const visibleQueue = queue.filter((item) => (dismissals[item.id] || 0) <= dismissalClock)
   const active = visibleQueue[activeIndex % Math.max(visibleQueue.length, 1)]
   const paused = hovered || focused || pageHidden || reducedMotion
-  // Câu dài đang chạy chữ: giữ thông báo đến khi chạy hết rồi mới chuyển.
   const displaySeconds = Math.max(active?.displaySeconds || 0, marqueeSeconds)
   const { persistDismissal, trackCta } = useAnnouncementTracking({
     active,

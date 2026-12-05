@@ -5,10 +5,6 @@ import { LoadingState } from '@/shared/ui/core'
 
 const BG_IMAGE = '/images/onboarding/bg-step-1.webp'
 
-/**
- * Layout cao đúng một màn hình và `min-h-0` xuống tận `main` để khung chat tự
- * cuộn bên trong thay vì đẩy cả trang dài ra.
- */
 export default function OnboardingLayout() {
   return (
     <div

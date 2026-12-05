@@ -27,10 +27,6 @@ function KeywordTags({ value, onChange, ...props }) {
   )
 }
 
-/**
- * Các trường lọc của Tìm CV (ngoài ô từ khóa trên thanh công cụ); `value`/`onChange` là bản
- * nháp, nút "Tìm CV" mới áp dụng.
- */
 export default function CandidateFilters({ value, onChange }) {
   const id = useId()
   const set = (key) => (next) => onChange({ ...value, [key]: next })

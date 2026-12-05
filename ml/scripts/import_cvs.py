@@ -47,7 +47,7 @@ def experience_label(months):
 
 
 def run_command(items, *, apply):
-    command = ['docker', 'compose', 'exec', '-T', 'backend', 'python', 'manage.py', 'import_cv_documents', '-']  # fmt: skip
+    command = ['docker', 'compose', 'exec', '-T', 'backend', 'python', 'manage.py', 'import_cv_documents', '-']
     if apply:
         command.append('--apply')
     result = subprocess.run(
@@ -129,7 +129,7 @@ def pdf_twin_codes(manifest):
 
 
 def run_pdf_twins(codes, *, apply):
-    command = ['docker', 'compose', 'exec', '-T', 'backend', 'python', 'manage.py', 'create_pdf_twins', *codes, '--out', CONTAINER_PDF_DIR]  # fmt: skip
+    command = ['docker', 'compose', 'exec', '-T', 'backend', 'python', 'manage.py', 'create_pdf_twins', *codes, '--out', CONTAINER_PDF_DIR]
     if apply:
         command.append('--apply')
     result = subprocess.run(command, capture_output=True, text=True, cwd=REPO_ROOT, check=False)

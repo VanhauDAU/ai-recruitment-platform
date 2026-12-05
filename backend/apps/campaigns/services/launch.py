@@ -115,10 +115,7 @@ def execute_launch(campaign, *, user, actor, accepted_statement_version, today=N
     _ensure_statement(accepted_statement_version)
     _ensure_ready(campaign, user, scheduled=False, today=today)
     entries = launch_entries(campaign)
-    if campaign.start_date is None or campaign.start_date > today:
-        campaign.start_date = today
-        campaign.save(update_fields=['start_date', 'updated_at'])
-    apply_system_campaign_status(campaign=campaign, status=Status.ACTIVE, actor=actor)
+    _activate_from(campaign, today=today, actor=actor)
     failures = []
     for action, job in entries:
         try:
@@ -137,9 +134,51 @@ def execute_launch(campaign, *, user, actor, accepted_statement_version, today=N
                 'jobs': failures,
             }
         )
+    _clear_launch_plan(campaign)
+    return campaign
+
+
+def _activate_from(campaign, *, today, actor, metadata=None):
+    if campaign.start_date is None or campaign.start_date > today:
+        campaign.start_date = today
+        campaign.save(update_fields=['start_date', 'updated_at'])
+    apply_system_campaign_status(
+        campaign=campaign, status=Status.ACTIVE, actor=actor, metadata=metadata
+    )
+
+
+def _clear_launch_plan(campaign):
     CampaignLaunchJob.objects.filter(plan__campaign=campaign).delete()
     CampaignLaunchPlan.objects.filter(campaign=campaign).update(last_error={}, last_error_at=None)
-    return campaign
+
+
+def publish_job_starting_campaign(job, *, user, accepted_statement_version):
+    """Đăng một tin; tin thuộc chiến dịch còn nháp hoặc hẹn giờ thì chiến dịch chạy từ hôm nay.
+
+    Chỉ tin này được đăng, các tin khác trong kế hoạch kích hoạt giữ nguyên nháp. Đăng lỗi thì
+    chiến dịch cũng không đổi trạng thái (cùng một transaction).
+    """
+    campaign = job.campaign
+    if campaign is None or campaign.status not in LAUNCHABLE_STATUSES:
+        return publish_job(job, user, accepted_statement_version=accepted_statement_version)
+    with transaction.atomic():
+        campaign = _lock_owned_campaign(campaign, user)
+        today = vietnam_today()
+        if not campaign.is_continuous and not (
+            campaign.target_date and campaign.target_date >= today
+        ):
+            raise ValidationError(
+                {
+                    'campaign': _(
+                        'Chiến dịch đã qua ngày kết thúc. Sửa thời gian chiến dịch trước khi đăng tin.'
+                    )
+                }
+            )
+        _ensure_statement(accepted_statement_version)
+        _activate_from(campaign, today=today, actor=user, metadata={'trigger': 'job_publish'})
+        job = publish_job(job, user, accepted_statement_version=accepted_statement_version)
+        _clear_launch_plan(campaign)
+    return job
 
 
 @transaction.atomic

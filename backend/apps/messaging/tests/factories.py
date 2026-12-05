@@ -25,7 +25,6 @@ class ConnectFixture:
         patcher = patch('apps.realtime.services.publish.get_channel_layer', return_value=self.layer)
         patcher.start()
         self.addCleanup(patcher.stop)
-        # Test chạy trong một giao dịch: đẩy ngay thay vì chờ commit không bao giờ tới.
         immediate = patch(
             'apps.realtime.services.publish.transaction.on_commit', side_effect=lambda fn: fn()
         )

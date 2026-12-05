@@ -150,7 +150,6 @@ class CandidateApplicationCreateSerializer(serializers.Serializer):
     contact_name = serializers.CharField(required=False, allow_blank=True, max_length=255)
     contact_email = serializers.EmailField(required=False, allow_blank=True)
     contact_phone = serializers.CharField(required=False, allow_blank=True, max_length=20)
-    # Signed reference from a campaign channel link; invalid values count as organic.
     campaign_ref = serializers.CharField(required=False, allow_blank=True, max_length=200)
 
     def validate(self, attrs):
@@ -198,8 +197,6 @@ class CandidateApplicationCreateSerializer(serializers.Serializer):
         attrs['contact_email'] = attrs.get('contact_email', '').strip() or candidate.email
         attrs['contact_phone'] = attrs.get('contact_phone', '').strip() or candidate.phone
         if cv.cv_type == UserCv.CvType.UPLOADED:
-            # The file is sent as is, so these fields are the only contact
-            # details the recruiter gets in structured form.
             missing = {
                 field: _('Vui lòng nhập thông tin này để nhà tuyển dụng liên hệ.')
                 for field in ('contact_name', 'contact_email', 'contact_phone')
@@ -219,7 +216,6 @@ class CandidateApplicationSerializer(serializers.ModelSerializer):
     job_slug = serializers.CharField(source='job.slug', read_only=True)
     company_name = serializers.CharField(source='job.company.company_name', read_only=True)
     company_logo_url = serializers.SerializerMethodField()
-    # When the employer stopped recruiting (closed or past its dates); null while open.
     job_stopped_at = serializers.DateTimeField(source='job.stopped_at', read_only=True)
     cv_public_id = serializers.SerializerMethodField()
     submitted_cv_version_public_id = serializers.CharField(
@@ -285,12 +281,8 @@ class CandidateApplicationSerializer(serializers.ModelSerializer):
     def get_actions(self, obj):
         """What the candidate may do with this submission now (cap and cooldown
         of a resubmission are checked when it is sent)."""
-        # Everything reads the status the candidate was told, so no button
-        # reveals a decision still inside its undo window. Withdrawing stays
-        # possible after the job stopped (an interview may still be running).
         visible = self.get_status(obj)
         recruiting = obj.job.stopped_at is None
-        # Một danh sách đọc luật nhắc một lần cho mọi dòng (serializer con dùng chung).
         if not hasattr(self, '_reminder_policy'):
             self._reminder_policy = candidate_reminder_policy()
         remind_at = candidate_reminder_available_at(

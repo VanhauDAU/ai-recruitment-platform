@@ -84,7 +84,6 @@ export default function RichTextImageLibrary({
     }
   }, [onLoadImages, open, query, reloadKey])
 
-  // Đóng hộp thoại: bỏ lựa chọn và chữ đang nhập ngay trong lần vẽ này, lần mở sau bắt đầu sạch.
   const [wasOpen, setWasOpen] = useState(open)
   if (wasOpen !== open) {
     setWasOpen(open)

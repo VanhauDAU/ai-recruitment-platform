@@ -26,12 +26,7 @@ class Application(models.Model):
         ACCEPTED = 'accepted', gettext_lazy('Trúng tuyển')
         WITHDRAWN = 'withdrawn', gettext_lazy('Đã rút')
 
-    # Statuses the recruiter has not answered yet. One definition shared by the
-    # `scope=unanswered` filter, automatic rejection and every aggregate that
-    # reports this number.
     UNANSWERED_STATUSES = (Status.SUBMITTED, Status.VIEWED)
-    # `submitted` and `viewed` are facts recorded by the system; a recruiter
-    # can only answer with one of these decisions.
     DECISION_STATUSES = (
         Status.SHORTLISTED,
         Status.INTERVIEWED,
@@ -39,7 +34,6 @@ class Application(models.Model):
         Status.REJECTED,
     )
     TERMINAL_STATUSES = (Status.ACCEPTED, Status.REJECTED, Status.WITHDRAWN)
-    # The candidate may submit again only after one of these outcomes.
     REAPPLY_ALLOWED_STATUSES = (Status.REJECTED, Status.WITHDRAWN)
 
     public_id = models.CharField(max_length=50, unique=True, editable=False)
@@ -57,9 +51,6 @@ class Application(models.Model):
         blank=True,
         related_name='applications',
     )
-    # `cv` is a library pointer only. It becomes NULL when a candidate
-    # permanently deletes that CV; recruiter reads always use the immutable
-    # submitted snapshot below.
     submitted_cv_version = models.ForeignKey(
         'cvs.CvVersion',
         on_delete=models.PROTECT,
@@ -67,8 +58,6 @@ class Application(models.Model):
         blank=True,
         related_name='submitted_applications',
     )
-    # The recruiter permanently deleted this application: their copy of the CV and
-    # what they held about it are gone, the row remains as the candidate's history.
     recruiter_deleted_at = models.DateTimeField(null=True, blank=True)
     submitted_cv_title = models.CharField(max_length=255, default='')
     submitted_cv_source = models.CharField(max_length=30, default='builder')
@@ -83,8 +72,6 @@ class Application(models.Model):
     contact_phone = models.CharField(max_length=20, blank=True)
     allow_ai_analysis = models.BooleanField(default=False)
     data_processing_consent = models.BooleanField(default=False)
-    # Campaign channel whose tracked link brought the candidate (last click within
-    # 30 days); the kind is copied so reports stay right if the channel is deleted.
     campaign_channel = models.ForeignKey(
         'campaigns.CampaignChannel',
         on_delete=models.SET_NULL,
@@ -94,7 +81,6 @@ class Application(models.Model):
     )
     acquisition_channel = models.CharField(max_length=20, blank=True)
     status = models.CharField(max_length=50, choices=Status.choices, default=Status.SUBMITTED)
-    # Ghi chú riêng của người phụ trách; điểm và đề xuất nằm ở phiếu Sàng lọc (ADR-0043).
     employer_note = models.TextField(blank=True)
     applied_at = models.DateTimeField(auto_now_add=True)
     viewed_at = models.DateTimeField(null=True, blank=True)
@@ -106,13 +92,9 @@ class Application(models.Model):
     is_current = models.BooleanField(default=True)
     status_updated_at = models.DateTimeField(default=timezone.now)
     auto_rejection_reminder_sent_at = models.DateTimeField(null=True, blank=True)
-    # The automatic rejection is due at ``applied_at`` + the job's delay, or at
-    # this moment when later: an undo near the deadline leaves time to answer.
     auto_reject_due_floor = models.DateTimeField(null=True, blank=True)
     auto_rejected_at = models.DateTimeField(null=True, blank=True)
     auto_rejection_email_sent_at = models.DateTimeField(null=True, blank=True)
-    # Lúc buổi phỏng vấn đã nhận (ProCV Connect) kết thúc; mốc nhắc NTD ra kết quả. Không có
-    # lịch hẹn thì mốc là ``interviewed_at``.
     interview_ended_at = models.DateTimeField(null=True, blank=True)
     decision_reminder_sent_at = models.DateTimeField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -133,7 +115,6 @@ class Application(models.Model):
                 ),
                 name='chk_applications_status',
             ),
-            # Only a deleted application has no submitted CV.
             models.CheckConstraint(
                 condition=models.Q(submitted_cv_version__isnull=False)
                 | models.Q(recruiter_deleted_at__isnull=False),
@@ -190,9 +171,6 @@ class Application(models.Model):
         )
         if rows:
             return rows[-1].to_status
-        # Nothing announced yet: the status before the first, still private, change.
-        # Query the model, not the related manager: a prefetch would narrow it
-        # to the published rows again.
         history = self.status_history.model.objects.filter(
             application=self, reverted_at__isnull=True
         )
@@ -205,14 +183,9 @@ class Application(models.Model):
         return self.interview_ended_at or self.interviewed_at
 
 
-# Vòng phỏng vấn còn hiệu lực: người phỏng vấn đọc được CV của hồ sơ.
-CV_READER_ROUND_STATUSES = ('proposed', 'accepted', 'reschedule_requested')
-
-
 def cv_reader_scope(user):
-    """Điều kiện hồ sơ ``user`` được đọc CV trong ProCV: người đăng tin, hoặc người phỏng vấn
-    của một vòng còn hiệu lực (ADR-0042/0043; người chỉ chấm đọc CV qua link cá nhân).
-    Dùng chung cho API CV và ảnh trong CV."""
-    return models.Q(job__posted_by=user) | models.Q(
-        interviews__status__in=CV_READER_ROUND_STATUSES, interviews__interviewers=user
-    )
+    """Điều kiện hồ sơ ``user`` được đọc CV trong ProCV: người đăng tin còn thuộc công ty đó;
+    người khác đọc CV qua link chấm cá nhân (ADR-0045). Dùng chung cho API CV và ảnh trong CV."""
+    from apps.employers.models import recruiter_company_ids
+
+    return models.Q(job__posted_by=user, job__company_id__in=recruiter_company_ids(user))

@@ -6,7 +6,6 @@ import { companyInitial, formatLocations, formatSalary, getJobs, JOB_LOGO_TINTS,
 import { JobImpressionBoundary } from '@/features/main/job/track-job-engagement'
 import { useNewTabLinkProps } from '@/shared/hooks/use-new-tab-link-props'
 
-// Khối "Danh sách việc làm ..." trong bài, lấy theo danh mục nghề liên quan.
 export default function BlogRelatedJobs({ jobCategory }) {
   const newTab = useNewTabLinkProps()
   const navigate = useNavigate()

@@ -148,15 +148,12 @@ test('knowledgebase admin: explicit save, publish, edit and discard a draft', { 
   await expect(publishButton).toBeVisible()
   const title = page.getByLabel('Câu hỏi')
   await expect(title).toHaveValue('Làm thế nào để đặt lại mật khẩu?')
-  // Xuất bản nằm ở đầu trang (PageHeader), trước trình soạn.
   const [publishTop, editorTop] = await Promise.all([
     publishButton.evaluate((element) => element.getBoundingClientRect().top),
     title.evaluate((element) => element.getBoundingClientRect().top),
   ])
   expect(publishTop).toBeLessThan(editorTop)
 
-  // Cuộn vùng nội dung tới giữa thân bài: thanh định dạng dính ngay dưới thanh trên,
-  // thanh lưu dính đáy màn hình; cả hai không bị lớp nào che.
   const content = page.getByTestId('workspace-content')
   await page.locator('.company-rich-editor__content').evaluate((element) => {
     const main = document.getElementById('main-content')
@@ -204,7 +201,6 @@ test('knowledgebase admin: explicit save, publish, edit and discard a draft', { 
   await expect(page.getByRole('button', { name: /Xuất bản r1/ })).toHaveCount(0)
   await dismissToast()
 
-  // Bài đang công khai vẫn sửa thẳng: lưu lần đầu mở bản nháp r2, bản r1 giữ nguyên.
   await expect(page.getByRole('button', { name: 'Tạo revision mới' })).toHaveCount(0)
   await title.fill('Đặt lại mật khẩu ProCV')
   await expect(page.getByRole('button', { name: /Lưu & xuất bản/ })).toBeVisible()

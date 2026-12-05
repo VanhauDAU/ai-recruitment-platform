@@ -11,27 +11,18 @@ const FLASH_PARAMS = { flash_badge: 1, page_size: 20 }
 const EMPTY_JOBS = []
 const VISIBLE = 3
 const ROTATE_MS = 3500
-const ITEM_H = 72   // height của mỗi card (px)
-const GAP    = 8    // khoảng cách giữa các card (px)
+const ITEM_H = 72
+const GAP    = 8
 const SLOT   = ITEM_H + GAP
 const FLASH_BADGE_COVER_URL = '/images/home/flash-badge-cover.webp'
 const FLASH_BADGE_INTRO_URL = '/images/home/flash-badge-intro.webp'
-// The flash badge is computed hourly from how recruiters answer applications (ADR-0027).
 const FLASH_BADGE_FILTER_PATH = '/viec-lam?fast=1'
 
-/**
- * useJobQueue – quản lý danh sách hiển thị theo slot position.
- * Mỗi item: { job, id, slot }
- *   slot = 0 → top, slot = VISIBLE-1 → bottom
- *   slot = -1 → đang vào từ trên (off-screen above)
- *   slot = VISIBLE → đang ra khỏi dưới (off-screen below) + opacity 0
- */
 function useJobQueue(jobs) {
-  const [items, setItems] = useState([])  // [{ job, id, slot }]
+  const [items, setItems] = useState([])
   const nextIdxRef = useRef(0)
   const idCounterRef = useRef(0)
 
-  // Khởi tạo khi jobs load xong
   useEffect(() => {
     if (jobs.length === 0) return
     const initial = jobs.slice(0, Math.min(VISIBLE, jobs.length)).map((job, slot) => ({
@@ -43,7 +34,6 @@ function useJobQueue(jobs) {
     nextIdxRef.current = initial.length % jobs.length
   }, [jobs])
 
-  // Rotate: thêm job mới vào slot -1, đẩy mọi thứ xuống 1 slot, item ở slot VISIBLE-1 đi ra
   useEffect(() => {
     if (jobs.length <= VISIBLE) return
     const timer = setInterval(() => {
@@ -52,13 +42,10 @@ function useJobQueue(jobs) {
       const newId = idCounterRef.current++
 
       setItems((prev) => {
-        // Đẩy tất cả xuống 1 slot (item cuối sẽ thành slot VISIBLE = off-screen)
         const shifted = prev.map((item) => ({ ...item, slot: item.slot + 1 }))
-        // Thêm item mới ở slot -1 (off-screen above) → transition sẽ đưa về 0
         return [{ job: newJob, id: newId, slot: -1 }, ...shifted]
       })
 
-      // Một frame sau: chuyển item mới từ slot -1 → 0 (trigger transition)
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           setItems((prev) =>
@@ -67,7 +54,6 @@ function useJobQueue(jobs) {
         })
       })
 
-      // Sau khi animation xong: xóa item đã ra ngoài
       setTimeout(() => {
         setItems((prev) => prev.filter((item) => item.slot < VISIBLE))
       }, 600)
@@ -89,12 +75,10 @@ export default function FlashBadge({ responseRate = 80, responseHours = 72 }) {
 
   if (loaded && jobs.length === 0) return null
 
-  // Tổng chiều cao container cố định
   const containerH = VISIBLE * ITEM_H + (VISIBLE - 1) * GAP
 
   return (
     <div className="relative overflow-hidden bg-gradient-to-br from-[var(--brand-primary)] via-[var(--brand-primary-hover)] to-[var(--brand-primary-hover)] bg-cover bg-center text-white" style={{ backgroundImage: `url("${FLASH_BADGE_COVER_URL}")` }}>
-      {/* Background decorations */}
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute -top-32 right-1/4 h-96 w-96 rounded-full bg-[#5dffa3]/15 blur-3xl" />
         <div className="absolute -bottom-24 left-0 h-72 w-72 rounded-full bg-[#3ddc84]/15 blur-3xl" />
@@ -111,7 +95,6 @@ export default function FlashBadge({ responseRate = 80, responseHours = 72 }) {
 
       <div data-reveal-stagger className="relative max-w-6xl mx-auto grid grid-cols-1 gap-6 px-4 py-6 md:py-8 lg:grid-cols-[1fr_340px_240px]">
 
-        {/* ── Cột trái ── */}
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#ffe27a]/20 ring-1 ring-[#ffe27a]/40">
@@ -153,7 +136,6 @@ export default function FlashBadge({ responseRate = 80, responseHours = 72 }) {
           </ul>
         </div>
 
-        {/* ── Cột giữa: Job feed ── */}
         <div className="flex flex-col justify-center">
           <div className="mb-3 flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-[0.12em] text-green-50/60">
@@ -165,7 +147,6 @@ export default function FlashBadge({ responseRate = 80, responseHours = 72 }) {
             </span>
           </div>
 
-          {/* Container cố định chiều cao, overflow:hidden để clip card ra ngoài */}
           <div
             className="relative overflow-hidden"
             style={{ height: containerH }}
@@ -179,7 +160,6 @@ export default function FlashBadge({ responseRate = 80, responseHours = 72 }) {
                   />
                 ))
               : items.map(({ job, id, slot }) => {
-                  // slot -1 → trên ngoài, slot VISIBLE → dưới ngoài
                   const topPx = slot * SLOT
                   const isOffscreen = slot < 0 || slot >= VISIBLE
                   return (
@@ -231,7 +211,6 @@ export default function FlashBadge({ responseRate = 80, responseHours = 72 }) {
           </div>
         </div>
 
-        {/* ── Cột phải: Badge + CTA ── */}
         <div className="flex flex-col items-center justify-center text-center">
           <div className="relative">
             <div className="absolute inset-0 rounded-full bg-[#5dffa3]/25 blur-2xl scale-110" />

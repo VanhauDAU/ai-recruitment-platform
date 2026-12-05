@@ -1,11 +1,14 @@
 from datetime import timedelta
+from unittest import mock
 
 from django.test import TestCase
 from django.urls import reverse
+from rest_framework.exceptions import ValidationError
 from rest_framework.test import APIClient
 
 from apps.campaigns.models import CampaignActivity, RecruitmentCampaign
 from apps.employers.models import EmployerNotification
+from apps.jobs.api.serializers import EmployerJobDraftSerializer
 from apps.jobs.models import Job
 from apps.jobs.services import RESPONSIBILITY_STATEMENT_VERSION
 from apps.jobs.tests.factories import JobPostingFixture
@@ -157,13 +160,11 @@ class CampaignLaunchTests(JobPostingFixture, TestCase):
             [(created.data['public_id'], 'publish')],
         )
 
-        # Taken out of the plan, it stays out when the draft is edited in place.
         self.select(campaign)
         self.client.patch(job_url, {'title': 'Backend Engineer (Go)'}, format='json')
         overview = self.client.get(self.launch_url(campaign))
         self.assertEqual(overview.data['draft_jobs'][0]['action'], '')
 
-        # Moved to another campaign, it leaves the old plan and joins the new one.
         self.select(campaign, publish=[Job.objects.get(public_id=created.data['public_id'])])
         moved = self.client.patch(job_url, {'campaign': other.public_id}, format='json')
         self.assertEqual(moved.status_code, 200, moved.data)
@@ -311,3 +312,60 @@ class CampaignLaunchTests(JobPostingFixture, TestCase):
 
         self.assertEqual(detail.data['status'], Status.PAUSED)
         self.assertAlmostEqual(detail.data['active_days'], 2.0, delta=0.1)
+
+    def submit(self, job, version=RESPONSIBILITY_STATEMENT_VERSION):
+        return self.client.post(
+            reverse('employer-job-submit', kwargs={'public_id': job.public_id}),
+            {'responsibility_statement_version': version},
+            format='json',
+        )
+
+    def test_publishing_a_job_starts_its_draft_or_scheduled_campaign_today(self):
+        for status, start in ((Status.DRAFT, None), (Status.SCHEDULED, 5)):
+            with self.subTest(status=status):
+                campaign = self.make_campaign(
+                    status=status,
+                    start_date=self.today + timedelta(days=start) if start else None,
+                )
+                job = self.make_publishable_job(title=f'Draft {status}')
+                other = self.make_publishable_job(title=f'Other {status}')
+                Job.objects.filter(pk__in=[job.pk, other.pk]).update(campaign=campaign)
+                self.select(campaign, publish=[job, other])
+
+                response = self.submit(job)
+
+                self.assertEqual(response.status_code, 200, response.data)
+                campaign.refresh_from_db()
+                other.refresh_from_db()
+                self.assertEqual(campaign.status, Status.ACTIVE)
+                self.assertEqual(campaign.start_date, self.today)
+                self.assertEqual(response.data['status'], Job.Status.ACTIVE)
+                self.assertEqual(other.status, Job.Status.DRAFT)
+                self.assertFalse(CampaignLaunchPlan.objects.get(campaign=campaign).jobs.exists())
+
+    def test_failed_publish_keeps_campaign_in_setup(self):
+        campaign = self.make_campaign()
+        job = self.make_publishable_job(title='Incomplete')
+        Job.objects.filter(pk=job.pk).update(campaign=campaign, benefits='')
+
+        response = self.submit(job)
+
+        self.assertEqual(response.status_code, 400, response.data)
+        campaign.refresh_from_db()
+        self.assertEqual(campaign.status, Status.DRAFT)
+
+    def test_create_and_publish_failure_leaves_no_orphan_draft(self):
+        view = 'apps.jobs.api.views.employer'
+        blocked = ValidationError({'detail': 'blocked'})
+        before = Job.objects.count()
+
+        with (
+            mock.patch(f'{view}.EmployerJobWriteSerializer', EmployerJobDraftSerializer),
+            mock.patch(f'{view}.publish_job_starting_campaign', side_effect=blocked),
+        ):
+            response = self.client.post(
+                reverse('employer-job-list-create'), {'title': 'Backend'}, format='json'
+            )
+
+        self.assertEqual(response.status_code, 400, response.data)
+        self.assertEqual(Job.objects.count(), before)

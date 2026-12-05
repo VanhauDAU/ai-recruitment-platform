@@ -8,7 +8,6 @@ import { Alert, Button, FormField, Input, Spinner } from '@/shared/ui/core'
 
 const ACTIVE_DISPATCH_STATES = new Set(['queued', 'dispatching', 'retry_pending'])
 
-// Yêu cầu chờ quản trị viên gọi xác nhận rồi duyệt qua Telegram (ADR-0040).
 function ReviewStatus({ challenge, error }) {
   if (error) return <Alert tone="danger" title={m.employer_account_phone_status_failed_title()}>{m.employer_account_phone_status_failed_desc()}</Alert>
   if (['queued', 'sent'].includes(challenge.status)) {
@@ -30,10 +29,6 @@ function ChallengeStatus({ challenge, error }) {
   return <Alert tone="danger" title={m.employer_account_phone_unusable_title()}>{m.employer_account_phone_unusable_desc()}</Alert>
 }
 
-/**
- * Nhập số → gửi SMS → nhập mã; `mode="admin_review"`: nhập số → gửi yêu cầu → chờ quản trị viên
- * duyệt. `flowMode="reverify"` khóa số đang dùng; `onSend(phone)`, `onVerify(code)` do trang xử lý.
- */
 export default function EmployerPhoneChallengeForm({
   mode = 'sms',
   flowMode,

@@ -7,7 +7,6 @@ import { jobKeys } from '../api/job.keys'
 import { employerJobStatus, jobDisplayTitle } from '../lib/employer-job-status'
 import { formatLocations } from '../lib/job-options'
 
-// Tin trùng tên vẫn phân biệt được: mã tin · trạng thái · nơi làm · số ứng viên (gõ mã để lọc).
 function jobOption(job) {
   const description = [
     job.code,
@@ -18,11 +17,6 @@ function jobOption(job) {
   return { value: job.public_id, label: jobDisplayTitle(job), description }
 }
 
-/**
- * Chọn một tin của công ty (lọc hồ sơ, gợi ý kho ứng viên, tìm CV). `params` lọc danh sách
- * tin (vd. `{ status: 'active' }`, `{ campaign }`); gõ để lọc không dấu. `allLabel` thêm mục
- * "Tất cả tin" với giá trị ''.
- */
 export default function EmployerJobSelect({ value, onChange, params, allLabel, placeholder = m.employer_job_select_placeholder(), ...props }) {
   const jobParams = useMemo(() => ({ page_size: 100, ...params }), [params])
   const query = useQuery({

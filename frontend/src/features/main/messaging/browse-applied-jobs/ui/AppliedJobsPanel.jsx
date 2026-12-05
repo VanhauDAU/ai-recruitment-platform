@@ -10,7 +10,6 @@ import {
 import { m } from '@/shared/config/i18n'
 import { Avatar, Badge, Button, SkeletonText } from '@/shared/ui/core'
 
-/** Right column of the candidate inbox: jobs applied to, each with "Nhắn tin". */
 export default function AppliedJobsPanel({ activeId }) {
   const navigate = useNavigate()
   const query = useQuery({ queryKey: conversationKeys.appliedJobs(), queryFn: getConnectAppliedJobs })

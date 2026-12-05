@@ -13,26 +13,19 @@ MATCHING_MODEL_PATH = config(
     'MATCHING_MODEL_PATH', default='/models/multilingual-e5-base/zs-v1'
 ).strip()
 MATCHING_MODEL_VERSION = config('MATCHING_MODEL_VERSION', default='e5-base-zs-v1').strip()
-# Cross-encoder phán từng yêu cầu: `none` (không dùng), `cross_encoder`, `hashing` (test).
 MATCHING_RERANKER_BACKEND = config('MATCHING_RERANKER_BACKEND', default='none').strip()
 MATCHING_RERANKER_PATH = config(
     'MATCHING_RERANKER_PATH', default='/models/mmarco-mMiniLMv2-L12/req-ce-v1'
 ).strip()
 MATCHING_RERANKER_VERSION = config('MATCHING_RERANKER_VERSION', default='req-ce-v1').strip()
-# Tính sẵn vector khi CV có phiên bản mới hoặc tin chuyển sang đang mở.
 MATCHING_PRECOMPUTE_ENABLED = config('MATCHING_PRECOMPUTE_ENABLED', default=True, cast=bool)
 
-# Generative AI runtime. The environment flag is the hard kill switch; site
-# settings can only narrow access further. Production therefore stays disabled
-# until credentials, the dedicated worker and rollout gates are ready.
 AI_RUNTIME_ENABLED = config('AI_RUNTIME_ENABLED', default=not IS_PRODUCTION, cast=bool)
 AI_PROVIDER_BACKEND = config('AI_PROVIDER_BACKEND', default='gemini_developer').strip()
 AI_JOB_GENERATION_MODEL = config(
     'AI_JOB_GENERATION_MODEL',
     default='gemini-3.5-flash-lite',
 ).strip()
-# Model cho trích xuất CV khi tải lên; để trống thì dùng AI_JOB_GENERATION_MODEL.
-# Cùng runtime (AI_PROVIDER_BACKEND, credential, AI_RUNTIME_ENABLED) với tạo tin.
 AI_CV_IMPORT_MODEL = config('AI_CV_IMPORT_MODEL', default='').strip()
 AI_JOB_GENERATION_MODEL_ALLOWLIST = tuple(
     model.strip()
@@ -75,11 +68,5 @@ AI_MODEL_PRICING_USD = config('AI_MODEL_PRICING_USD', default='{}', cast=json.lo
 GEMINI_API_KEY = config('GEMINI_API_KEY', default='').strip()
 GOOGLE_CLOUD_PROJECT = config('GOOGLE_CLOUD_PROJECT', default='').strip()
 GOOGLE_CLOUD_LOCATION = config('GOOGLE_CLOUD_LOCATION', default='global').strip()
-# AI_PROVIDER_BACKEND=anthropic: Claude qua Anthropic API (apps/ai_core/services/providers/claude.py).
 ANTHROPIC_API_KEY = config('ANTHROPIC_API_KEY', default='').strip()
-# Mức suy nghĩ của Claude (low/medium/high/xhigh/max); trống = mặc định của model.
 AI_ANTHROPIC_EFFORT = config('AI_ANTHROPIC_EFFORT', default='').strip()
-
-# Email — nhà cung cấp SMTP tuỳ ý (Gmail, SendGrid, Amazon SES, Mailgun, Postmark...).
-# Chưa điền EMAIL_HOST_USER -> in ra console cho dev; điền credential vào .env là
-# tự chuyển sang gửi thật (không cần đổi thêm gì). EMAIL_TIMEOUT chặn request treo

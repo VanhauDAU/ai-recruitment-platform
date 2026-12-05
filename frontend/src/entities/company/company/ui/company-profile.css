@@ -1,7 +1,3 @@
-/* Bộ hiển thị trang công ty. Stylesheet đi theo lazy chunk của
-   CompanyProfileView nên không cộng vào CSS khởi tạo; mọi quy tắc mới đặt ở đây
-   thay vì thêm utility Tailwind. `--company-accent*` do phần tử gốc đặt. */
-
 .company-profile-cover {
   position: relative;
   height: clamp(7rem, 20vw, 13.5rem);
@@ -203,7 +199,6 @@
   }
 }
 
-/* Khẩu hiệu, phúc lợi dạng thẻ, video nhấp-để-tải, mạng xã hội, văn phòng (CP-6). */
 .company-profile-headline {
   margin-top: 0.25rem;
   overflow-wrap: anywhere;
@@ -364,8 +359,6 @@
   }
 }
 
-/* Bản xem trước nhúng (CompanyLayoutPreview): sidebar không dính theo trang
-   chứa. Biến thể hẹp dựng lại bố cục màn di động vì breakpoint theo viewport. */
 .company-profile-embedded .company-profile aside {
   position: static;
 }

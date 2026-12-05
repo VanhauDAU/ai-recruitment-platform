@@ -15,7 +15,6 @@ import {
   statusOptions,
 } from '../model/data-request-filters'
 
-// Mỗi lọc nhanh đặt lại cả nhóm trạng thái/thời hạn để không chồng điều kiện mâu thuẫn.
 const QUICK_FILTERS = {
   '': { status: '', sla: '', export_active: '' },
   due_soon: { status: '', sla: 'due_soon', export_active: '' },
@@ -79,7 +78,6 @@ function AdvancedFilters({ filters, onSet }) {
   )
 }
 
-/** Tìm kiếm, lọc trạng thái/loại/vai trò, lọc nâng cao, lọc nhanh và nút dữ liệu của hàng chờ. */
 export default function DataRequestToolbar({ list, filters, summary, rows, onRefresh, refreshing }) {
   const applied = [
     filters.sla && {

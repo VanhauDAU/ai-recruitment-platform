@@ -8,10 +8,6 @@ import { Field, Textarea } from '@/shared/ui/core'
 
 const SAVE_DELAY = 1200
 
-/**
- * Ghi chú riêng của người phụ trách (ứng viên và người chấm không thấy); tự lưu sau khi
- * ngừng gõ hoặc khi rời ô. Gắn `key={public_id}` để làm mới theo từng hồ sơ.
- */
 export default function PrivateNoteField({ application }) {
   const queryClient = useQueryClient()
   const [value, setValue] = useState(application.employer_note || '')

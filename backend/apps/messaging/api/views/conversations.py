@@ -54,15 +54,11 @@ from ..serializers import (
 PAGE_SIZE = 20
 
 
-# Khai ở urls: ``View.as_view(role=Role.X, permission_classes=[...])``. Không dùng
-# docstring: drf-spectacular sẽ đưa ghi chú nội bộ vào mô tả API công khai.
 class PortalView(APIView):
     role = None
 
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)
-        # Phía NTD mọi thao tác (đọc lẫn gửi) đều chạm dữ liệu ứng viên: kiểm cổng
-        # xác thực + DPA ở mỗi request, không chỉ lúc mở hội thoại.
         if self.role == Role.RECRUITER:
             ensure_recruiter_candidate_data_access(request.user)
 

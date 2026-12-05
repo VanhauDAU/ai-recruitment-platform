@@ -130,12 +130,10 @@ export async function createEmployerCompany(payload) {
   return data
 }
 
-// Trần kích thước server cũng áp (services/company_media.py: MEDIA_MAX_DIMENSIONS).
 const LOGO_MAX_SIZE = { maxWidth: 800, maxHeight: 800 }
 const PHOTO_MAX_SIZE = { maxWidth: 2400, maxHeight: 1600 }
 
 async function uploadEmployerCompanyMedia(endpoint, original, maxSize, options = {}) {
-  // Tệp đã nằm trong upload session thì không đổi được nữa.
   const file = options.uploadSession && !options.uploadSession.legacy_file
     ? original
     : await shrinkImage(original, maxSize)
@@ -233,7 +231,6 @@ export async function changeEmployerCompanyUpdateRequestLifecycle(
   return data
 }
 
-/** The caller's request waiting for an owner, or `null`. */
 export async function getMyCompanyJoinRequest() {
   const { data } = await api.get('/employer/company/join/mine/')
   return data
@@ -243,7 +240,6 @@ export async function cancelMyCompanyJoinRequest() {
   await api.delete('/employer/company/join/mine/')
 }
 
-/** Pending requests to the company the caller owns. */
 export async function getCompanyJoinRequests() {
   const { data } = await api.get('/employer/company/join-requests/')
   return data
@@ -254,39 +250,68 @@ export async function decideCompanyJoinRequest(publicId, decision) {
   return data
 }
 
-/** Members of the company the caller manages, with verification and activity. */
+export async function getMyCompanyLeaveRequest() {
+  const { data } = await api.get('/employer/company/leave/mine/')
+  return data
+}
+
+export async function requestCompanyLeave(reason = '') {
+  const { data } = await api.post('/employer/company/leave/mine/', reason ? { reason } : {})
+  return data
+}
+
+export async function cancelMyCompanyLeaveRequest() {
+  await api.delete('/employer/company/leave/mine/')
+}
+
+export async function getCompanyLeaveRequests() {
+  const { data } = await api.get('/employer/company/leave-requests/')
+  return data
+}
+
+export async function approveCompanyLeaveRequest(
+  publicId,
+  { resourceAction = 'handover', handoverTo = '' } = {},
+) {
+  const { data } = await api.post(`/employer/company/leave-requests/${encodeURIComponent(publicId)}/approve/`, {
+    resource_action: resourceAction,
+    ...(resourceAction === 'handover' && handoverTo ? { handover_to: handoverTo } : {}),
+  })
+  return data
+}
+
 export async function getCompanyMembers({ signal } = {}) {
   const { data } = await api.get('/employer/company/members/', { signal })
   return data
 }
 
-/** People who left the company but still hold jobs or campaigns there. */
 export async function getFormerCompanyMembers({ signal } = {}) {
   const { data } = await api.get('/employer/company/former-members/', { signal })
   return data
 }
 
-/** Give every job and campaign `source` holds at the company to `target` (both member_id). */
 export async function handOverCompanyResources(source, target) {
   const { data } = await api.post('/employer/company/handover/', { source, target })
   return data
 }
 
-/** The company manager removes a member; rejected with `blockers` while work is running. */
-/** Gỡ thành viên; còn tin/chiến dịch thì `handoverTo` (member_id) nhận lại tất cả cùng lúc. */
-export async function removeCompanyMember(memberId, reason, handoverTo = '') {
+export async function removeCompanyMember(
+  memberId,
+  reason,
+  handoverTo = '',
+  resourceAction = 'handover',
+) {
   await api.post(`/employer/company/members/${encodeURIComponent(memberId)}/remove/`, {
     reason,
-    ...(handoverTo ? { handover_to: handoverTo } : {}),
+    resource_action: resourceAction,
+    ...(resourceAction === 'handover' && handoverTo ? { handover_to: handoverTo } : {}),
   })
 }
 
-/** The company manager hands the role to a verified member (`memberId` = member_id). */
 export async function transferCompanyOwnership(memberId) {
   await api.post('/employer/company/ownership-transfer/', { recruiter: memberId })
 }
 
-/** Sends a join request; nothing is linked until an owner approves it. */
 export async function joinEmployerCompany(payload) {
   const formData = new FormData()
   Object.entries(payload).forEach(([key, value]) => {
