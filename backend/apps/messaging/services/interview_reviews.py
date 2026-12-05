@@ -200,9 +200,10 @@ def send_interview_review_requests(now=None, *, batch=200):
             if not _reminded_recently(member, interview, now)
         ]
         notify_review_request(interview, pending, kind='reminder', stamp='auto')
-        links = active_review_links(interview=interview, review__isnull=True).select_related(
-            'interview', 'application__job', 'application__candidate'
-        )
+        # Người được mời không kèm email mời (chỉ có link trong file lịch) không nhận nhắc tự động.
+        links = active_review_links(
+            interview=interview, review__isnull=True, emailed_at__isnull=False
+        ).select_related('interview', 'application__job', 'application__candidate')
         for link in links:
             remind_review_link(link, now=now)
         sent += 1

@@ -46,6 +46,8 @@
   "ui_range_custom": "Tùy chỉnh",
   "ui_range_presets": "Khoảng thời gian",
   "ui_date_from": "Từ ngày",
+  "ui_range_pick_start": "Bấm chọn ngày bắt đầu",
+  "ui_range_pick_end": "Từ {date}: bấm chọn ngày kết thúc (bấm lại ngày này nếu chỉ một ngày)",
   "ui_date_to": "Đến ngày",
   "ui_previous": "Trước",
   "ui_next": "Tiếp",

@@ -27184,6 +27184,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RoundReviewerRequest'
+        notify_reviewers:
+          type: boolean
+          default: true
         slots:
           type: array
           items:
@@ -27236,6 +27239,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RoundReviewerRequest'
+        notify_reviewers:
+          type: boolean
+          default: true
         application:
           type: string
           minLength: 1
@@ -35099,6 +35105,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RoundReviewerRequest'
+        notify_reviewers:
+          type: boolean
+          default: true
       required:
       - mode
       - starts_at
@@ -42792,6 +42801,10 @@ components:
           format: date-time
           readOnly: true
           nullable: true
+        email_pending:
+          type: boolean
+          description: Email mời chờ ứng viên chốt giờ của vòng rồi mới gửi.
+          readOnly: true
         reminded_at:
           type: string
           format: date-time
@@ -42830,6 +42843,7 @@ components:
       required:
       - created_at
       - email
+      - email_pending
       - emailed_at
       - expires_at
       - has_review
@@ -42874,6 +42888,9 @@ components:
         interview:
           type: string
           maxLength: 50
+        notify:
+          type: boolean
+          default: true
     ReviewSubmitRequest:
       type: object
       properties:

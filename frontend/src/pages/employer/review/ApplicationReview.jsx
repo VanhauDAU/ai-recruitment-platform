@@ -20,7 +20,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { formatDate } from '@/shared/lib/format'
-import { Badge, Button, EmptyState, Segmented, SkeletonText, Tabs } from '@/shared/ui/core'
+import { Badge, Button, EmptyState, LinkButton, Segmented, SkeletonText, Tabs } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import RichContent from '@/shared/ui/rich-text/RichContent'
 import { useCvZoom } from '@/widgets/employer/application-workspace'
@@ -121,6 +121,28 @@ function JobTab({ job }) {
   )
 }
 
+const MODE_LABELS = { onsite: m.interview_mode_onsite, online: m.interview_mode_online, phone: m.interview_mode_phone }
+
+/** Giờ, hình thức, nơi gặp hoặc link họp của vòng: người chấm cùng phỏng vấn cần biết đến đâu. */
+function RoundPlace({ interview }) {
+  const awaiting = !interview.accepted && !interview.started
+  return (
+    <div className="mt-1 flex flex-col gap-1 text-sm">
+      <p className="m-0 flex flex-wrap items-center gap-2 font-medium">
+        {m.interview_public_round({ round: interview.round_name || m.interview_title(), time: formatDateTime(interview.starts_at) })}
+        {awaiting && <Badge tone="warning">{m.interview_public_awaiting()}</Badge>}
+      </p>
+      <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-fg-muted">
+        {MODE_LABELS[interview.mode]?.()}
+        {interview.location && <span>· {interview.location}</span>}
+        {interview.meeting_url && (
+          <LinkButton size="sm" variant="link" href={interview.meeting_url}>{m.interview_join()}</LinkButton>
+        )}
+      </p>
+    </div>
+  )
+}
+
 export default function ApplicationReview() {
   const { token } = useParams()
   const [tab, setTab] = useState('profile')
@@ -166,11 +188,7 @@ export default function ApplicationReview() {
       <header className="rounded-xl border border-line bg-surface p-5">
         <p className="m-0 text-xs font-semibold text-brand-strong">{m.employer_job_review_invite({ company: data.company_name })}</p>
         <h1 className="m-0 mt-1 text-xl font-semibold">{data.candidate_name} — {data.job_title}</h1>
-        {data.interview && (
-          <p className="m-0 mt-1 text-sm font-medium">
-            {m.interview_public_round({ round: data.interview.round_name || m.interview_title(), time: formatDateTime(data.interview.starts_at) })}
-          </p>
-        )}
+        {data.interview && <RoundPlace interview={data.interview} />}
         <p className="m-0 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-subtle">
           {m.employer_job_review_sent_to({ name: data.reviewer_name, date: formatDateTime(data.expires_at) })}
           {expiry && <Badge tone={expiry.soon ? 'warning' : 'neutral'}>{expiry.text}</Badge>}

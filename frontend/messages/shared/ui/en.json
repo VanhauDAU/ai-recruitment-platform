@@ -46,6 +46,8 @@
   "ui_range_custom": "Custom",
   "ui_range_presets": "Time range",
   "ui_date_from": "From",
+  "ui_range_pick_start": "Click a start date",
+  "ui_range_pick_end": "From {date}: click an end date (click it again for a single day)",
   "ui_date_to": "To",
   "ui_previous": "Previous",
   "ui_next": "Next",

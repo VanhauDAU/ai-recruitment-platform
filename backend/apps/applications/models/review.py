@@ -40,6 +40,8 @@ class ApplicationReviewLink(models.Model):
     token_hash = models.CharField(max_length=64, unique=True, editable=False)
     token_nonce = models.CharField(max_length=64, blank=True, editable=False)
     emailed_at = models.DateTimeField(null=True, blank=True)
+    # Email ('invited'/'rescheduled') chờ ứng viên chốt giờ của vòng rồi mới gửi.
+    pending_email = models.CharField(max_length=20, blank=True)
     reminded_at = models.DateTimeField(null=True, blank=True)
     expires_at = models.DateTimeField()
     revoked_at = models.DateTimeField(null=True, blank=True)

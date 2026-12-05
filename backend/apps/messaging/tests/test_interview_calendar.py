@@ -99,7 +99,24 @@ class InterviewCalendarTests(ConnectFixture, APITestCase):
         )
         link = ApplicationReviewLink.objects.get()
         self.assertEqual(link.interview.public_id, response.data['public_id'])
-        self.assertIn('sep.c@partner.vn', [message.to[0] for message in mail.outbox])
+        self.assertEqual(link.pending_email, 'invited')
+        self.assertNotIn('sep.c@partner.vn', [message.to[0] for message in mail.outbox])
+
+        self.login(self.candidate)
+        with self.captureOnCommitCallbacks(execute=True):
+            accepted = self.client.post(
+                reverse('candidate-interview-respond', args=[response.data['public_id']]),
+                {'action': 'accept'},
+                format='json',
+            )
+
+        self.assertEqual(accepted.status_code, 200, accepted.data)
+        invite = next(message for message in mail.outbox if message.to == ['sep.c@partner.vn'])
+        self.assertIn('https://meet.example.com/abc', invite.body)
+        self.assertEqual(invite.attachments[0][0], 'phong-van.ics')
+        link.refresh_from_db()
+        self.assertEqual(link.pending_email, '')
+        self.assertIsNotNone(link.emailed_at)
 
     def test_reviewer_email_must_be_well_formed(self):
         for email, hint in (

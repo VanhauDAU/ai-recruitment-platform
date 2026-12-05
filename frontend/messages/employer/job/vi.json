@@ -160,6 +160,7 @@
   "employer_job_form_vacancies_placeholder": "Nhập số lượng tuyển",
   "employer_job_form_campaign": "Chiến dịch tuyển dụng",
   "employer_job_form_campaign_placeholder": "Không gắn chiến dịch",
+  "employer_job_form_campaign_starts_on_publish": "Chiến dịch chưa chạy: đăng tin này sẽ bắt đầu chiến dịch từ hôm nay.",
   "employer_job_form_quick_campaign_link": "Tạo nhanh chiến dịch mới",
   "employer_job_form_quick_campaign_title": "Tạo nhanh chiến dịch",
   "employer_job_form_quick_campaign_ok": "Tạo và chọn",

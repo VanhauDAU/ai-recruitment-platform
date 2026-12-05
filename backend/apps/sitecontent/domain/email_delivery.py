@@ -35,6 +35,7 @@ EMAIL_KIND_LABELS = {
     'review_invitation': _('Mời đánh giá ứng viên'),
     'review_invitation_reminder': _('Nhắc đánh giá ứng viên'),
     'review_rescheduled': _('Báo người chấm đổi giờ phỏng vấn'),
+    'review_updated': _('Báo người chấm đổi địa điểm phỏng vấn'),
     'review_cancelled': _('Báo người chấm hủy buổi phỏng vấn'),
     'new_application': _('Hồ sơ ứng tuyển mới'),
     'new_application_digest': _('Hồ sơ ứng tuyển mới (gom)'),

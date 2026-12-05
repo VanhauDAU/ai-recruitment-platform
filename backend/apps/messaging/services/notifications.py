@@ -5,11 +5,9 @@ mới, tên công ty và vị trí, kèm liên kết mở hội thoại trong s�
 """
 
 import logging
-from datetime import UTC
 
 from django.conf import settings
 from django.db import transaction
-from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _lazy
 
@@ -28,6 +26,7 @@ from apps.sitecontent.selectors import (
 )
 from common.email import EmailPriority, send_html_email
 from common.i18n import recipient_language
+from common.ics import calendar_event
 from common.portal_paths import employer_app_path
 from common.vietnam_time import vietnam_now
 
@@ -232,44 +231,70 @@ def notify_interview_reminder(interview, *, hours):
         )
 
 
+def notify_interview_response_reminder(interview):
+    """Nhắc ứng viên trả lời lời mời phỏng vấn (cùng loại thông báo "mời phỏng vấn")."""
+    conversation = interview.conversation
+    emit_candidate_notification(
+        recipient=conversation.candidate,
+        event_type=CandidateNotification.EventType.INTERVIEW_SCHEDULED,
+        dedupe_key=f'interview-response-reminder:{interview.public_id}',
+        context=_context(conversation),
+        metadata={
+            'application_public_id': interview.application.public_id,
+            'company_public_id': conversation.company.public_id,
+        },
+        action_path=interview_path(interview, Role.CANDIDATE),
+    )
+
+
+def notify_interview_unanswered(interview):
+    """Báo người tổ chức một lần: sắp tới giờ mà ứng viên chưa trả lời hoặc chưa có giờ mới.
+    Không cần làm gì: quá giờ hẹn hệ thống tự hủy vòng."""
+    conversation = interview.conversation
+    recruiter = conversation.job.posted_by
+    if recruiter is None or not recruiter_on_duty(recruiter, conversation.company_id):
+        return
+    with recipient_language(recruiter):
+        template = (
+            _(
+                'Ứng viên xin đổi giờ phỏng vấn vị trí %(job)s (%(time)s) nhưng chưa có giờ mới. '
+                'Quá giờ hẹn, buổi sẽ tự hủy.'
+            )
+            if interview.status == 'reschedule_requested'
+            else _(
+                'Ứng viên chưa trả lời lịch phỏng vấn vị trí %(job)s (%(time)s). '
+                'Quá giờ hẹn mà vẫn chưa trả lời, buổi sẽ tự hủy.'
+            )
+        )
+        message = template % {
+            'job': conversation.job.title,
+            'time': _time_text(interview.starts_at),
+        }
+    emit_employer_event(
+        recipient=recruiter,
+        event_type=EmployerNotification.EventType.INTERVIEW_REMINDER,
+        dedupe_key=f'interview-unanswered:{interview.public_id}',
+        message=message,
+        subject_public_id=interview.public_id,
+        metadata={'application_public_id': interview.application.public_id},
+        action_path=interview_path(interview, Role.RECRUITER),
+    )
+
+
 def interview_ics(interview, *, cancelled=False):
     """Tệp iCalendar của buổi hẹn; cùng UID qua mọi lần cập nhật, hủy thì METHOD:CANCEL."""
-
-    def stamp(value):
-        return value.astimezone(UTC).strftime('%Y%m%dT%H%M%SZ')
-
-    def escape(text):
-        return (
-            str(text)
-            .replace('\\', '\\\\')
-            .replace(';', '\\;')
-            .replace(',', '\\,')
-            .replace('\n', '\\n')
-        )
-
     conversation = interview.conversation
-    end = interview.ends_at
-    where = interview.meeting_url or interview.location
     title = interview.round_name or _('Phỏng vấn')
-    lines = [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//ProCV//ProCV Connect//VI',
-        f'METHOD:{"CANCEL" if cancelled else "PUBLISH"}',
-        'BEGIN:VEVENT',
-        f'UID:{interview.public_id}@procv',
-        f'SEQUENCE:{interview.ics_sequence + (1 if cancelled else 0)}',
-        f'DTSTAMP:{stamp(timezone.now())}',
-        f'DTSTART:{stamp(interview.starts_at)}',
-        f'DTEND:{stamp(end)}',
-        f'SUMMARY:{escape(f"{title} · {conversation.job.title} · {conversation.company.company_name}")}',
-        f'LOCATION:{escape(where)}',
-        f'DESCRIPTION:{escape(interview.note)}',
-        f'STATUS:{"CANCELLED" if cancelled else "CONFIRMED"}',
-        'END:VEVENT',
-        'END:VCALENDAR',
-    ]
-    return '\r\n'.join(lines) + '\r\n'
+    return calendar_event(
+        uid=f'{interview.public_id}@procv',
+        sequence=interview.ics_sequence + (1 if cancelled else 0),
+        start=interview.starts_at,
+        end=interview.ends_at,
+        summary=f'{title} · {conversation.job.title} · {conversation.company.company_name}',
+        location=interview.meeting_url or interview.location,
+        description=interview.note,
+        cancelled=cancelled,
+    )
 
 
 def _portal_context(user):

@@ -8,6 +8,17 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-05
 
+#### Fixed — Đăng tin vào chiến dịch mới, kết quả AI kẹt, luồng phỏng vấn và người chấm, chọn khoảng ngày
+
+- **"Kết quả AI đã được dùng cho tin khác" khi đăng tin tạo bằng AI**: `POST /api/employer/jobs/` lưu nháp rồi đăng trong cùng một transaction, đăng lỗi thì không còn bản nháp mồ côi đã gắn kết quả AI. Liên kết tới kết quả AI chỉ để đo chất lượng nên không còn chặn lưu tin khi kết quả đã gắn một tin khác (giữ tin đầu tiên).
+- **Đăng tin vào chiến dịch còn nháp hoặc hẹn giờ thì chiến dịch chạy từ hôm nay** (`campaigns.services.publish_job_starting_campaign`, dùng cho tạo-và-đăng và `POST /employer/jobs/<id>/submit/`) thay vì báo "Chiến dịch hiện không hoạt động". Chỉ tin này được đăng, các tin khác trong kế hoạch kích hoạt giữ nháp; đăng lỗi thì chiến dịch giữ nguyên trạng thái. Form tin ghi chú dưới ô Chiến dịch khi chiến dịch chưa chạy.
+- **Mời người chấm có ô "Gửi email mời" (mặc định không tick)** ở popup Mời đánh giá và form đặt lịch lẻ/hàng loạt (`notify` trong `POST .../review-links/`, `notify_reviewers` trong đặt lịch; API mặc định vẫn gửi). Không gửi thì chỉ lưu người chấm và link để xuất lịch theo người chấm; người chưa nhận email mời không nhận mail đổi giờ, hủy buổi hay nhắc chấm tự động. Danh sách vừa mời có nút "Gửi link qua email" để gửi sau.
+- **Người chấm biết đến đâu và nhận lịch**: email mời và trang chấm có hình thức, địa điểm và link họp; email kèm tệp `.ics` theo link (UID của link nên đổi giờ hay hủy đè cùng sự kiện). NTD sửa địa điểm hoặc link họp thì người đã nhận email được báo (mẫu `review_updated`).
+- **Email người chấm chờ ứng viên chốt giờ** (`ApplicationReviewLink.pending_email`, `applications.0016`): mời vào vòng chưa được nhận thì email mời gửi khi ứng viên nhận lịch; NTD đổi giờ thì người đã nhận email được báo giờ mới khi ứng viên nhận giờ đó. Danh sách vừa mời ghi "sẽ gửi khi ứng viên nhận lịch" (`email_pending`).
+- **Lời mời phỏng vấn chưa được trả lời tự xử lý, NTD không phải thao tác** (`messaging.0014`, trong tác vụ 5 phút `send_interview_reminders`): nhắc ứng viên một lần trước giờ hẹn 24 giờ (lời mời sát giờ thì ở nửa thời gian còn lại), báo người tổ chức một lần khi còn 2 giờ, quá giờ hẹn thì tự hủy vòng (kể cả vòng ứng viên xin đổi mà chưa có giờ mới), thu hồi link chấm và báo ứng viên.
+- **Ứng viên đã nhận lịch vẫn xin đổi giờ được**, trước giờ hẹn ít nhất 2 giờ (`actions.request_reschedule`): vòng về trạng thái "xin đổi giờ", gỡ lịch `.ics` của hai bên; NTD đổi giờ bằng form điền sẵn như luồng hiện có.
+- **Chọn khoảng ngày (`DateRangePicker`)**: lần bấm đầu luôn bắt đầu khoảng mới thay vì kéo giãn khoảng cũ, rê chuột tô trước khoảng sẽ chọn, bấm cùng một ngày hai lần là khoảng một ngày, chân lịch ghi đang chọn ngày bắt đầu hay kết thúc.
+
 #### Changed — NTD rời công ty, bàn giao linh hoạt và gỡ liên kết không rào cản giả (ADR-0046)
 
 - **Cô lập dữ liệu NTD theo `company_id` hiện tại (`recruiter_company_ids`)**: mọi selector phía NTD (`jobs`, `campaigns`, `applications`, `cv_reader`, `talent_pool`, `conversations`, `interviews`) đều lọc đồng thời theo công ty hiện tại nên NTD rời Công ty A sang Công ty B không xem được dữ liệu lịch sử của Công ty A; lịch sử tin/chiến dịch giữ nguyên thuộc Công ty A.

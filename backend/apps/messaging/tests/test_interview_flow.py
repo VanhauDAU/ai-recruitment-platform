@@ -18,7 +18,11 @@ from apps.employers.tests.factories import make_employer_ready
 
 from ..domain import LockedReason, Role
 from ..models import Conversation, InterviewAppointment
-from ..services import close_application_rounds, lock_reason
+from ..services import (
+    close_application_rounds,
+    follow_up_unanswered_interviews,
+    lock_reason,
+)
 from .factories import ConnectFixture, User
 
 BOSS = {'name': 'Sếp C', 'email': 'sep.c@partner.vn'}
@@ -69,8 +73,13 @@ class InterviewFlowTests(ConnectFixture, APITestCase):
             }
         )
 
+    def emailed_link(self):
+        """Link mời đã gửi email (worker đã chạy): đổi giờ/hủy sẽ báo người chấm."""
+        ApplicationReviewLink.objects.update(emailed_at=timezone.now(), pending_email='')
+        return ApplicationReviewLink.objects.get()
+
     def test_withdrawing_cancels_upcoming_rounds_and_tells_reviewers(self):
-        link = ApplicationReviewLink.objects.get()
+        link = self.emailed_link()
         self.login(self.candidate)
         with (
             patch('apps.messaging.services.interviews.enqueue_review_link_email') as emailed,
@@ -99,8 +108,8 @@ class InterviewFlowTests(ConnectFixture, APITestCase):
         ).data[0]
         self.assertIsNone(row['application_public_id'])
 
-    def test_rescheduling_moves_links_and_tells_reviewers_the_new_time(self):
-        link = ApplicationReviewLink.objects.get()
+    def test_rescheduling_moves_links_and_tells_reviewers_once_the_new_time_is_accepted(self):
+        link = self.emailed_link()
         self.login(self.recruiter)
         with (
             patch('apps.messaging.services.interviews.enqueue_review_link_email') as emailed,
@@ -121,7 +130,123 @@ class InterviewFlowTests(ConnectFixture, APITestCase):
         link.refresh_from_db()
         self.assertEqual(link.interview.public_id, moved.data['public_id'])
         self.assertIsNone(link.revoked_at)
-        self.assertEqual(emailed.call_args.kwargs, {'kind': 'rescheduled'})
+        emailed.assert_not_called()
+        self.assertEqual(link.pending_email, 'rescheduled')
+
+        self.login(self.candidate)
+        with (
+            patch('apps.applications.services.reviews.enqueue_review_link_email') as released,
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            accepted = self.client.post(
+                reverse('candidate-interview-respond', args=[moved.data['public_id']]),
+                {'action': 'accept'},
+                format='json',
+            )
+        self.assertEqual(accepted.status_code, 200, accepted.data)
+        self.assertEqual(released.call_args.kwargs, {'kind': 'rescheduled'})
+
+    def test_reviewers_invited_without_email_get_no_mail_now_or_on_reschedule(self):
+        ApplicationReviewLink.objects.update(emailed_at=None)  # Sếp C cũng chưa nhận mail mời
+        self.login(self.recruiter)
+        with (
+            patch('apps.applications.services.reviews.enqueue_review_link_email') as invited,
+            patch('apps.messaging.services.interviews.enqueue_review_link_email') as moved_mail,
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            quiet = self.client.post(
+                reverse('employer-interviews'),
+                {
+                    'application': self.application.public_id,
+                    'starts_at': (self.start + timedelta(days=4)).isoformat(),
+                    'mode': 'onsite',
+                    'location': 'Tầng 5, 12 Duy Tân',
+                    'reviewers': [{'name': 'Anh D', 'email': 'anh.d@partner.vn'}],
+                    'notify_reviewers': False,
+                },
+                format='json',
+            )
+            moved = self.client.post(
+                reverse('employer-interviews'),
+                {
+                    'application': self.application.public_id,
+                    'starts_at': (self.start + timedelta(days=1)).isoformat(),
+                    'mode': 'onsite',
+                    'location': 'Tầng 5, 12 Duy Tân',
+                    'replaces': self.itv,
+                },
+                format='json',
+            )
+
+        self.assertEqual(quiet.status_code, 201, quiet.data)
+        self.assertEqual(moved.status_code, 201, moved.data)
+        self.assertTrue(ApplicationReviewLink.objects.filter(email='anh.d@partner.vn').exists())
+        invited.assert_not_called()
+        moved_mail.assert_not_called()
+
+    def respond(self, action, public_id=None, note=''):
+        self.login(self.candidate)
+        return self.client.post(
+            reverse('candidate-interview-respond', args=[public_id or self.itv]),
+            {'action': action, 'note': note},
+            format='json',
+        )
+
+    def test_candidate_may_ask_another_time_after_accepting_until_two_hours_before(self):
+        self.assertEqual(self.respond('accept').status_code, 200)
+        with (
+            patch('apps.messaging.services.interviews.enqueue_interview_calendar') as calendar,
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            asked = self.respond('reschedule', note='Chiều thứ Sáu được không ạ?')
+        self.assertEqual(asked.status_code, 200, asked.data)
+        self.assertEqual(self.interview().status, InterviewAppointment.Status.RESCHEDULE_REQUESTED)
+        self.assertEqual(calendar.call_args.kwargs, {'cancelled': True})
+
+        late = self.schedule(starts_at=timezone.now() + timedelta(minutes=90), days=None)
+        InterviewAppointment.objects.filter(public_id=late).update(status='accepted')
+        refused = self.respond('reschedule', public_id=late)
+        self.assertEqual(refused.status_code, 400)
+        self.assertEqual(self.respond('decline', public_id=late).status_code, 400)
+
+    def test_unanswered_invitation_is_reminded_flagged_then_cancelled_on_its_own(self):
+        start = self.interview().starts_at
+        target = 'apps.messaging.services.background'
+        with (
+            patch(f'{target}.notify_interview_response_reminder') as reminded,
+            patch(f'{target}.notify_interview_unanswered') as flagged,
+        ):
+            follow_up_unanswered_interviews(start - timedelta(hours=30))
+            reminded.assert_not_called()
+            follow_up_unanswered_interviews(start - timedelta(hours=23))
+            follow_up_unanswered_interviews(start - timedelta(hours=22))
+            self.assertEqual(reminded.call_count, 1)
+            follow_up_unanswered_interviews(start - timedelta(hours=1))
+            follow_up_unanswered_interviews(start - timedelta(minutes=30))
+            self.assertEqual(flagged.call_count, 1)
+
+        with patch('apps.messaging.services.interviews.enqueue_review_link_email'):
+            follow_up_unanswered_interviews(start + timedelta(minutes=1))
+
+        interview = self.interview()
+        self.assertEqual(interview.status, InterviewAppointment.Status.CANCELLED)
+        self.assertIn('không trả lời', interview.note)
+        self.assertIsNotNone(ApplicationReviewLink.objects.get().revoked_at)
+
+    def test_changing_the_place_tells_reviewers_who_got_the_invitation(self):
+        self.emailed_link()
+        self.login(self.recruiter)
+        with (
+            patch('apps.messaging.services.interviews.enqueue_review_link_email') as emailed,
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            response = self.client.patch(
+                reverse('employer-interview', args=[self.itv]),
+                {'location': 'Tầng 8, 12 Duy Tân'},
+                format='json',
+            )
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(emailed.call_args.kwargs, {'kind': 'updated'})
 
     def test_a_decision_cancels_upcoming_rounds_after_the_undo_window(self):
         past = self.interview()

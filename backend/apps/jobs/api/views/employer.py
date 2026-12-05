@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext_lazy
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
@@ -5,6 +6,7 @@ from rest_framework import generics, serializers, status
 from rest_framework.response import Response
 
 from apps.accounts.api.permissions import IsEmployer
+from apps.campaigns.services import publish_job_starting_campaign
 from apps.employers.services import ensure_recruiter_job_workspace
 from common.api.throttling import WriteScopedRateThrottle, with_default_throttles
 
@@ -23,7 +25,6 @@ from ...services import (
     duplicate_job,
     employer_job_posting_context,
     extend_job_deadline,
-    publish_job,
     reopen_job,
     resubmit_job_for_review,
     save_job_draft,
@@ -136,13 +137,16 @@ class EmployerJobListCreateView(EmployerJobWorkspaceReadMixin, generics.ListCrea
         serializer_class = EmployerJobDraftSerializer if is_draft else EmployerJobWriteSerializer
         serializer = serializer_class(data=request.data, context=self.get_serializer_context())
         serializer.is_valid(raise_exception=True)
-        job = save_job_draft(request.user, serializer.validated_data)
-        if not is_draft:
-            job = publish_job(
-                job,
-                request.user,
-                accepted_statement_version=_accepted_statement_version(request),
-            )
+        # Đăng lỗi thì không để lại bản nháp: bấm đăng lại không tạo tin thứ hai (kết quả AI
+        # đã gắn vào bản nháp mồ côi sẽ chặn lần tạo sau).
+        with transaction.atomic():
+            job = save_job_draft(request.user, serializer.validated_data)
+            if not is_draft:
+                job = publish_job_starting_campaign(
+                    job,
+                    user=request.user,
+                    accepted_statement_version=_accepted_statement_version(request),
+                )
         job = employer_job_detail_queryset(request.user).get(pk=job.pk)
         data = EmployerJobDetailSerializer(job, context=self.get_serializer_context()).data
         return Response(data, status=status.HTTP_201_CREATED)
@@ -223,9 +227,9 @@ class EmployerJobSubmitView(FreshJobDetailMixin, generics.GenericAPIView):
 
     def post(self, request, public_id):
         job = get_object_or_404(employer_job_detail_queryset(request.user), public_id=public_id)
-        job = publish_job(
+        job = publish_job_starting_campaign(
             job,
-            request.user,
+            user=request.user,
             accepted_statement_version=_accepted_statement_version(request),
         )
         return Response(self.fresh_detail(job))

@@ -2,7 +2,7 @@ import { PlusIcon, XIcon } from 'lucide-react'
 import { ReviewerEmailInput } from '@/entities/application/application'
 import { m } from '@/shared/config/i18n'
 import { parseNamedEmail } from '@/shared/lib/email-input'
-import { Button, Field, IconButton, Input } from '@/shared/ui/core'
+import { Button, Checkbox, Field, IconButton, Input } from '@/shared/ui/core'
 import HelpTip from '@/shared/ui/HelpTip'
 import { BLANK_REVIEWER, MAX_REVIEWERS } from '../model/interview-form'
 
@@ -12,8 +12,9 @@ const EMAIL_ERRORS = {
   duplicate: m.review_invite_email_duplicate,
 }
 
-/** "Người chấm (email)" của form đặt lịch: mỗi người một link chấm riêng gửi qua email (ADR-0045). */
-export default function ReviewerFields({ rows, errors = [], onChange }) {
+/** "Người chấm (email)" của form đặt lịch: mỗi người một link chấm riêng; gửi email mời chỉ khi
+ * tick (mặc định không, link vẫn có trong file lịch xuất theo người chấm) (ADR-0045). */
+export default function ReviewerFields({ rows, errors = [], onChange, notify = false, onNotifyChange }) {
   const update = (index, patch) => onChange(rows.map((row, at) => (at === index ? { ...row, ...patch } : row)))
   const paste = (index) => (event) => {
     const contact = parseNamedEmail(event.clipboardData.getData('text'))
@@ -72,6 +73,11 @@ export default function ReviewerFields({ rows, errors = [], onChange }) {
         </Button>
       ) : (
         <p className="iv-form__hint">{m.interview_reviewers_limit({ count: MAX_REVIEWERS })}</p>
+      )}
+      {rows.length > 0 && onNotifyChange && (
+        <Checkbox checked={notify} onChange={onNotifyChange} description={notify ? undefined : m.review_invite_notify_off_hint()}>
+          {m.review_invite_notify()}
+        </Checkbox>
       )}
     </div>
   )

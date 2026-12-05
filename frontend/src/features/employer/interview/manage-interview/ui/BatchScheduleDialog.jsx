@@ -201,7 +201,7 @@ export default function BatchScheduleDialog({ target, initialDate = '', onDone, 
               </p>
             )}
             <InterviewPlaceFields values={values} errors={errors} onChange={(key, value) => setValue(key)(value)} />
-            <ReviewerFields rows={values.reviewers} errors={errors.reviewers} onChange={setValue('reviewers')} />
+            <ReviewerFields rows={values.reviewers} errors={errors.reviewers} onChange={setValue('reviewers')} notify={values.notifyReviewers} onNotifyChange={setValue('notifyReviewers')} />
             {clashing.length > 0 && (
               <p className="iv-form__warning" role="status">
                 <TriangleAlertIcon aria-hidden />

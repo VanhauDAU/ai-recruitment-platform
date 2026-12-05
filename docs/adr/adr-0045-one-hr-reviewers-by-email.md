@@ -27,9 +27,11 @@ Có một ca thực tế chưa xử lý được: HR A (tin 1) và HR B (tin 2) 
 
    Hai vòng của cùng một hồ sơ chồng giờ nhau thì vẫn bị chặn.
 6. **Lịch cả công ty mở cho mọi HR, ở chế độ chỉ đọc.** Với buổi của HR khác, chỉ hiện: giờ, tên ứng viên, vị trí tuyển, nơi phỏng vấn, người phụ trách, tên người chấm và các phiếu đã chấm. Không có liên hệ ứng viên, không có link chấm, không có thao tác nào.
-7. **Báo người chấm qua email khi buổi thay đổi.**
-   - Đổi giờ: link chuyển sang vòng mới, người chấm nhận thư giờ mới (`review_rescheduled`).
-   - Ứng viên từ chối hoặc HR hủy: link bị thu hồi, người chấm nhận thư hủy (`review_cancelled`).
+7. **Báo người chấm qua email khi buổi thay đổi** (sửa đổi 05/12/2026: chỉ báo người đã nhận email mời; HR chọn gửi hay không bằng ô "Gửi email mời", mặc định không).
+   - Thư mời và thư đổi giờ chờ ứng viên chốt giờ (`ApplicationReviewLink.pending_email`), để người chấm không nhận giờ còn có thể đổi.
+   - Thư có hình thức, địa điểm, link họp và tệp `.ics` theo link; đổi địa điểm hoặc link họp thì gửi thư cập nhật (`review_updated`).
+   - Đổi giờ: link chuyển sang vòng mới, người chấm nhận thư giờ mới (`review_rescheduled`) khi ứng viên nhận giờ đó.
+   - Ứng viên từ chối, HR hủy, hoặc lời mời quá giờ hẹn mà không được trả lời (hệ thống tự hủy): link bị thu hồi, người chấm nhận thư hủy (`review_cancelled`).
    - Hồ sơ đã có kết quả: đóng chấm, thu hồi link.
    - Link vòng hết hạn sau 7 ngày kể từ khi buổi kết thúc.
    - Tự nhắc một lần sau 24 giờ; nút "Nhắc" bấm tay tối đa một lần trong 24 giờ.

@@ -37,6 +37,7 @@ export function initialInterviewValues({ previous = null, mode = 'create', round
     location: previous?.location || '',
     meetingUrl: previous?.meeting_url || '',
     reviewers: [],
+    notifyReviewers: false,
     note: previous?.note || '',
     internalNote: previous?.internal_note || '',
     arrangement: 'sequence',
@@ -120,5 +121,6 @@ export function interviewPayload(values) {
     duration_minutes: Number(values.duration),
     mode: values.mode,
     reviewers: reviewerRows(values),
+    notify_reviewers: Boolean(values.notifyReviewers),
   }
 }

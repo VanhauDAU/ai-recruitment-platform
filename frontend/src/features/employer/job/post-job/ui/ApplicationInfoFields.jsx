@@ -52,6 +52,9 @@ function QuickCampaignDialog({ open, creating, onClose, onCreate }) {
   )
 }
 
+/** Chiến dịch còn nháp/hẹn giờ: đăng tin sẽ cho chiến dịch chạy từ hôm nay. */
+const STARTS_ON_PUBLISH = new Set(['draft', 'scheduled'])
+
 export default function ApplicationInfoFields({
   campaigns,
   creatingCampaign,
@@ -111,7 +114,12 @@ export default function ApplicationInfoFields({
         </FormField>
       </div>
       <div className="flex flex-col gap-1.5">
-        <FormField name="campaign" label={m.employer_job_form_campaign()} optional>
+        <FormField
+          name="campaign"
+          label={m.employer_job_form_campaign()}
+          description={STARTS_ON_PUBLISH.has(selectedCampaign?.status) ? m.employer_job_form_campaign_starts_on_publish() : undefined}
+          optional
+        >
           <Combobox options={campaigns.map((item) => ({ value: item.public_id, label: item.name }))} placeholder={m.employer_job_form_campaign_placeholder()} />
         </FormField>
         <Button variant="link" size="sm" className="self-start" icon={<PlusIcon aria-hidden />} onClick={() => setQuickCreateOpen(true)}>

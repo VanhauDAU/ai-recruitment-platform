@@ -12,6 +12,7 @@ from ..services import (
 )
 from ..services import close_application_rounds as _close_rounds
 from ..services import close_rounds_of_closed_applications as _close_closed
+from ..services import follow_up_unanswered_interviews as _follow_up
 from ..services import send_interview_calendar as _send_calendar
 from ..services import send_interview_reminders as _send_reminders
 from ..services import send_interview_review_requests as _send_review_requests
@@ -27,9 +28,9 @@ def send_unread_message_emails():
 
 @shared_task(name='apps.messaging.tasks.send_interview_reminders')
 def send_interview_reminders():
-    """Hủy vòng của hồ sơ đã đóng, nhắc giờ phỏng vấn, rồi mời/nhắc chấm các vòng vừa kết
-    thúc (cùng nhịp 5 phút)."""
-    return _close_closed() + _send_reminders() + _send_review_requests()
+    """Hủy vòng của hồ sơ đã đóng, nhắc giờ phỏng vấn, nhắc/tự hủy lời mời chưa được trả lời,
+    rồi mời/nhắc chấm các vòng vừa kết thúc (cùng nhịp 5 phút)."""
+    return _close_closed() + _send_reminders() + _follow_up() + _send_review_requests()
 
 
 @shared_task(name='apps.messaging.tasks.close_application_rounds')
