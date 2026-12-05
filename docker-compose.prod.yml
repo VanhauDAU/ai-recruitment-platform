@@ -117,6 +117,11 @@ x-backend: &backend
   restart: unless-stopped
   logging: *default-logging
   networks: [procv]
+  # Giữ kết nối R2/API ngoài sống qua NAT Azure (bỏ kết nối nhàn rỗi > 4 phút).
+  sysctls:
+    net.ipv4.tcp_keepalive_time: '60'
+    net.ipv4.tcp_keepalive_intvl: '20'
+    net.ipv4.tcp_keepalive_probes: '3'
 
 services:
   db:

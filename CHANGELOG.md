@@ -8,6 +8,12 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-05
 
+#### Fixed — Tạo CV treo ở popup "Đang tạo CV" và CV tải lên không hiển thị với trình duyệt đã mở trước bản sửa MIME
+
+- **Kết nối R2 không còn treo 30 giây sau khi nhàn rỗi**: NAT của Azure bỏ ngầm kết nối TCP nhàn rỗi quá 4 phút; boto3 dùng lại kết nối chết và chờ đủ `read_timeout` (đo trên VPS: 30,19 giây cho lần gọi đầu sau 5 phút). Bật `tcp_keepalive` trong cấu hình client R2 và đặt `net.ipv4.tcp_keepalive_*` (60/20/3) cho các container backend trong `docker-compose.prod.yml`.
+- **Chép ảnh đại diện vào CV mới chạy trước transaction**: `create_user_cv` chép ảnh tài khoản sang kho CV rồi mới mở transaction khóa dòng user/mẫu CV, nên I/O chậm tới R2 không còn khiến Postgres cắt phiên (`idle_in_transaction_session_timeout` 30 giây → lỗi 500) hay làm các lần thử lại kẹt khóa (`statement_timeout`).
+- **Worker pdfjs xuất thành `.js`**: file `.mjs` cũ có `Cache-Control: immutable` và giữ nguyên tên sau bản sửa MIME, nên trình duyệt đã nạp nó trước đó vẫn dùng bản cache bị `nosniff` chặn. Đổi đuôi tạo URL mới và không còn phụ thuộc ánh xạ `.mjs` của Nginx.
+
 #### Fixed — Hiển thị tệp CV PDF tải lên trên production (MIME type `.mjs` trong Nginx)
 
 - **Nginx phục vụ `.mjs` đúng MIME type JavaScript**: bổ sung đuôi `mjs` vào `/etc/nginx/mime.types` trong `frontend/Dockerfile` để worker ES module của `pdfjs-dist` (`/assets/pdf.worker.min-*.mjs`) được trả `application/javascript` thay vì `application/octet-stream` (trước đó bị trình duyệt chặn do `X-Content-Type-Options: nosniff`, khiến khung xem CV tải lên báo "Không thể hiển thị tệp CV").

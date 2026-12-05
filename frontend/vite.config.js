@@ -72,6 +72,11 @@ export default defineConfig(({ mode }) => {
           'cv-print': path.resolve(import.meta.dirname, 'cv-print.html'),
         },
         output: {
+          // Worker ES module của pdfjs (.mjs) xuất thành .js: Nginx trả đúng MIME không cần
+          // mime.types riêng, và đổi URL bỏ bản cache immutable cũ bị nosniff chặn.
+          assetFileNames: ({ names }) => (names?.[0]?.endsWith('.mjs')
+            ? 'assets/[name]-[hash].js'
+            : 'assets/[name]-[hash][extname]'),
           codeSplitting: {
             groups: [
               {

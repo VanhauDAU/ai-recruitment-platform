@@ -140,9 +140,13 @@ if R2_ENABLED:
         'region_name': R2_REGION_NAME,
         'default_acl': None,
         'file_overwrite': False,
+        # tcp_keepalive: NAT của Azure bỏ ngầm kết nối nhàn rỗi > 4 phút; không có
+        # keepalive, lần gọi đầu sau đó treo đủ read_timeout trên kết nối chết.
+        # Chu kỳ gửi đặt bằng sysctl net.ipv4.tcp_keepalive_* trong compose prod.
         'client_config': BotoConfig(
             connect_timeout=5,
             read_timeout=30,
+            tcp_keepalive=True,
             retries={'max_attempts': 3, 'mode': 'standard'},
         ),
     }
