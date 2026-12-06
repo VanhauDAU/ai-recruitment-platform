@@ -1,4 +1,4 @@
-import { useConversationLabels, LabelDot } from '@/entities/messaging/conversation'
+import { useConversationLabels, LabelIcon } from '@/entities/messaging/conversation'
 import { m } from '@/shared/config/i18n'
 import { Select } from '@/shared/ui/core'
 
@@ -15,7 +15,7 @@ export default function LabelFilter({ portal, value, onChange }) {
       onChange={(next) => onChange(next || '')}
       options={[
         { value: '', label: m.connect_labels_filter_all() },
-        ...labels.map((label) => ({ value: label.public_id, label: label.name, icon: <LabelDot color={label.color} /> })),
+        ...labels.map((label) => ({ value: label.public_id, label: label.name, icon: <LabelIcon color={label.color} /> })),
       ]}
     />
   )

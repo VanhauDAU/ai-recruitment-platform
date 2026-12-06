@@ -12,7 +12,7 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 - Model `ConversationLabel` (migration `messaging.0015`): mỗi tài khoản tự đặt tối đa 20 nhãn (tên ≤ 30 ký tự, không trùng không phân biệt hoa thường, 9 màu cố định); phía bên kia không thấy nhãn của mình. Bàn giao tin thì nhãn ở lại với người đặt.
 - API dùng chung hai cổng: `GET/POST conversations/labels/`, `PATCH/DELETE conversations/labels/<id>/`, `PUT conversations/<id>/labels/` (đặt lại toàn bộ nhãn của mình trên hội thoại); danh sách hội thoại nhận `?label=<id>` và trả `labels` (prefetch một truy vấn, không N+1). OpenAPI và catalog en đã cập nhật.
-- Giao diện: mục "Gắn nhãn" trong menu mỗi hội thoại mở hộp thoại chọn nhãn, tạo nhãn mới kèm màu và xóa nhãn; chip nhãn hiện dưới tên tin ở danh sách và cạnh tên trong header; ô "Lọc theo nhãn" cạnh tab Tất cả/Chưa đọc (ẩn khi chưa có nhãn). CSS đặt trong `connect.css` (tải lười), CSS/JS khởi tạo không đổi.
+- Giao diện: mục "Gắn nhãn" trong menu mỗi hội thoại mở hộp thoại chọn nhãn, tạo nhãn mới kèm màu và xóa nhãn; icon thẻ nhãn tô theo màu (SVG, ở chip, bộ lọc, ô chọn màu); chip nhãn hiện dưới tên tin ở danh sách và cạnh tên trong header; ô "Lọc theo nhãn" cạnh tab Tất cả/Chưa đọc (ẩn khi chưa có nhãn). CSS đặt trong `connect.css` (tải lười), CSS/JS khởi tạo không đổi.
 - Test: pytest `test_labels.py` (gắn/lọc, riêng tư giữa hai phía, trùng tên, giới hạn, hội thoại của người khác), vitest `LabelsDialog`, E2E `connect-labels.spec.js`.
 
 #### Added — Video giới thiệu ProCV cuối trang Việc làm (`/viec-lam`)

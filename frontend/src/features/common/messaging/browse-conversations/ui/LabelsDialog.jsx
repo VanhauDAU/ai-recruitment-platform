@@ -2,7 +2,7 @@ import { PlusIcon, Trash2Icon } from 'lucide-react'
 import { useState } from 'react'
 import {
   LABEL_COLORS,
-  LabelDot,
+  LabelIcon,
   useAssignConversationLabels,
   useConversationLabels,
   useManageConversationLabels,
@@ -94,7 +94,7 @@ export default function LabelsDialog({ portal, conversation, open, onClose }) {
             {labels.data.map((label) => (
               <li key={label.public_id} className="pc-label-option">
                 <Checkbox checked={selected.has(label.public_id)} onChange={(checked) => toggle(label.public_id, checked)}>
-                  <span className="pc-label-option__name"><LabelDot color={label.color} />{label.name}</span>
+                  <span className="pc-label-option__name"><LabelIcon color={label.color} />{label.name}</span>
                 </Checkbox>
                 <IconButton size="sm" label={m.connect_labels_delete({ name: label.name })} onClick={() => setDeleting(label)}>
                   <Trash2Icon aria-hidden />
@@ -126,9 +126,11 @@ export default function LabelsDialog({ portal, conversation, open, onClose }) {
               role="radio"
               aria-checked={color === value}
               aria-label={COLOR_NAMES[value]()}
-              className={`pc-label-swatch pc-label--${value}`}
+              className="pc-label-swatch"
               onClick={() => setColor(value)}
-            />
+            >
+              <LabelIcon color={value} />
+            </button>
           ))}
         </div>
       </form>

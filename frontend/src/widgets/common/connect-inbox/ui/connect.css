@@ -308,7 +308,7 @@ a.connect-page__home:focus-visible { outline: 2px solid var(--ds-brand); outline
 .connect-page__body .pc-inbox { border: 0; }
 :root:has(.connect-page .pc-inbox--wide) { --ds-shell-offset: clamp(280px, 25vw, 440px); }
 
-/* Nhãn hội thoại (LabelChips/LabelDot ở entity, CSS ở đây để không vào CSS khởi tạo). */
+/* Nhãn hội thoại (LabelChips/LabelIcon ở entity, CSS ở đây để không vào CSS khởi tạo). */
 .pc-labels { display: flex; min-width: 0; flex-wrap: wrap; gap: 4px; }
 .pc-label {
   overflow: hidden;
@@ -317,13 +317,21 @@ a.connect-page__home:focus-visible { outline: 2px solid var(--ds-brand); outline
   border-radius: 4px;
   background: color-mix(in srgb, var(--pc-label) 14%, transparent);
   color: color-mix(in srgb, var(--pc-label) 80%, var(--ds-fg));
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   font-size: 11px;
   font-weight: 500;
   line-height: 18px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.pc-label-dot { display: inline-block; width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--pc-label); }
+.pc-label-icon { display: inline-block; width: 16px; height: 16px; flex: none; overflow: visible; }
+.pc-label-icon__body { fill: var(--pc-label); stroke: var(--ds-fg); stroke-width: 1.5; stroke-linejoin: round; }
+.pc-label-icon__string { fill: none; stroke: var(--ds-fg); stroke-width: 1.5; stroke-linecap: round; }
+.pc-label-icon__hole { fill: var(--ds-surface); stroke: var(--ds-fg); stroke-width: 1.5; }
+.pc-label .pc-label-icon { width: 12px; height: 12px; }
+.pc-label .pc-label-icon__body, .pc-label .pc-label-icon__string, .pc-label .pc-label-icon__hole { stroke-width: 2; }
 .pc-label--gray { --pc-label: #6b7280; }
 .pc-label--red { --pc-label: #dc2626; }
 .pc-label--orange { --pc-label: #ea580c; }
@@ -345,7 +353,9 @@ a.connect-page__home:focus-visible { outline: 2px solid var(--ds-brand); outline
 .pc-label-new { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--ds-line); }
 .pc-label-new__row { display: flex; gap: 8px; }
 .pc-label-colors { display: flex; flex-wrap: wrap; gap: 8px; }
-.pc-label-swatch { width: 24px; height: 24px; padding: 0; border: 2px solid transparent; border-radius: 50%; background: var(--pc-label); cursor: pointer; }
-.pc-label-swatch[aria-checked='true'] { box-shadow: 0 0 0 2px var(--ds-surface), 0 0 0 4px var(--pc-label); }
+.pc-label-swatch { display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; padding: 0; border: 1px solid transparent; border-radius: 8px; background: none; cursor: pointer; }
+.pc-label-swatch:hover { background: var(--ds-subtle); }
+.pc-label-swatch .pc-label-icon { width: 22px; height: 22px; }
+.pc-label-swatch[aria-checked='true'] { border-color: var(--ds-line-strong); background: var(--ds-subtle); }
 .pc-label-swatch:focus-visible { outline: 2px solid var(--ds-brand); outline-offset: 2px; }
 .pc-thread-head__line .pc-thread-head__name { min-width: 0; }
