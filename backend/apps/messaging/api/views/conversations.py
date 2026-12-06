@@ -1,6 +1,6 @@
 """ProCV Connect qua REST, dùng chung cho hai cổng; ``role`` gắn khi khai URL."""
 
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, HttpResponseNotModified
 from drf_spectacular.openapi import AutoSchema
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
@@ -10,26 +10,35 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.employers.services import ensure_recruiter_candidate_data_access
+from apps.realtime.services import presence_for_users, touch_presence
 from common.api.pagination import StandardPagination
 from common.api.params import parse_bool
 from common.api.throttling import WriteScopedRateThrottle, with_account_write_cap
 
 from ...domain import Role
+from ...models import Message
 from ...selectors import (
     conversation_for,
+    conversation_media_page,
+    conversations_by_ids,
     conversations_for,
     current_applications,
     message_for,
     messages_page,
+    pinned_messages_for,
     unread_conversation_count,
 )
 from ...services import (
     candidate_limit_remaining,
     clear_conversation,
+    counterpart_presence,
+    counterpart_user_id,
     lock_reason,
     mark_read,
     open_message_file,
+    pin_message,
     present_conversation,
+    present_media_items,
     present_message,
     react_to_message,
     recall_message,
@@ -42,7 +51,10 @@ from ...services import (
 from ..serializers import (
     BlockSerializer,
     ConversationQuerySerializer,
+    MediaQuerySerializer,
     MessagesQuerySerializer,
+    PinMessageSerializer,
+    PresenceQuerySerializer,
     ReactionSerializer,
     ReadSerializer,
     SendFileSerializer,
@@ -64,7 +76,10 @@ class PortalView(APIView):
 
 
 def present_conversations(rows, role, *, detail=False):
+    rows = list(rows)
     applications = current_applications(rows)
+    target_ids = [counterpart_user_id(row, role) for row in rows]
+    presence_map = presence_for_users(target_ids)
     results = []
     for conversation in rows:
         application = applications.get((conversation.job_id, conversation.candidate_id))
@@ -87,6 +102,8 @@ def present_conversations(rows, role, *, detail=False):
                     status=visible,
                 ),
                 limit_remaining=candidate_limit_remaining(conversation, role) if detail else None,
+                pinned_messages=pinned_messages_for(conversation, role) if detail else None,
+                presence_map=presence_map,
             )
         )
     return results
@@ -174,6 +191,23 @@ class ConversationUnreadCountView(PortalView):
 
 @extend_schema(
     tags=['messaging'],
+    summary='Trạng thái hoạt động (online / last_active_at) của đối phương cho các hội thoại đang mở',
+    parameters=[PresenceQuerySerializer],
+    responses={200: OpenApiTypes.OBJECT},
+)
+class ConversationPresenceView(PortalView):
+    def get(self, request):
+        query = PresenceQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        rows = conversations_by_ids(request.user, self.role, query.validated_data['ids'])
+        presence_map = presence_for_users([counterpart_user_id(row, self.role) for row in rows])
+        return Response(
+            {row.public_id: counterpart_presence(row, self.role, presence_map) for row in rows}
+        )
+
+
+@extend_schema(
+    tags=['messaging'],
     summary='Một hội thoại: ngữ cảnh tin, hồ sơ, quyền gửi',
     responses={200: OpenApiTypes.OBJECT},
 )
@@ -227,6 +261,7 @@ class ConversationMessageListCreateView(PortalView):
                 public_id,
                 client_id=serializer.validated_data.get('client_id'),
                 upload=serializer.validated_data['file'],
+                reply_to=serializer.validated_data.get('reply_to', ''),
             )
         else:
             serializer = SendMessageSerializer(data=request.data)
@@ -241,7 +276,9 @@ class ConversationMessageListCreateView(PortalView):
                 body=data.get('body', ''),
                 job=data.get('job', ''),
                 cv=data.get('cv', ''),
+                reply_to=data.get('reply_to', ''),
             )
+        touch_presence(request.user.pk)
         return Response(
             present_message(message, self.role),
             status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
@@ -299,6 +336,58 @@ class ConversationMessageRecallView(PortalView):
 
 @extend_schema(
     tags=['messaging'],
+    summary='Ghim hoặc bỏ ghim một tin nhắn trong cuộc trò chuyện',
+    request=PinMessageSerializer,
+    responses={200: OpenApiTypes.OBJECT},
+)
+class ConversationMessagePinView(PortalView):
+    throttle_classes = with_account_write_cap(WriteScopedRateThrottle)
+    throttle_scope = 'chat_pin'
+
+    def post(self, request, public_id, message_id):
+        serializer = PinMessageSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        message = pin_message(
+            request.user,
+            self.role,
+            public_id,
+            message_id,
+            pinned=serializer.validated_data['pinned'],
+        )
+        return Response(present_message(message, self.role))
+
+
+@extend_schema(
+    tags=['messaging'],
+    summary='Ảnh, tệp hoặc đường link đã gửi trong cuộc trò chuyện',
+    parameters=[MediaQuerySerializer],
+    responses={200: OpenApiTypes.OBJECT},
+)
+class ConversationMediaListView(PortalView):
+    def get(self, request, public_id):
+        conversation = get_conversation(request, self.role, public_id)
+        query = MediaQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        tab = query.validated_data['tab']
+        rows, has_more = conversation_media_page(
+            conversation,
+            role=self.role,
+            tab=tab,
+            before=query.validated_data.get('before'),
+            limit=query.validated_data['limit'],
+        )
+        next_before = rows[-1].seq if has_more and rows else None
+        return Response(
+            {
+                'results': present_media_items(rows, self.role, tab),
+                'has_more': has_more,
+                'next_before': next_before,
+            }
+        )
+
+
+@extend_schema(
+    tags=['messaging'],
     summary='Tệp, ảnh hoặc CV dạng tệp của một tin; ?download=1 để tải về',
     responses={(200, 'application/octet-stream'): OpenApiTypes.BINARY},
 )
@@ -306,8 +395,15 @@ class ConversationMessageFileView(PortalView):
     def get(self, request, public_id, message_id):
         conversation = get_conversation(request, self.role, public_id)
         message = message_for(conversation, message_id, self.role)
-        if message is None:
+        if message is None or message.erased_at is not None or message.recalled_at is not None:
             raise Http404
+        immutable_attachment = message.kind in (Message.Kind.IMAGE, Message.Kind.FILE)
+        etag = f'"{message.public_id}"' if immutable_attachment else None
+        if etag and request.META.get('HTTP_IF_NONE_MATCH') == etag:
+            not_modified = HttpResponseNotModified()
+            not_modified['ETag'] = etag
+            not_modified['Cache-Control'] = 'private, no-store'
+            return not_modified
         stream, content_type, filename = open_message_file(
             message, self.role, viewer=request.user, request=request
         )
@@ -317,6 +413,8 @@ class ConversationMessageFileView(PortalView):
             filename=filename,
             content_type=content_type,
         )
+        if etag:
+            response['ETag'] = etag
         response['Cache-Control'] = 'private, no-store'
         response['X-Content-Type-Options'] = 'nosniff'
         return response

@@ -9916,6 +9916,54 @@ paths:
                     color:
                       type: string
           description: ''
+  /api/candidate/conversations/{public_id}/media/:
+    get:
+      operationId: candidate_conversations_media_retrieve
+      summary: Ảnh, tệp hoặc đường link đã gửi trong cuộc trò chuyện
+      parameters:
+      - in: query
+        name: before
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          maximum: 50
+          minimum: 1
+          default: 30
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: tab
+        schema:
+          enum:
+          - images
+          - files
+          - links
+          type: string
+          minLength: 1
+        description: |-
+          * `images` - images
+          * `files` - files
+          * `links` - links
+        required: true
+      tags:
+      - messaging
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/candidate/conversations/{public_id}/messages/:
     get:
       operationId: candidate_conversations_messages_retrieve
@@ -10017,6 +10065,44 @@ paths:
               schema:
                 type: string
                 format: binary
+          description: ''
+  /api/candidate/conversations/{public_id}/messages/{message_id}/pin/:
+    post:
+      operationId: candidate_conversations_messages_pin_create
+      summary: Ghim hoặc bỏ ghim một tin nhắn trong cuộc trò chuyện
+      parameters:
+      - in: path
+        name: message_id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PinMessageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PinMessageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PinMessageRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
           description: ''
   /api/candidate/conversations/{public_id}/messages/{message_id}/reaction/:
     post:
@@ -10241,6 +10327,30 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/candidate/conversations/presence/:
+    get:
+      operationId: candidate_conversations_presence_retrieve
+      summary: Trạng thái hoạt động (online / last_active_at) của đối phương cho các
+        hội thoại đang mở
+      parameters:
+      - in: query
+        name: ids
+        schema:
+          type: string
+          default: ''
+          maxLength: 1600
+      tags:
+      - messaging
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/candidate/conversations/shareable-cvs/:
     get:
       operationId: candidate_conversations_shareable_cvs_retrieve
@@ -15597,6 +15707,54 @@ paths:
                     color:
                       type: string
           description: ''
+  /api/employer/conversations/{public_id}/media/:
+    get:
+      operationId: employer_conversations_media_retrieve
+      summary: Ảnh, tệp hoặc đường link đã gửi trong cuộc trò chuyện
+      parameters:
+      - in: query
+        name: before
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          maximum: 50
+          minimum: 1
+          default: 30
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: tab
+        schema:
+          enum:
+          - images
+          - files
+          - links
+          type: string
+          minLength: 1
+        description: |-
+          * `images` - images
+          * `files` - files
+          * `links` - links
+        required: true
+      tags:
+      - messaging
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/employer/conversations/{public_id}/messages/:
     get:
       operationId: employer_conversations_messages_retrieve
@@ -15796,6 +15954,44 @@ paths:
               schema:
                 type: string
                 format: binary
+          description: ''
+  /api/employer/conversations/{public_id}/messages/{message_id}/pin/:
+    post:
+      operationId: employer_conversations_messages_pin_create
+      summary: Ghim hoặc bỏ ghim một tin nhắn trong cuộc trò chuyện
+      parameters:
+      - in: path
+        name: message_id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PinMessageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PinMessageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PinMessageRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
           description: ''
   /api/employer/conversations/{public_id}/messages/{message_id}/reaction/:
     post:
@@ -16004,6 +16200,30 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/employer/conversations/presence/:
+    get:
+      operationId: employer_conversations_presence_retrieve
+      summary: Trạng thái hoạt động (online / last_active_at) của đối phương cho các
+        hội thoại đang mở
+      parameters:
+      - in: query
+        name: ids
+        schema:
+          type: string
+          default: ''
+          maxLength: 1600
+      tags:
+      - messaging
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/employer/conversations/shareable-jobs/:
     get:
       operationId: employer_conversations_shareable_jobs_retrieve
@@ -40956,6 +41176,12 @@ components:
         * `sms` - sms
         * `admin_review` - admin_review
         * `unavailable` - unavailable
+    PinMessageRequest:
+      type: object
+      properties:
+        pinned:
+          type: boolean
+          default: true
     PinnedPost:
       type: object
       description: Item khối "Tài liệu hỗ trợ tìm việc" — lấy tiêu đề/slug từ bài
@@ -44413,6 +44639,10 @@ components:
         file:
           type: string
           format: binary
+        reply_to:
+          type: string
+          default: ''
+          maxLength: 50
       required:
       - file
     SendMessageKindEnum:
@@ -44444,6 +44674,10 @@ components:
           maxLength: 50
         cv:
           type: string
+          maxLength: 50
+        reply_to:
+          type: string
+          default: ''
           maxLength: 50
     SendPhoneOtpRequest:
       type: object

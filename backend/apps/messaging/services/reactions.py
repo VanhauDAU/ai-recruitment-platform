@@ -17,7 +17,7 @@ def react_to_message(user, role, public_id, message_id, emoji):
         raise ValidationError({'emoji': _('Cảm xúc không hợp lệ.')})
     conversation = lock_conversation(user, role, public_id)
     message = (
-        Message.objects.select_related('interview__application', 'cv_version')
+        Message.objects.select_related('interview__application', 'cv_version', 'reply_to')
         .filter(
             conversation=conversation,
             public_id=message_id,

@@ -25,6 +25,9 @@ export function useSendMessage(portal, conversationId) {
         (data) => applyMessageToList(data, conversationId, saved, { open: true }) ?? data,
       )
       queryClient.invalidateQueries({ queryKey: conversationKeys.detail(portal, conversationId) })
+      if (saved.kind === 'image' || saved.kind === 'file' || saved.kind === 'cv' || /(?:https?:\/\/|www\.)/i.test(saved.body || '')) {
+        queryClient.invalidateQueries({ queryKey: conversationKeys.mediaAll(portal, conversationId) })
+      }
       return saved
     } catch (error) {
       queryClient.setQueryData(threadKey, (thread) => patchPendingMessage(thread, pending.client_id, { status: 'failed' }))

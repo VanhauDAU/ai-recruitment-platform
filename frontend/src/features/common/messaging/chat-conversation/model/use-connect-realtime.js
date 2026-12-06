@@ -4,6 +4,7 @@ import {
   applyIncomingMessage,
   conversationKeys,
   isConversationInView,
+  patchConversationPresence,
   portalRole,
   replaceMessage,
 } from '@/entities/messaging/conversation'
@@ -51,8 +52,19 @@ export function useConnectRealtime({ portal, activeId }) {
       updates.forEach(([key, data]) => queryClient.setQueryData(key, data))
       if (missing) queryClient.invalidateQueries(listFilter)
       if (!event.message.mine) {
+        patchConversationPresence(queryClient, portal, {
+          [conversationId]: { online: true, last_active_at: event.message.created_at || new Date().toISOString() },
+        })
         queryClient.invalidateQueries({ queryKey: conversationKeys.detail(portal, conversationId) })
         setTyping((current) => (current === conversationId ? null : current))
+      }
+      if (
+        event.message.kind === 'image'
+        || event.message.kind === 'file'
+        || event.message.kind === 'cv'
+        || /(?:https?:\/\/|www\.)/i.test(event.message.body || '')
+      ) {
+        queryClient.invalidateQueries({ queryKey: conversationKeys.mediaAll(portal, conversationId) })
       }
       return
     }
@@ -61,7 +73,10 @@ export function useConnectRealtime({ portal, activeId }) {
         conversationKeys.messages(portal, conversationId),
         (thread) => replaceMessage(thread, event.message),
       )
-      if (event.message.recalled) queryClient.invalidateQueries(listFilter)
+      if (event.message.recalled) {
+        queryClient.invalidateQueries(listFilter)
+        queryClient.invalidateQueries({ queryKey: conversationKeys.mediaAll(portal, conversationId) })
+      }
       return
     }
     if (event.type === 'chat.read') {
@@ -71,7 +86,12 @@ export function useConnectRealtime({ portal, activeId }) {
         event,
       )
       if (next.mine) next.lists.forEach(([key, data]) => data && queryClient.setQueryData(key, data))
-      else if (next.detail) queryClient.setQueryData(detailKey, next.detail)
+      else {
+        patchConversationPresence(queryClient, portal, {
+          [conversationId]: { online: true, last_active_at: new Date().toISOString() },
+        })
+        if (next.detail) queryClient.setQueryData(detailKey, next.detail)
+      }
       return
     }
     if (event.type === 'chat.conversation.updated') {
@@ -80,6 +100,9 @@ export function useConnectRealtime({ portal, activeId }) {
       return
     }
     if (event.type === 'chat.typing') {
+      patchConversationPresence(queryClient, portal, {
+        [conversationId]: { online: true, last_active_at: new Date().toISOString() },
+      })
       typingUntilRef.current = Date.now() + TYPING_VISIBLE_MS
       setTyping(conversationId)
     }

@@ -8,7 +8,7 @@ from apps.cvs.models import UserCv
 from apps.employers.models import RecruiterProfile, recruiter_company_ids
 from apps.jobs.models import Job
 
-from ..domain import Role
+from ..domain import MAX_PINNED_MESSAGES, Role
 from ..models import Conversation, ConversationLabel, Message
 
 MESSAGE_PAGE_MAX = 50
@@ -77,6 +77,18 @@ def conversation_for(user, role, public_id, *, for_update=False):
     return queryset.filter(_owned(role, user), public_id=public_id).first()
 
 
+def conversations_by_ids(user, role, public_ids):
+    """Chỉ nạp các quan hệ tối thiểu để tính trạng thái hoạt động đối phương."""
+    ids = [pid for pid in public_ids if pid][:30]
+    if not ids:
+        return []
+    return list(
+        Conversation.objects.select_related(
+            'job__posted_by__recruiter_profile', 'candidate'
+        ).filter(_owned(role, user), public_id__in=ids)
+    )
+
+
 def current_applications(conversations):
     """``{(job_id, candidate_id): Application}`` hồ sơ hiện hành của các hội thoại, một truy vấn."""
     rows = list(conversations)
@@ -92,9 +104,9 @@ def current_applications(conversations):
 
 def messages_page(conversation, *, role, before=None, after=None, limit=30):
     limit = max(1, min(int(limit or 30), MESSAGE_PAGE_MAX))
-    queryset = conversation.messages.select_related('interview__application', 'cv_version').filter(
-        seq__gt=conversation.cleared_seq(role)
-    )
+    queryset = conversation.messages.select_related(
+        'interview__application', 'cv_version', 'reply_to'
+    ).filter(seq__gt=conversation.cleared_seq(role))
     if after is not None:
         rows = list(queryset.filter(seq__gt=after).order_by('seq')[: limit + 1])
         return rows[:limit], len(rows) > limit
@@ -105,12 +117,47 @@ def messages_page(conversation, *, role, before=None, after=None, limit=30):
 
 
 def message_for(conversation, public_id, role=None):
-    queryset = Message.objects.select_related('cv_version', 'interview__application').filter(
-        conversation=conversation, public_id=public_id
-    )
+    queryset = Message.objects.select_related(
+        'cv_version', 'interview__application', 'reply_to'
+    ).filter(conversation=conversation, public_id=public_id)
     if role is not None:
         queryset = queryset.filter(seq__gt=conversation.cleared_seq(role))
     return queryset.first()
+
+
+def pinned_messages_for(conversation, role):
+    return list(
+        conversation.messages.filter(
+            seq__gt=conversation.cleared_seq(role),
+            pinned_at__isnull=False,
+            erased_at__isnull=True,
+            recalled_at__isnull=True,
+        ).order_by('-pinned_at')[:MAX_PINNED_MESSAGES]
+    )
+
+
+def conversation_media_page(conversation, *, role, tab, before=None, limit=30):
+    limit = max(1, min(int(limit or 30), MESSAGE_PAGE_MAX))
+    queryset = conversation.messages.select_related('cv_version').filter(
+        seq__gt=conversation.cleared_seq(role),
+        erased_at__isnull=True,
+        recalled_at__isnull=True,
+    )
+    if before is not None:
+        queryset = queryset.filter(seq__lt=before)
+    if tab == 'images':
+        queryset = queryset.filter(kind=Message.Kind.IMAGE).exclude(attachment_key='')
+    elif tab == 'files':
+        queryset = queryset.filter(
+            (Q(kind=Message.Kind.FILE) & ~Q(attachment_key=''))
+            | (Q(kind=Message.Kind.CV) & Q(cv_version__isnull=False))
+        )
+    elif tab == 'links':
+        queryset = queryset.filter(kind=Message.Kind.TEXT).filter(
+            Q(body__icontains='http://') | Q(body__icontains='https://') | Q(body__icontains='www.')
+        )
+    rows = list(queryset.order_by('-seq')[: limit + 1])
+    return rows[:limit], len(rows) > limit
 
 
 def _unread_field(role):

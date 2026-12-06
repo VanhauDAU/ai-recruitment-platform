@@ -1,7 +1,16 @@
-import { useInfiniteQuery } from '@tanstack/react-query'
-import { useRef, useState } from 'react'
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
+import { memo, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { connectPath, conversationKeys, getConversations, LabelChips, messagePreview, useConversationLabels } from '@/entities/messaging/conversation'
+import {
+  connectPath,
+  conversationKeys,
+  getConversations,
+  LabelChips,
+  messagePreview,
+  prefetchConversation,
+  useConversationLabels,
+  useSyncConversationsPresence,
+} from '@/entities/messaging/conversation'
 import { useRealtimeOpen } from '@/shared/api/use-realtime'
 import { m } from '@/shared/config/i18n'
 import useDebouncedValue from '@/shared/hooks/use-debounced-value'
@@ -12,18 +21,32 @@ import ConversationMenu from './ConversationMenu'
 import LabelFilter from './LabelFilter'
 
 const FALLBACK_POLL_MS = 60_000
+const PREFETCH_DELAY_MS = 65
 
-function ConversationRow({ portal, conversation, active }) {
+const ConversationRow = memo(function ConversationRow({ portal, conversation, active, onWarm }) {
   const { counterpart = {}, job = {}, unread_count: unread } = conversation
   const name = counterpart.name || m.connect_counterpart_fallback()
+  const hoverTimerRef = useRef(0)
+
+  const handleEnter = () => {
+    if (active) return
+    window.clearTimeout(hoverTimerRef.current)
+    hoverTimerRef.current = window.setTimeout(() => onWarm(conversation.public_id), PREFETCH_DELAY_MS)
+  }
+  const handleLeave = () => window.clearTimeout(hoverTimerRef.current)
+
   return (
-    <li className="pc-conv-item">
+    <li className="pc-conv-item" onMouseEnter={handleEnter} onMouseLeave={handleLeave}>
       <Link
         to={connectPath(portal, conversation.public_id)}
+        onFocus={() => !active && onWarm(conversation.public_id)}
         aria-current={active ? 'page' : undefined}
         className={`pc-conv${active ? ' pc-conv--active' : ''}${unread ? ' pc-conv--unread' : ''}`}
       >
-        <Avatar src={counterpart.avatar_url} name={name} size={40} />
+        <span className="pc-avatar-presence">
+          <Avatar src={counterpart.avatar_url} name={name} size={40} />
+          {counterpart.online && <span className="pc-presence-dot" aria-label={m.connect_presence_online()} />}
+        </span>
         <span className="pc-conv__body">
           <span className="pc-conv__line">
             <span className="pc-conv__name">{name}</span>
@@ -44,9 +67,10 @@ function ConversationRow({ portal, conversation, active }) {
       <ConversationMenu portal={portal} conversation={conversation} active={active} />
     </li>
   )
-}
+})
 
 export default function ConversationList({ portal, activeId, emptyHint, extra }) {
+  const queryClient = useQueryClient()
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
   const unread = filter === 'unread'
@@ -64,7 +88,21 @@ export default function ConversationList({ portal, activeId, emptyHint, extra })
     getNextPageParam: (last, pages) => (last?.next ? pages.length + 1 : undefined),
     refetchInterval: live ? false : FALLBACK_POLL_MS,
   })
-  const conversations = query.data?.pages.flatMap((page) => page.results || []) || []
+  const conversations = useMemo(
+    () => query.data?.pages.flatMap((page) => page.results || []) || [],
+    [query.data],
+  )
+  const trackedIds = useMemo(() => {
+    const ids = conversations.slice(0, 20).map((item) => item.public_id)
+    if (activeId && !ids.includes(activeId)) ids.unshift(activeId)
+    return ids
+  }, [activeId, conversations])
+  useSyncConversationsPresence(portal, trackedIds)
+
+  const handleWarm = useMemo(
+    () => (id) => prefetchConversation(queryClient, portal, id),
+    [portal, queryClient],
+  )
   useIntersection(sentinelRef, () => query.fetchNextPage(), {
     rootRef: scrollRef,
     enabled: query.hasNextPage && !query.isFetchingNextPage,
@@ -116,6 +154,7 @@ export default function ConversationList({ portal, activeId, emptyHint, extra })
                 portal={portal}
                 conversation={conversation}
                 active={conversation.public_id === activeId}
+                onWarm={handleWarm}
               />
             ))}
           </ul>

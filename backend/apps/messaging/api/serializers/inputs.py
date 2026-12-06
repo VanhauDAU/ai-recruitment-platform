@@ -15,6 +15,7 @@ from ...domain import (
     MAX_CALENDAR_RANGE_DAYS,
     MAX_LABEL_NAME_CHARS,
     MAX_LABELS_PER_USER,
+    MEDIA_TABS,
     REACTION_EMOJIS,
 )
 from ...models import InterviewAppointment, Message
@@ -70,15 +71,34 @@ class SendMessageSerializer(serializers.Serializer):
     )
     job = serializers.CharField(required=False, allow_blank=True, max_length=50)
     cv = serializers.CharField(required=False, allow_blank=True, max_length=50)
+    reply_to = serializers.CharField(required=False, allow_blank=True, max_length=50, default='')
 
 
 class SendFileSerializer(serializers.Serializer):
     client_id = serializers.UUIDField(required=False, allow_null=True)
     file = serializers.FileField()
+    reply_to = serializers.CharField(required=False, allow_blank=True, max_length=50, default='')
 
 
 class ReactionSerializer(serializers.Serializer):
     emoji = serializers.ChoiceField(choices=REACTION_EMOJIS, allow_blank=True)
+
+
+class PinMessageSerializer(serializers.Serializer):
+    pinned = serializers.BooleanField(default=True)
+
+
+class MediaQuerySerializer(serializers.Serializer):
+    tab = serializers.ChoiceField(choices=MEDIA_TABS)
+    before = serializers.IntegerField(required=False, min_value=1)
+    limit = serializers.IntegerField(required=False, min_value=1, max_value=50, default=30)
+
+
+class PresenceQuerySerializer(serializers.Serializer):
+    ids = serializers.CharField(required=False, allow_blank=True, max_length=1600, default='')
+
+    def validate_ids(self, value):
+        return _csv(value)[:30]
 
 
 class ReadSerializer(serializers.Serializer):

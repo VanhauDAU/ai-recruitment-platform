@@ -1,10 +1,17 @@
 import { IdCardIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { connectPath, useConversation } from '@/entities/messaging/conversation'
+import { connectPath, useConversation, useMessagePin, useSyncConversationsPresence } from '@/entities/messaging/conversation'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { ConversationList } from '@/features/common/messaging/browse-conversations'
-import { Composer, ConversationHeader, MessageThread, useConnectRealtime } from '@/features/common/messaging/chat-conversation'
+import {
+  Composer,
+  ConversationHeader,
+  ConversationMediaPanel,
+  MessageThread,
+  PinnedBar,
+  useConnectRealtime,
+} from '@/features/common/messaging/chat-conversation'
 import { m } from '@/shared/config/i18n'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
 import { Button, Dialog, IconButton, Sheet, SkeletonText } from '@/shared/ui/core'
@@ -24,6 +31,8 @@ function ThreadPane({
   const query = useConversation(portal, conversationId)
   const conversation = query.data
   const threadRef = useRef(null)
+  const [replyTo, setReplyTo] = useState(null)
+  const pin = useMessagePin(portal, conversationId)
   if (query.isPending) return <div className="pc-inbox__state"><SkeletonText avatar lines={3} className="pc-inbox__skeleton" /></div>
   if (!conversation) {
     return (
@@ -37,6 +46,13 @@ function ThreadPane({
   return (
     <>
       <ConversationHeader conversation={conversation} onBack={onBack} extra={contextButton} counterpartAction={counterpartAction} />
+      <PinnedBar
+        pinnedMessages={conversation.pinned_messages || []}
+        counterpartName={conversation.counterpart?.name}
+        canSend={conversation.can_send}
+        onJump={(id) => threadRef.current?.scrollToMessage(id)}
+        onUnpin={pin}
+      />
       <MessageThread
         key={conversationId}
         ref={threadRef}
@@ -46,8 +62,15 @@ function ThreadPane({
         counterpartAction={counterpartAction}
         renderCvActions={(message) => renderCvActions?.(message, conversation)}
         renderInterviewActions={(message) => renderInterviewActions?.(message, conversation)}
+        onReply={setReplyTo}
       />
-      <Composer key={`composer-${conversationId}`} portal={portal} conversation={conversation} attachItems={attachItems?.(conversation) || []}
+      <Composer
+        key={`composer-${conversationId}`}
+        portal={portal}
+        conversation={conversation}
+        attachItems={attachItems?.(conversation) || []}
+        replyTo={replyTo}
+        onCancelReply={() => setReplyTo(null)}
         onFocus={() => threadRef.current?.scrollToLatest()}
       />
     </>
@@ -72,6 +95,12 @@ export default function ConnectInbox({
   const closeContext = () => setContextFor(null)
   const typingIn = useConnectRealtime({ portal, activeId: conversationId })
   const { data: conversation = null } = useConversation(portal, conversationId)
+  const showList = medium || !conversationId
+  const showThread = medium || Boolean(conversationId)
+  useSyncConversationsPresence(
+    portal,
+    settings.connect_enabled === true && !showList && conversationId ? [conversationId] : [],
+  )
 
   if (settings.connect_enabled !== true) {
     return (
@@ -85,9 +114,20 @@ export default function ConnectInbox({
   const contextButton = hasContext && !wide ? (
     <IconButton label={contextTitle} onClick={() => setContextFor(conversationId || '')}><IdCardIcon /></IconButton>
   ) : null
-  const showList = medium || !conversationId
-  const showThread = medium || Boolean(conversationId)
-  const context = hasContext ? renderContext({ conversation }) : null
+  const contextVisible = wide || contextOpen
+  const context = hasContext ? (
+    <div className="pc-context-stack">
+      {renderContext({ conversation })}
+      {conversation && (
+        <ConversationMediaPanel
+          key={conversation.public_id}
+          portal={portal}
+          conversationId={conversation.public_id}
+          enabled={contextVisible}
+        />
+      )}
+    </div>
+  ) : null
 
   return (
     <div className={`pc-inbox${wide ? ' pc-inbox--wide' : ''}${medium ? ' pc-inbox--medium' : ''}`}>
@@ -105,6 +145,7 @@ export default function ConnectInbox({
         <section className="pc-inbox__thread" aria-label={m.connect_thread_label()}>
           {conversationId ? (
             <ThreadPane
+              key={conversationId}
               {...slots}
               portal={portal}
               conversationId={conversationId}
