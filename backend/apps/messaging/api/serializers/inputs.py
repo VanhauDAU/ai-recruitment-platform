@@ -9,9 +9,12 @@ from common.email.address import clean_recipient_email
 
 from ...domain import (
     INTERVIEW_ACTIONS,
+    LABEL_COLORS,
     MAX_BATCH_INTERVIEWS,
     MAX_BODY_CHARS,
     MAX_CALENDAR_RANGE_DAYS,
+    MAX_LABEL_NAME_CHARS,
+    MAX_LABELS_PER_USER,
     REACTION_EMOJIS,
 )
 from ...models import InterviewAppointment, Message
@@ -20,7 +23,19 @@ from ...models import InterviewAppointment, Message
 class ConversationQuerySerializer(serializers.Serializer):
     q = serializers.CharField(required=False, allow_blank=True, max_length=100)
     unread = serializers.BooleanField(required=False, default=False)
+    label = serializers.CharField(required=False, allow_blank=True, max_length=50)
     page = serializers.IntegerField(required=False, min_value=1)
+
+
+class LabelSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=MAX_LABEL_NAME_CHARS)
+    color = serializers.ChoiceField(choices=LABEL_COLORS, default='gray')
+
+
+class ConversationLabelsSerializer(serializers.Serializer):
+    labels = serializers.ListField(
+        child=serializers.CharField(max_length=50), max_length=MAX_LABELS_PER_USER
+    )
 
 
 class StartCandidateConversationSerializer(serializers.Serializer):

@@ -3,8 +3,10 @@ import api from '@/shared/api/client'
 const base = (portal) => `/${portal}/conversations`
 const messagesPath = (portal, publicId) => `${base(portal)}/${publicId}/messages/`
 
-export async function getConversations(portal, { q = '', unread = false, page = 1 } = {}) {
-  const { data } = await api.get(`${base(portal)}/`, { params: { q: q || undefined, unread: unread || undefined, page } })
+export async function getConversations(portal, { q = '', unread = false, label = '', page = 1 } = {}) {
+  const { data } = await api.get(`${base(portal)}/`, {
+    params: { q: q || undefined, unread: unread || undefined, label: label || undefined, page },
+  })
   return data
 }
 
@@ -98,5 +100,29 @@ export async function getShareableCvs() {
 
 export async function getShareableJobs() {
   const { data } = await api.get(`${base('employer')}/shareable-jobs/`)
+  return data
+}
+
+export async function getConversationLabels(portal) {
+  const { data } = await api.get(`${base(portal)}/labels/`)
+  return data
+}
+
+export async function createConversationLabel(portal, payload) {
+  const { data } = await api.post(`${base(portal)}/labels/`, payload)
+  return data
+}
+
+export async function updateConversationLabel(portal, labelId, payload) {
+  const { data } = await api.patch(`${base(portal)}/labels/${labelId}/`, payload)
+  return data
+}
+
+export async function deleteConversationLabel(portal, labelId) {
+  await api.delete(`${base(portal)}/labels/${labelId}/`)
+}
+
+export async function setConversationLabels(portal, publicId, labelIds) {
+  const { data } = await api.put(`${base(portal)}/${publicId}/labels/`, { labels: labelIds })
   return data
 }

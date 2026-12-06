@@ -115,3 +115,9 @@ def interview_round_actions(
         'invite_reviewers': open_application and organizer and live,
         'proxy_review': open_application and organizer and accepted and ended,
     }
+
+
+# Nhãn hội thoại: riêng từng tài khoản, bảng màu cố định để giao diện tự dựng màu.
+LABEL_COLORS = ('gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink')
+MAX_LABELS_PER_USER = 20
+MAX_LABEL_NAME_CHARS = 30

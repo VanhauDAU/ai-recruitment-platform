@@ -47,6 +47,7 @@ from .interviews import (
     schedule_interviews_for_applications,
     update_interview_details,
 )
+from .labels import create_label, owned_label, set_conversation_labels, update_label
 from .messages import send_message
 from .notifications import interview_ics, send_interview_calendar
 from .policy import attachment_max_bytes, connect_enabled
@@ -55,6 +56,7 @@ from .presenters import (
     present_calendar_interview,
     present_candidate_interview,
     present_conversation,
+    present_label,
     present_message,
 )
 from .privacy import erase_user_messages, typing_target
@@ -85,6 +87,10 @@ __all__ = [
     'release_departed_member',
     'attachment_max_bytes',
     'cancel_interview',
+    'create_label',
+    'owned_label',
+    'set_conversation_labels',
+    'update_label',
     'clear_conversation',
     'candidate_limit_remaining',
     'connect_enabled',
@@ -97,6 +103,7 @@ __all__ = [
     'present_calendar_interview',
     'present_candidate_interview',
     'present_conversation',
+    'present_label',
     'present_message',
     'propose_interview',
     'react_to_message',

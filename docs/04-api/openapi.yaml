@@ -9732,6 +9732,11 @@ paths:
       summary: Danh sách hội thoại ProCV Connect, mới nhất trước
       parameters:
       - in: query
+        name: label
+        schema:
+          type: string
+          maxLength: 50
+      - in: query
         name: page
         schema:
           type: integer
@@ -9869,6 +9874,48 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/candidate/conversations/{public_id}/labels/:
+    put:
+      operationId: candidate_conversations_labels_update
+      summary: Đặt lại nhãn của tôi cho một hội thoại
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConversationLabelsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConversationLabelsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConversationLabelsRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    public_id:
+                      type: string
+                    name:
+                      type: string
+                    color:
+                      type: string
+          description: ''
   /api/candidate/conversations/{public_id}/messages/:
     get:
       operationId: candidate_conversations_messages_retrieve
@@ -10082,6 +10129,118 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/candidate/conversations/labels/:
+    get:
+      operationId: candidate_conversations_labels_retrieve
+      summary: Nhãn hội thoại của tôi
+      tags:
+      - messaging
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    public_id:
+                      type: string
+                    name:
+                      type: string
+                    color:
+                      type: string
+          description: ''
+    post:
+      operationId: candidate_conversations_labels_create
+      summary: Tạo nhãn hội thoại
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LabelRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LabelRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LabelRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  public_id:
+                    type: string
+                  name:
+                    type: string
+                  color:
+                    type: string
+          description: ''
+  /api/candidate/conversations/labels/{label_id}/:
+    patch:
+      operationId: candidate_conversations_labels_partial_update
+      summary: Đổi tên hoặc màu nhãn
+      parameters:
+      - in: path
+        name: label_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLabelRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedLabelRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedLabelRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  public_id:
+                    type: string
+                  name:
+                    type: string
+                  color:
+                    type: string
+          description: ''
+    delete:
+      operationId: candidate_conversations_labels_destroy
+      summary: Xóa nhãn (gỡ khỏi mọi hội thoại)
+      parameters:
+      - in: path
+        name: label_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/candidate/conversations/shareable-cvs/:
     get:
       operationId: candidate_conversations_shareable_cvs_retrieve
@@ -12690,6 +12849,119 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/employer/applications/interview-report/export/:
+    post:
+      operationId: employer_applications_interview_report_export_create
+      summary: Xuất báo cáo tổng hợp phỏng vấn & đánh giá ứng viên ra Excel 3 trang
+        tính
+      tags:
+      - applications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InterviewReportExportRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InterviewReportExportRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InterviewReportExportRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/employer/applications/interview-report/export-pdf/:
+    post:
+      operationId: employer_applications_interview_report_export_pdf_create
+      summary: Xếp hàng tạo PDF A4 báo cáo phỏng vấn & đánh giá ứng viên
+      tags:
+      - applications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InterviewReportExportRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InterviewReportExportRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InterviewReportExportRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/employer/applications/interview-report/export-pdf/{token}/:
+    get:
+      operationId: employer_applications_interview_report_export_pdf_retrieve
+      summary: Trạng thái tệp PDF báo cáo phỏng vấn; ?download=1 tải tệp khi đã sẵn
+        sàng
+      parameters:
+      - in: query
+        name: download
+        schema:
+          type: boolean
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - applications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/employer/applications/interview-report/preview/:
+    post:
+      operationId: employer_applications_interview_report_preview_create
+      summary: Xem trước số lượng ứng viên, vòng phỏng vấn và phiếu đánh giá sẽ xuất
+        báo cáo
+      tags:
+      - applications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InterviewReportExportRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InterviewReportExportRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InterviewReportExportRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InterviewReportPreview'
+          description: ''
   /api/employer/applications/summary/:
     get:
       operationId: employer_applications_summary_retrieve
@@ -15107,6 +15379,11 @@ paths:
       summary: Danh sách hội thoại ProCV Connect, mới nhất trước
       parameters:
       - in: query
+        name: label
+        schema:
+          type: string
+          maxLength: 50
+      - in: query
         name: page
         schema:
           type: integer
@@ -15277,6 +15554,48 @@ paths:
               schema:
                 type: object
                 additionalProperties: {}
+          description: ''
+  /api/employer/conversations/{public_id}/labels/:
+    put:
+      operationId: employer_conversations_labels_update
+      summary: Đặt lại nhãn của tôi cho một hội thoại
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConversationLabelsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConversationLabelsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConversationLabelsRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    public_id:
+                      type: string
+                    name:
+                      type: string
+                    color:
+                      type: string
           description: ''
   /api/employer/conversations/{public_id}/messages/:
     get:
@@ -15568,6 +15887,118 @@ paths:
             schema:
               $ref: '#/components/schemas/ReadRequest'
         required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/employer/conversations/labels/:
+    get:
+      operationId: employer_conversations_labels_retrieve
+      summary: Nhãn hội thoại của tôi
+      tags:
+      - messaging
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    public_id:
+                      type: string
+                    name:
+                      type: string
+                    color:
+                      type: string
+          description: ''
+    post:
+      operationId: employer_conversations_labels_create
+      summary: Tạo nhãn hội thoại
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LabelRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LabelRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LabelRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  public_id:
+                    type: string
+                  name:
+                    type: string
+                  color:
+                    type: string
+          description: ''
+  /api/employer/conversations/labels/{label_id}/:
+    patch:
+      operationId: employer_conversations_labels_partial_update
+      summary: Đổi tên hoặc màu nhãn
+      parameters:
+      - in: path
+        name: label_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLabelRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedLabelRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedLabelRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  public_id:
+                    type: string
+                  name:
+                    type: string
+                  color:
+                    type: string
+          description: ''
+    delete:
+      operationId: employer_conversations_labels_destroy
+      summary: Xóa nhãn (gỡ khỏi mọi hội thoại)
+      parameters:
+      - in: path
+        name: label_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
       security:
       - jwtAuth: []
       responses:
@@ -18749,6 +19180,17 @@ paths:
       operationId: public_knowledgebase_articles_list
       parameters:
       - in: query
+        name: audience
+        schema:
+          enum:
+          - candidate
+          - employer
+          type: string
+          minLength: 1
+        description: |-
+          * `candidate` - Ứng viên
+          * `employer` - Nhà tuyển dụng
+      - in: query
         name: category
         schema:
           type: string
@@ -20901,6 +21343,8 @@ components:
         description:
           type: string
           maxLength: 300
+        audience:
+          $ref: '#/components/schemas/AudienceEnum'
         order:
           type: integer
           maximum: 2147483647
@@ -27470,6 +27914,14 @@ components:
       - source_reference
       - title
       - type
+    AudienceEnum:
+      enum:
+      - candidate
+      - employer
+      type: string
+      description: |-
+        * `candidate` - Ứng viên
+        * `employer` - Nhà tuyển dụng
     AuditEvent:
       type: object
       properties:
@@ -29037,6 +29489,8 @@ components:
         description:
           type: string
           maxLength: 300
+        audience:
+          $ref: '#/components/schemas/AudienceEnum'
         order:
           type: integer
           minimum: 0
@@ -29121,6 +29575,28 @@ components:
           format: binary
       required:
       - file
+    ColorEnum:
+      enum:
+      - gray
+      - red
+      - orange
+      - yellow
+      - green
+      - teal
+      - blue
+      - purple
+      - pink
+      type: string
+      description: |-
+        * `gray` - gray
+        * `red` - red
+        * `orange` - orange
+        * `yellow` - yellow
+        * `green` - green
+        * `teal` - teal
+        * `blue` - blue
+        * `purple` - purple
+        * `pink` - pink
     Company:
       type: object
       description: |-
@@ -30355,6 +30831,18 @@ components:
         * `ai` - AI soạn
         * `template` - Mẫu có sẵn
         * `manual` - Tự soạn
+    ConversationLabelsRequest:
+      type: object
+      properties:
+        labels:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 50
+          maxItems: 20
+      required:
+      - labels
     CoordinatePrecisionEnum:
       enum:
       - exact
@@ -32137,6 +32625,14 @@ components:
         * `completed` - Đã xử lý
         * `rejected` - Từ chối
         * `cancelled` - Đã hủy
+    DateFieldEnum:
+      enum:
+      - interview
+      - applied
+      type: string
+      description: |-
+        * `interview` - interview
+        * `applied` - applied
     DeadlineRequest:
       type: object
       properties:
@@ -35170,6 +35666,86 @@ components:
         * `onsite` - Onsite
         * `online` - Online
         * `phone` - Phone
+    InterviewReportExportRequest:
+      type: object
+      properties:
+        public_ids:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 50
+          maxItems: 100
+        job:
+          type: string
+          default: ''
+        campaign:
+          type: string
+          default: ''
+        status:
+          type: string
+          default: ''
+        scope:
+          type: string
+          default: ''
+        q:
+          type: string
+          default: ''
+        candidate:
+          type: string
+          default: ''
+        interview:
+          type: string
+          default: ''
+        min_score:
+          type: string
+          default: ''
+        date_from:
+          type: string
+          format: date
+          nullable: true
+        date_to:
+          type: string
+          format: date
+          nullable: true
+        date_field:
+          allOf:
+          - $ref: '#/components/schemas/DateFieldEnum'
+          default: interview
+        ordering:
+          type: string
+          default: newest
+        only_with_activity:
+          type: boolean
+          default: false
+        include_cancelled_rounds:
+          type: boolean
+          default: true
+        include_private_notes:
+          type: boolean
+          default: true
+    InterviewReportPreview:
+      type: object
+      properties:
+        applications_count:
+          type: integer
+        total_matched:
+          type: integer
+        interviews_count:
+          type: integer
+        reviews_count:
+          type: integer
+        truncated:
+          type: boolean
+        limit:
+          type: integer
+      required:
+      - applications_count
+      - interviews_count
+      - limit
+      - reviews_count
+      - total_matched
+      - truncated
     InterviewRespondActionEnum:
       enum:
       - accept
@@ -37013,6 +37589,19 @@ components:
       description: |-
         * `FAQ` - Câu hỏi thường gặp
         * `GUIDE` - Hướng dẫn
+    LabelRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 30
+        color:
+          allOf:
+          - $ref: '#/components/schemas/ColorEnum'
+          default: gray
+      required:
+      - name
     Language:
       type: object
       properties:
@@ -39613,6 +40202,8 @@ components:
         description:
           type: string
           maxLength: 300
+        audience:
+          $ref: '#/components/schemas/AudienceEnum'
         order:
           type: integer
           minimum: 0
@@ -40110,6 +40701,17 @@ components:
           $ref: '#/components/schemas/JobCategoryStatusEnum'
         logo_url:
           type: string
+    PatchedLabelRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 30
+        color:
+          allOf:
+          - $ref: '#/components/schemas/ColorEnum'
+          default: gray
     PatchedManagedAccountUpdateRequest:
       type: object
       properties:
@@ -40672,6 +41274,8 @@ components:
           type: string
           maxLength: 160
           pattern: ^[-a-zA-Z0-9_]+$
+        audience:
+          $ref: '#/components/schemas/AudienceEnum'
       required:
       - name
       - public_id
@@ -40838,6 +41442,8 @@ components:
         description:
           type: string
           maxLength: 300
+        audience:
+          $ref: '#/components/schemas/AudienceEnum'
         order:
           type: integer
           maximum: 2147483647

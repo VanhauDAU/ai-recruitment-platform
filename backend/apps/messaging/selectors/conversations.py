@@ -9,7 +9,7 @@ from apps.employers.models import RecruiterProfile, recruiter_company_ids
 from apps.jobs.models import Job
 
 from ..domain import Role
-from ..models import Conversation, Message
+from ..models import Conversation, ConversationLabel, Message
 
 MESSAGE_PAGE_MAX = 50
 
@@ -20,8 +20,8 @@ def _owned(role, user):
     return Q(job__posted_by=user, company_id__in=recruiter_company_ids(user))
 
 
-def _base():
-    return (
+def _base(user=None):
+    queryset = (
         Conversation.objects.select_related(
             'job__company', 'job__posted_by__recruiter_profile', 'company', 'candidate'
         )
@@ -36,11 +36,22 @@ def _base():
             )
         )
     )
+    if user is None:
+        return queryset
+    return queryset.prefetch_related(
+        Prefetch(
+            'labels', queryset=ConversationLabel.objects.filter(owner=user), to_attr='my_labels'
+        )
+    )
 
 
-def conversations_for(user, role, *, query='', unread=False):
+def labels_for(user):
+    return ConversationLabel.objects.filter(owner=user)
+
+
+def conversations_for(user, role, *, query='', unread=False, label=''):
     cleared = 'candidate_cleared_seq' if role == Role.CANDIDATE else 'recruiter_cleared_seq'
-    queryset = _base().filter(
+    queryset = _base(user).filter(
         _owned(role, user), last_message_at__isnull=False, last_seq__gt=F(cleared)
     )
     query = (query or '').strip()
@@ -53,12 +64,16 @@ def conversations_for(user, role, *, query='', unread=False):
         queryset = queryset.filter(Q(job__title__icontains=query) | other)
     if unread:
         queryset = queryset.filter(**{_unread_field(role): 0})
+    if label:
+        queryset = queryset.filter(labels__owner=user, labels__public_id=label)
     return queryset.order_by(F('last_message_at').desc(nulls_last=True), '-created_at')
 
 
 def conversation_for(user, role, public_id, *, for_update=False):
     """Hội thoại của đúng người gọi, hoặc None (không lộ hội thoại của người khác)."""
-    queryset = _base() if not for_update else Conversation.objects.select_for_update(of=('self',))
+    queryset = (
+        _base(user) if not for_update else Conversation.objects.select_for_update(of=('self',))
+    )
     return queryset.filter(_owned(role, user), public_id=public_id).first()
 
 

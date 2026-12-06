@@ -1,7 +1,7 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { connectPath, conversationKeys, getConversations, messagePreview } from '@/entities/messaging/conversation'
+import { connectPath, conversationKeys, getConversations, LabelChips, messagePreview, useConversationLabels } from '@/entities/messaging/conversation'
 import { useRealtimeOpen } from '@/shared/api/use-realtime'
 import { m } from '@/shared/config/i18n'
 import useDebouncedValue from '@/shared/hooks/use-debounced-value'
@@ -9,6 +9,7 @@ import { useIntersection } from '@/shared/hooks/use-intersection'
 import { Avatar, Button, SearchInput, SkeletonText, Tabs } from '@/shared/ui/core'
 import { formatConversationTime } from '../lib/conversation-time'
 import ConversationMenu from './ConversationMenu'
+import LabelFilter from './LabelFilter'
 
 const FALLBACK_POLL_MS = 60_000
 
@@ -29,6 +30,7 @@ function ConversationRow({ portal, conversation, active }) {
             <time className="pc-conv__time">{formatConversationTime(conversation.last_message_at || conversation.created_at)}</time>
           </span>
           <span className="pc-conv__job">{job.title}</span>
+          <LabelChips labels={conversation.labels} className="pc-conv__labels" />
           <span className="pc-conv__line">
             <span className="pc-conv__preview">
               {conversation.last_message ? messagePreview(conversation.last_message, { myRole: conversation.my_role }) : m.connect_list_no_message()}
@@ -46,13 +48,16 @@ export default function ConversationList({ portal, activeId, emptyHint, extra })
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
   const unread = filter === 'unread'
+  const [labelFilter, setLabelFilter] = useState('')
+  const { data: labels } = useConversationLabels(portal)
+  const label = labels?.some((item) => item.public_id === labelFilter) ? labelFilter : ''
   const q = useDebouncedValue(search.trim(), 350)
   const live = useRealtimeOpen()
   const scrollRef = useRef(null)
   const sentinelRef = useRef(null)
   const query = useInfiniteQuery({
-    queryKey: conversationKeys.list(portal, q, unread),
-    queryFn: ({ pageParam }) => getConversations(portal, { q, unread, page: pageParam }),
+    queryKey: conversationKeys.list(portal, q, unread, label),
+    queryFn: ({ pageParam }) => getConversations(portal, { q, unread, label, page: pageParam }),
     initialPageParam: 1,
     getNextPageParam: (last, pages) => (last?.next ? pages.length + 1 : undefined),
     refetchInterval: live ? false : FALLBACK_POLL_MS,
@@ -76,16 +81,19 @@ export default function ConversationList({ portal, activeId, emptyHint, extra })
           placeholder={portal === 'employer' ? m.connect_list_search_employer() : m.connect_list_search_candidate()}
           aria-label={m.connect_list_search_label()}
         />
-        <Tabs
-          variant="pill"
-          value={filter}
-          onChange={setFilter}
-          ariaLabel={m.connect_list_filter_label()}
-          items={[
-            { value: 'all', label: m.connect_list_filter_all() },
-            { value: 'unread', label: m.connect_list_filter_unread() },
-          ]}
-        />
+        <div className="pc-list__filters">
+          <Tabs
+            variant="pill"
+            value={filter}
+            onChange={setFilter}
+            ariaLabel={m.connect_list_filter_label()}
+            items={[
+              { value: 'all', label: m.connect_list_filter_all() },
+              { value: 'unread', label: m.connect_list_filter_unread() },
+            ]}
+          />
+          <LabelFilter portal={portal} value={label} onChange={setLabelFilter} />
+        </div>
       </div>
       <div ref={scrollRef} className="pc-list__scroll">
         {query.isPending && [0, 1, 2, 3, 4].map((key) => <SkeletonText key={key} avatar className="pc-list__skeleton" />)}
@@ -96,7 +104,7 @@ export default function ConversationList({ portal, activeId, emptyHint, extra })
           </div>
         )}
         {query.isSuccess && conversations.length === 0 && (
-          <p className="pc-note">{q ? m.connect_list_no_match() : unread ? m.connect_list_no_unread() : (emptyHint || m.connect_list_empty())}</p>
+          <p className="pc-note">{q || label ? m.connect_list_no_match() : unread ? m.connect_list_no_unread() : (emptyHint || m.connect_list_empty())}</p>
         )}
         {conversations.length > 0 && (
           <ul className="pc-list__items">

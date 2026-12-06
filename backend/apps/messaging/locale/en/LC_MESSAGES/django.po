@@ -304,6 +304,15 @@ msgstr "This interview cannot be cancelled."
 msgid "Lịch hẹn này không còn sửa được."
 msgstr "This interview can no longer be edited."
 
+msgid "Nhãn không tồn tại."
+msgstr "Label not found."
+
+msgid "Bạn đã có nhãn với tên này."
+msgstr "You already have a label with this name."
+
+msgid "Tối đa %(count)s nhãn."
+msgstr "At most %(count)s labels."
+
 msgid "Cuộc trò chuyện hiện không nhận tin nhắn."
 msgstr "This conversation is not accepting messages right now."
 
