@@ -29,8 +29,10 @@ function ConversationRow({ portal, conversation, active }) {
             <span className="pc-conv__name">{name}</span>
             <time className="pc-conv__time">{formatConversationTime(conversation.last_message_at || conversation.created_at)}</time>
           </span>
-          <span className="pc-conv__job">{job.title}</span>
-          <LabelChips labels={conversation.labels} className="pc-conv__labels" />
+          <span className="pc-conv__line">
+            <span className="pc-conv__job">{job.title}</span>
+            <LabelChips labels={conversation.labels} max={1} className="pc-conv__labels" />
+          </span>
           <span className="pc-conv__line">
             <span className="pc-conv__preview">
               {conversation.last_message ? messagePreview(conversation.last_message, { myRole: conversation.my_role }) : m.connect_list_no_message()}

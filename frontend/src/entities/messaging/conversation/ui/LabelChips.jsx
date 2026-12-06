@@ -12,16 +12,20 @@ export function LabelIcon({ color, className = '' }) {
   )
 }
 
-export default function LabelChips({ labels, className = '' }) {
+/** Chip nhãn; ``max`` giới hạn số chip hiện, phần còn lại gom thành "+N" (tên đầy đủ ở title). */
+export default function LabelChips({ labels, max, className = '' }) {
   if (!labels?.length) return null
+  const shown = max ? labels.slice(0, max) : labels
+  const rest = labels.slice(shown.length)
   return (
-    <span className={`pc-labels ${className}`}>
-      {labels.map((label) => (
+    <span className={`pc-labels ${className}`} title={labels.map((label) => label.name).join(', ')}>
+      {shown.map((label) => (
         <span key={label.public_id} className={`pc-label pc-label--${label.color}`}>
           <LabelIcon color={label.color} />
-          {label.name}
+          <span className="pc-label__name">{label.name}</span>
         </span>
       ))}
+      {rest.length > 0 && <span className="pc-label pc-label--gray">+{rest.length}</span>}
     </span>
   )
 }

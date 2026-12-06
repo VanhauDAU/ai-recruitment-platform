@@ -341,7 +341,9 @@ a.connect-page__home:focus-visible { outline: 2px solid var(--ds-brand); outline
 .pc-label--blue { --pc-label: #2563eb; }
 .pc-label--purple { --pc-label: #9333ea; }
 .pc-label--pink { --pc-label: #db2777; }
-.pc-conv__labels { margin-top: 2px; }
+.pc-conv__line .pc-conv__job { min-width: 0; flex: 1; }
+.pc-conv__labels { flex: none; flex-wrap: nowrap; max-width: 50%; }
+.pc-conv__labels .pc-label { max-width: 100px; }
 .pc-list__filters { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; }
 .pc-list__label-filter { width: auto; min-width: 0; max-width: 150px; }
 .pc-thread-head__line { display: flex; min-width: 0; align-items: center; gap: 8px; }
@@ -359,3 +361,4 @@ a.connect-page__home:focus-visible { outline: 2px solid var(--ds-brand); outline
 .pc-label-swatch[aria-checked='true'] { border-color: var(--ds-line-strong); background: var(--ds-subtle); }
 .pc-label-swatch:focus-visible { outline: 2px solid var(--ds-brand); outline-offset: 2px; }
 .pc-thread-head__line .pc-thread-head__name { min-width: 0; }
+.pc-label__name { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }

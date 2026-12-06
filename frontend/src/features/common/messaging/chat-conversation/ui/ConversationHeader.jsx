@@ -14,7 +14,7 @@ export default function ConversationHeader({ conversation, onBack, extra, counte
       <div className="pc-thread-head__text">
         <span className="pc-thread-head__line">
           <strong className="pc-thread-head__name">{name}</strong>
-          <LabelChips labels={conversation.labels} className="pc-thread-head__labels" />
+          <LabelChips labels={conversation.labels} max={2} className="pc-thread-head__labels" />
         </span>
         <span className="pc-thread-head__job">{job.title}</span>
       </div>
