@@ -65,6 +65,10 @@ def _application(application, role, visible_status):
     return {'public_id': application.public_id, 'status': status, 'status_label': label}
 
 
+def present_label(label):
+    return {'public_id': label.public_id, 'name': label.name, 'color': label.color}
+
+
 def present_conversation(
     conversation, role, *, application=None, visible_status=None, lock='', limit_remaining=None
 ):
@@ -93,6 +97,7 @@ def present_conversation(
     return {
         'public_id': conversation.public_id,
         'my_role': str(role),
+        'labels': [present_label(label) for label in getattr(conversation, 'my_labels', ())],
         'job': job_card(job),
         'company': {
             'public_id': company.public_id,

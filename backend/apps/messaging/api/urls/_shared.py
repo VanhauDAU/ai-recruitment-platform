@@ -14,6 +14,11 @@ from ..views.conversations import (
     ConversationReadView,
     ConversationUnreadCountView,
 )
+from ..views.labels import (
+    ConversationLabelDetailView,
+    ConversationLabelListCreateView,
+    ConversationLabelsView,
+)
 
 
 def conversation_routes(portal, role, permission):
@@ -30,6 +35,21 @@ def conversation_routes(portal, role, permission):
             'conversations/unread-count/',
             view(ConversationUnreadCountView),
             name=f'{portal}-conversation-unread-count',
+        ),
+        path(
+            'conversations/labels/',
+            view(ConversationLabelListCreateView),
+            name=f'{portal}-conversation-label-list',
+        ),
+        path(
+            'conversations/labels/<str:label_id>/',
+            view(ConversationLabelDetailView),
+            name=f'{portal}-conversation-label-detail',
+        ),
+        path(
+            'conversations/<str:public_id>/labels/',
+            view(ConversationLabelsView),
+            name=f'{portal}-conversation-labels',
         ),
         path(
             'conversations/<str:public_id>/',

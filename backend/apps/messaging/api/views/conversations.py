@@ -128,6 +128,7 @@ class ConversationListCreateView(PortalView):
                 self.role,
                 query=query.validated_data.get('q', ''),
                 unread=query.validated_data['unread'],
+                label=query.validated_data.get('label', ''),
             ),
             request,
             view=self,
