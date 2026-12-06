@@ -304,6 +304,15 @@ msgstr "This interview cannot be cancelled."
 msgid "Lịch hẹn này không còn sửa được."
 msgstr "This interview can no longer be edited."
 
+msgid "Nhãn không tồn tại."
+msgstr "Label not found."
+
+msgid "Bạn đã có nhãn với tên này."
+msgstr "You already have a label with this name."
+
+msgid "Tối đa %(count)s nhãn."
+msgstr "At most %(count)s labels."
+
 msgid "Cuộc trò chuyện hiện không nhận tin nhắn."
 msgstr "This conversation is not accepting messages right now."
 
@@ -327,6 +336,9 @@ msgstr "You have sent the allowed number of messages. Please wait for the employ
 
 msgid "Hãy nhập nội dung tin nhắn."
 msgstr "Enter a message."
+
+msgid "Tin nhắn trả lời không tồn tại."
+msgstr "The message being replied to does not exist."
 
 msgid "Chỉ gửi được tin đang tuyển của công ty bạn."
 msgstr "Only your company's open jobs can be shared."
@@ -387,6 +399,9 @@ msgstr "Interview cancelled for %(job)s"
 
 msgid "Lịch phỏng vấn vị trí %(job)s"
 msgstr "Interview for %(job)s"
+
+msgid "Chỉ ghim tối đa %(max)s tin nhắn trong mỗi cuộc trò chuyện."
+msgstr "You can pin at most %(max)s messages per conversation."
 
 msgid "Đã nộp hồ sơ"
 msgstr "Application submitted"

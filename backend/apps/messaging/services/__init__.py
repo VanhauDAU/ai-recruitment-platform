@@ -47,15 +47,22 @@ from .interviews import (
     schedule_interviews_for_applications,
     update_interview_details,
 )
+from .labels import create_label, owned_label, set_conversation_labels, update_label
 from .messages import send_message
 from .notifications import interview_ics, send_interview_calendar
+from .pins import pin_message
 from .policy import attachment_max_bytes, connect_enabled
 from .presenters import (
+    counterpart_presence,
+    counterpart_user_id,
     job_card,
     present_calendar_interview,
     present_candidate_interview,
     present_conversation,
+    present_label,
+    present_media_items,
     present_message,
+    present_pinned_message,
 )
 from .privacy import erase_user_messages, typing_target
 from .reactions import react_to_message
@@ -85,19 +92,29 @@ __all__ = [
     'release_departed_member',
     'attachment_max_bytes',
     'cancel_interview',
+    'create_label',
+    'owned_label',
+    'set_conversation_labels',
+    'update_label',
     'clear_conversation',
     'candidate_limit_remaining',
     'connect_enabled',
+    'counterpart_presence',
+    'counterpart_user_id',
     'erase_user_messages',
     'interview_ics',
     'job_card',
     'lock_reason',
     'mark_read',
     'open_message_file',
+    'pin_message',
     'present_calendar_interview',
     'present_candidate_interview',
     'present_conversation',
+    'present_label',
+    'present_media_items',
     'present_message',
+    'present_pinned_message',
     'propose_interview',
     'react_to_message',
     'recall_message',

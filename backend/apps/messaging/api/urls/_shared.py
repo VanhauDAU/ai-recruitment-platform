@@ -7,12 +7,20 @@ from ..views.conversations import (
     ConversationClearView,
     ConversationDetailView,
     ConversationListCreateView,
+    ConversationMediaListView,
     ConversationMessageFileView,
     ConversationMessageListCreateView,
+    ConversationMessagePinView,
     ConversationMessageReactionView,
     ConversationMessageRecallView,
+    ConversationPresenceView,
     ConversationReadView,
     ConversationUnreadCountView,
+)
+from ..views.labels import (
+    ConversationLabelDetailView,
+    ConversationLabelListCreateView,
+    ConversationLabelsView,
 )
 
 
@@ -30,6 +38,26 @@ def conversation_routes(portal, role, permission):
             'conversations/unread-count/',
             view(ConversationUnreadCountView),
             name=f'{portal}-conversation-unread-count',
+        ),
+        path(
+            'conversations/labels/',
+            view(ConversationLabelListCreateView),
+            name=f'{portal}-conversation-label-list',
+        ),
+        path(
+            'conversations/labels/<str:label_id>/',
+            view(ConversationLabelDetailView),
+            name=f'{portal}-conversation-label-detail',
+        ),
+        path(
+            'conversations/<str:public_id>/labels/',
+            view(ConversationLabelsView),
+            name=f'{portal}-conversation-labels',
+        ),
+        path(
+            'conversations/presence/',
+            view(ConversationPresenceView),
+            name=f'{portal}-conversation-presence',
         ),
         path(
             'conversations/<str:public_id>/',
@@ -70,5 +98,15 @@ def conversation_routes(portal, role, permission):
             'conversations/<str:public_id>/messages/<str:message_id>/recall/',
             view(ConversationMessageRecallView),
             name=f'{portal}-conversation-message-recall',
+        ),
+        path(
+            'conversations/<str:public_id>/messages/<str:message_id>/pin/',
+            view(ConversationMessagePinView),
+            name=f'{portal}-conversation-message-pin',
+        ),
+        path(
+            'conversations/<str:public_id>/media/',
+            view(ConversationMediaListView),
+            name=f'{portal}-conversation-media',
         ),
     ]

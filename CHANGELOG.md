@@ -8,6 +8,23 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-06
 
+#### Added — Gắn nhãn và lọc theo nhãn trong ProCV Connect
+
+- Model `ConversationLabel` (migration `messaging.0015`): mỗi tài khoản tự đặt tối đa 20 nhãn (tên ≤ 30 ký tự, không trùng không phân biệt hoa thường, 9 màu cố định); phía bên kia không thấy nhãn của mình. Bàn giao tin thì nhãn ở lại với người đặt.
+- API dùng chung hai cổng: `GET/POST conversations/labels/`, `PATCH/DELETE conversations/labels/<id>/`, `PUT conversations/<id>/labels/` (đặt lại toàn bộ nhãn của mình trên hội thoại); danh sách hội thoại nhận `?label=<id>` và trả `labels` (prefetch một truy vấn, không N+1). OpenAPI và catalog en đã cập nhật.
+- Giao diện: mục "Gắn nhãn" trong menu mỗi hội thoại mở hộp thoại chọn nhãn, tạo nhãn mới kèm màu và xóa nhãn; icon thẻ nhãn tô theo màu (SVG, ở chip, bộ lọc, ô chọn màu); chip nhãn gọn bên phải dòng tên tin ở danh sách (1 chip + "+N") và cạnh tên trong header; ô "Lọc theo nhãn" cạnh tab Tất cả/Chưa đọc (ẩn khi chưa có nhãn). CSS đặt trong `connect.css` (tải lười), CSS/JS khởi tạo không đổi.
+- Test: pytest `test_labels.py` (gắn/lọc, riêng tư giữa hai phía, trùng tên, giới hạn, hội thoại của người khác), vitest `LabelsDialog`, E2E `connect-labels.spec.js`.
+
+#### Added — Trả lời & ghim tin nhắn, tab Ảnh/Tệp/Link, trạng thái hoạt động và tối ưu hiệu năng ProCV Connect
+
+- **Trả lời tin nhắn (`reply_to`) và menu chuột phải**: hỗ trợ trả lời tin nhắn văn bản hoặc tệp/ảnh (`messaging.0016_message_reply_to_and_pin`), tự ẩn nội dung trích dẫn khi tin gốc thu hồi/xóa; menu chuột phải (`@base-ui/react/context-menu`) và nút thao tác `⋯` trên màn cảm ứng cho **Trả lời**, **Sao chép**, **Ghim / Bỏ ghim**, **Thu hồi**; bấm trích dẫn để cuộn mượt và highlight tin gốc.
+- **Ghim tin nhắn trong hội thoại (`POST .../messages/<id>/pin/`)**: ghim tối đa 5 tin mỗi cuộc trò chuyện, đồng bộ realtime qua socket, tự gỡ ghim khi tin bị thu hồi/xóa; thanh ghim 1 dòng gọn nhẹ dưới header hỗ trợ nhảy tới tin gốc và xem danh sách khi có nhiều tin ghim.
+- **Cột phải gọn hơn & tab Ảnh / Tệp / Link (`GET .../conversations/<id>/media/`)**: gom thẻ **Hồ sơ ứng tuyển** của NTD thành thẻ tóm tắt 2 nút song song, giới hạn chiều cao danh sách **Tin tuyển dụng đã ứng tuyển** của ứng viên khi đang mở hội thoại, và bổ sung 3 tab tải lười **Ảnh** (lưới 3 cột + `Lightbox`), **Tệp** (tệp đính kèm & CV tải nhanh), **Link** (tách tự động từ tin nhắn).
+- **Trạng thái hoạt động (Presence) & tối ưu tải tệp, giảm độ trễ**:
+  - Theo dõi trạng thái hoạt động qua Redis (`presence.py`, lease `65s` an toàn nhiều tab, `0` ghi DB); phía Công ty trong hội thoại tính theo đúng NTD đang phụ trách tin (`job.posted_by` còn `recruiter_on_duty`) để tránh báo online ảo và tự chuyển theo khi bàn giao tin; thêm endpoint nhẹ `GET .../conversations/presence/`.
+  - Tải ảnh/tệp qua bộ nhớ đệm LRU + gộp request trùng (`message-file-cache.js`), lazy-load theo vùng nhìn (`IntersectionObserver`), `decoding="async"`, kèm `ETag` + `304 Not Modified` phía backend cho tệp/ảnh bất biến.
+  - Xóa thác nước tuần tự khi mở hội thoại bằng `placeholderData` từ cache danh sách, prefetch khi rê chuột/focus dòng hội thoại và bọc `React.memo` cho từng dòng `MessageItem`.
+
 #### Added — Video giới thiệu ProCV cuối trang Việc làm (`/viec-lam`)
 
 - Khối `JobListIntroVideo` dưới danh sách kết quả: nền tối thương hiệu, cột chữ (tiêu đề, mô tả, 3 điểm nổi bật) + video 16:9; xếp dọc trên mobile, 2 cột từ `md`.

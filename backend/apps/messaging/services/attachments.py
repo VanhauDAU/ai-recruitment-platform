@@ -72,14 +72,20 @@ def store_attachment(upload, conversation_public_id):
     }
 
 
-def send_attachment(user, role, public_id, *, client_id, upload):
+def send_attachment(user, role, public_id, *, client_id, upload, reply_to=''):
     fields = store_attachment(upload, public_id)
     kind = (
         Message.Kind.IMAGE if fields['attachment_type'].startswith('image/') else Message.Kind.FILE
     )
     try:
         message, created = send_message(
-            user, role, public_id, client_id=client_id, kind=kind, file_fields=fields
+            user,
+            role,
+            public_id,
+            client_id=client_id,
+            kind=kind,
+            reply_to=reply_to,
+            file_fields=fields,
         )
     except Exception:
         private_media_storage().delete(fields['attachment_key'])

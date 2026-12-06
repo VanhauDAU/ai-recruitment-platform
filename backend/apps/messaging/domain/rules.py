@@ -1,5 +1,6 @@
 """Hằng số và hàm thuần của ProCV Connect."""
 
+import re
 from datetime import timedelta
 from enum import StrEnum
 
@@ -9,6 +10,23 @@ TYPING_MIN_INTERVAL_SECONDS = 3
 INTERVIEW_ACTIONS = ('accept', 'decline', 'reschedule')
 REACTION_EMOJIS = ('👍', '❤️', '😆', '😮', '😢', '🙏')
 RECALL_WINDOW_SECONDS = 60
+MAX_PINNED_MESSAGES = 5
+MEDIA_TABS = ('images', 'files', 'links')
+
+_URL_PATTERN = re.compile(r'\b((?:https?://|www\.)[^\s<>"\']+)', re.IGNORECASE)
+_TRAILING_PUNCTUATION = re.compile(r'[.,!?;:)\]}\'"…]+$')
+
+
+def extract_urls(text):
+    """Tách danh sách ``(url, href)`` từ nội dung tin nhắn, khớp với ``linkifyParts`` ở frontend."""
+    urls = []
+    for match in _URL_PATTERN.finditer(text or ''):
+        url = _TRAILING_PUNCTUATION.sub('', match.group(0))
+        if not url:
+            continue
+        href = f'https://{url}' if url.lower().startswith('www.') else url
+        urls.append((url, href))
+    return urls
 
 
 class Role(StrEnum):
@@ -115,3 +133,9 @@ def interview_round_actions(
         'invite_reviewers': open_application and organizer and live,
         'proxy_review': open_application and organizer and accepted and ended,
     }
+
+
+# Nhãn hội thoại: riêng từng tài khoản, bảng màu cố định để giao diện tự dựng màu.
+LABEL_COLORS = ('gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink')
+MAX_LABELS_PER_USER = 20
+MAX_LABEL_NAME_CHARS = 30

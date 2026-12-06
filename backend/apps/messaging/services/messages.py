@@ -131,10 +131,29 @@ def _existing(user, client_id):
     if client_id is None:
         return None
     return (
-        Message.objects.select_related('interview__application', 'cv_version')
+        Message.objects.select_related('interview__application', 'cv_version', 'reply_to')
         .filter(sender=user, client_id=client_id)
         .first()
     )
+
+
+def _resolve_reply_to(conversation, role, reply_to_public_id):
+    if not reply_to_public_id:
+        return None
+    target = (
+        Message.objects.filter(
+            conversation=conversation,
+            public_id=reply_to_public_id,
+            seq__gt=conversation.cleared_seq(role),
+            erased_at__isnull=True,
+            recalled_at__isnull=True,
+        )
+        .exclude(kind=Message.Kind.SYSTEM)
+        .first()
+    )
+    if target is None:
+        raise ValidationError({'reply_to': _('Tin nhắn trả lời không tồn tại.')})
+    return target
 
 
 def _job_fields(user, role, job_public_id):
@@ -175,7 +194,17 @@ def _cv_fields(user, role, cv_public_id):
 
 @transaction.atomic
 def send_message(
-    user, role, public_id, *, client_id=None, kind, body='', job='', cv='', file_fields=None
+    user,
+    role,
+    public_id,
+    *,
+    client_id=None,
+    kind,
+    body='',
+    job='',
+    cv='',
+    reply_to='',
+    file_fields=None,
 ):
     """Gửi một tin; trả ``(message, created)``. Gửi lại cùng ``client_id`` trả tin cũ."""
     existing = _existing(user, client_id)
@@ -186,6 +215,7 @@ def send_message(
     if existing is not None:
         return existing, False
     ensure_can_send(conversation, role)
+    reply_target = _resolve_reply_to(conversation, role, reply_to)
     fields = {}
     text = ''
     if kind == Message.Kind.TEXT:
@@ -198,6 +228,8 @@ def send_message(
         fields = dict(file_fields)
     else:
         raise ValidationError({'kind': _('Loại tin nhắn không hợp lệ.')})
+    if reply_target is not None:
+        fields['reply_to'] = reply_target
     message = append_message(
         conversation, sender=user, role=role, kind=kind, body=text, client_id=client_id, **fields
     )

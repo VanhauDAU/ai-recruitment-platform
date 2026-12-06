@@ -134,6 +134,11 @@ class Message(models.Model):
     attachment_type = models.CharField(max_length=120, blank=True)
     attachment_size = models.PositiveIntegerField(default=0)
     client_id = models.UUIDField(null=True, blank=True)
+    reply_to = models.ForeignKey(
+        'self', on_delete=models.SET_NULL, null=True, blank=True, related_name='+'
+    )
+    pinned_at = models.DateTimeField(null=True, blank=True)
+    pinned_by_role = models.CharField(max_length=20, blank=True)
     candidate_reaction = models.CharField(max_length=16, blank=True)
     recruiter_reaction = models.CharField(max_length=16, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

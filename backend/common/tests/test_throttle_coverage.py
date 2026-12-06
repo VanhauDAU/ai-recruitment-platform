@@ -70,6 +70,7 @@ HIGH_RISK_WRITE_SCOPES = {
     'ConversationMessageListCreateView': ('chat_message_send', {'POST'}),
     'ConversationMessageReactionView': ('chat_reaction', {'POST'}),
     'ConversationMessageRecallView': ('chat_recall', {'POST'}),
+    'ConversationMessagePinView': ('chat_pin', {'POST'}),
     'MessageCvExportView': ('application_cv_export', {'POST'}),
     'InterviewCreateView': ('chat_interview', {'POST'}),
     'InterviewRespondView': ('chat_interview', {'POST'}),

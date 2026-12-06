@@ -1,4 +1,4 @@
-import { BanIcon, EllipsisIcon, LockOpenIcon, Trash2Icon } from 'lucide-react'
+import { BanIcon, EllipsisIcon, LockOpenIcon, TagIcon, Trash2Icon } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { connectPath, useConversationOptions } from '@/entities/messaging/conversation'
@@ -7,17 +7,20 @@ import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
 import ConfirmActionModal from '@/shared/ui/confirm-action/ConfirmActionModal'
 import { IconButton, Menu } from '@/shared/ui/core'
+import LabelsDialog from './LabelsDialog'
 
 export default function ConversationMenu({ portal, conversation, active }) {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const [confirm, setConfirm] = useState(null)
+  const [labeling, setLabeling] = useState(false)
   const { clear, block } = useConversationOptions(portal, conversation.public_id)
   const name = conversation.counterpart?.name || ''
   const blocked = Boolean(conversation.blocked_by_me)
   const fail = (error) => toast.error(getApiErrorMessage(error, m.connect_action_failed()))
 
   const items = [
+    { key: 'labels', icon: <TagIcon aria-hidden />, label: m.connect_menu_labels(), onSelect: () => setLabeling(true) },
     blocked
       ? {
         key: 'unblock',
@@ -50,7 +53,7 @@ export default function ConversationMenu({ portal, conversation, active }) {
   }
 
   return (
-    <div className={`pc-conv-item__menu${open || confirm ? ' pc-conv-item__menu--open' : ''}`}>
+    <div className={`pc-conv-item__menu${open || confirm || labeling ? ' pc-conv-item__menu--open' : ''}`}>
       <Menu
         open={open}
         onOpenChange={setOpen}
@@ -68,6 +71,7 @@ export default function ConversationMenu({ portal, conversation, active }) {
         onCancel={() => setConfirm(null)}
         onConfirm={run}
       />
+      {labeling && <LabelsDialog open portal={portal} conversation={conversation} onClose={() => setLabeling(false)} />}
     </div>
   )
 }

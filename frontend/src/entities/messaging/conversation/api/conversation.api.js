@@ -3,8 +3,10 @@ import api from '@/shared/api/client'
 const base = (portal) => `/${portal}/conversations`
 const messagesPath = (portal, publicId) => `${base(portal)}/${publicId}/messages/`
 
-export async function getConversations(portal, { q = '', unread = false, page = 1 } = {}) {
-  const { data } = await api.get(`${base(portal)}/`, { params: { q: q || undefined, unread: unread || undefined, page } })
+export async function getConversations(portal, { q = '', unread = false, label = '', page = 1 } = {}) {
+  const { data } = await api.get(`${base(portal)}/`, {
+    params: { q: q || undefined, unread: unread || undefined, label: label || undefined, page },
+  })
   return data
 }
 
@@ -15,6 +17,12 @@ export async function startConversation(portal, payload) {
 
 export async function getConversationUnreadCount(portal) {
   const { data } = await api.get(`${base(portal)}/unread-count/`)
+  return data
+}
+
+export async function getConversationsPresence(portal, ids = []) {
+  if (!ids.length) return {}
+  const { data } = await api.get(`${base(portal)}/presence/`, { params: { ids: ids.slice(0, 30).join(',') } })
   return data
 }
 
@@ -33,6 +41,7 @@ export async function sendConversationMessage(portal, publicId, { file, ...paylo
     const form = new FormData()
     form.append('client_id', payload.client_id)
     form.append('file', file)
+    if (payload.reply_to) form.append('reply_to', payload.reply_to)
     const { data } = await api.post(messagesPath(portal, publicId), form)
     return data
   }
@@ -47,6 +56,16 @@ export async function reactToMessage(portal, publicId, messageId, emoji) {
 
 export async function recallMessage(portal, publicId, messageId) {
   const { data } = await api.post(`${base(portal)}/${publicId}/messages/${messageId}/recall/`)
+  return data
+}
+
+export async function pinMessage(portal, publicId, messageId, pinned = true) {
+  const { data } = await api.post(`${base(portal)}/${publicId}/messages/${messageId}/pin/`, { pinned })
+  return data
+}
+
+export async function getConversationMedia(portal, publicId, { tab, before, limit = 30 }) {
+  const { data } = await api.get(`${base(portal)}/${publicId}/media/`, { params: { tab, before, limit } })
   return data
 }
 
@@ -98,5 +117,29 @@ export async function getShareableCvs() {
 
 export async function getShareableJobs() {
   const { data } = await api.get(`${base('employer')}/shareable-jobs/`)
+  return data
+}
+
+export async function getConversationLabels(portal) {
+  const { data } = await api.get(`${base(portal)}/labels/`)
+  return data
+}
+
+export async function createConversationLabel(portal, payload) {
+  const { data } = await api.post(`${base(portal)}/labels/`, payload)
+  return data
+}
+
+export async function updateConversationLabel(portal, labelId, payload) {
+  const { data } = await api.patch(`${base(portal)}/labels/${labelId}/`, payload)
+  return data
+}
+
+export async function deleteConversationLabel(portal, labelId) {
+  await api.delete(`${base(portal)}/labels/${labelId}/`)
+}
+
+export async function setConversationLabels(portal, publicId, labelIds) {
+  const { data } = await api.put(`${base(portal)}/${publicId}/labels/`, { labels: labelIds })
   return data
 }

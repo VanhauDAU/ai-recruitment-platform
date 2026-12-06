@@ -19,6 +19,8 @@ def erase_user_messages(user):
         attachment_key='',
         attachment_name='',
         cv_version=None,
+        pinned_at=None,
+        pinned_by_role='',
         erased_at=timezone.now(),
     )
     Conversation.objects.filter(last_sender_role=Role.CANDIDATE, candidate=user).update(
