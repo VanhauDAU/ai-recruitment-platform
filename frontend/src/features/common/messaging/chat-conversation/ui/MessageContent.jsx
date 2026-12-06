@@ -91,12 +91,12 @@ function FileCard({ portal, conversationId, message }) {
 }
 
 function ImageMessage({ portal, conversationId, message, onLoad }) {
-  const { url, failed } = useMessageImageUrl(portal, conversationId, message)
+  const { ref, url, failed } = useMessageImageUrl(portal, conversationId, message)
   if (failed) return <DocumentCard icon={<FileImageIcon />} title={m.connect_card_image_failed()} />
-  if (!url) return <span className="pc-image pc-image--loading" aria-hidden />
+  if (!url) return <span ref={ref} className="pc-image pc-image--loading" aria-hidden />
   return (
     <a href={url} target="_blank" rel="noopener" className="pc-image">
-      <img src={url} alt={message.file?.name || m.connect_preview_image()} onLoad={onLoad} />
+      <img src={url} alt={message.file?.name || m.connect_preview_image()} decoding="async" onLoad={onLoad} />
     </a>
   )
 }

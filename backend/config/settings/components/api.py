@@ -78,6 +78,7 @@ REST_FRAMEWORK = {
         'chat_message_send': '30/min',
         'chat_reaction': '60/min',
         'chat_recall': '30/min',
+        'chat_pin': '30/min',
         'chat_conversation_start': '30/hour',
         'chat_interview': '30/hour',
         'nearby_jobs': '120/min',

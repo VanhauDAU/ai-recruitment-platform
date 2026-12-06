@@ -96,6 +96,9 @@ export function optimisticMessage({ clientId, payload, preview = {}, senderRole 
     file: payload.file ? { name: payload.file.name, content_type: payload.file.type, size: payload.file.size } : null,
     interview: null,
     system: null,
+    pinned: false,
+    pinned_at: null,
+    reply_to: preview.replyTo || null,
     status: 'sending',
     payload,
   }

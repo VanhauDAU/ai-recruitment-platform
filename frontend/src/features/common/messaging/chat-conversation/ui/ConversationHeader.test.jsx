@@ -49,4 +49,20 @@ describe('ConversationHeader counterpart avatar action', () => {
     expect(queryByRole('link')).toBeNull()
     expect(queryByRole('button')).toBeNull()
   })
+
+  it('displays online indicator and active text when counterpart is online', () => {
+    const { getByText, getByLabelText } = render(
+      <MemoryRouter>
+        <ConversationHeader
+          conversation={{
+            ...conversation,
+            counterpart: { ...conversation.counterpart, online: true },
+          }}
+        />
+      </MemoryRouter>,
+    )
+
+    expect(getByLabelText(/đang hoạt động|active now/i)).toBeTruthy()
+    expect(getByText(/đang hoạt động|active now/i)).toBeTruthy()
+  })
 })

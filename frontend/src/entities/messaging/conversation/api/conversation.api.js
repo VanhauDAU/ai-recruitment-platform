@@ -20,6 +20,12 @@ export async function getConversationUnreadCount(portal) {
   return data
 }
 
+export async function getConversationsPresence(portal, ids = []) {
+  if (!ids.length) return {}
+  const { data } = await api.get(`${base(portal)}/presence/`, { params: { ids: ids.slice(0, 30).join(',') } })
+  return data
+}
+
 export async function getConversation(portal, publicId) {
   const { data } = await api.get(`${base(portal)}/${publicId}/`)
   return data
@@ -35,6 +41,7 @@ export async function sendConversationMessage(portal, publicId, { file, ...paylo
     const form = new FormData()
     form.append('client_id', payload.client_id)
     form.append('file', file)
+    if (payload.reply_to) form.append('reply_to', payload.reply_to)
     const { data } = await api.post(messagesPath(portal, publicId), form)
     return data
   }
@@ -49,6 +56,16 @@ export async function reactToMessage(portal, publicId, messageId, emoji) {
 
 export async function recallMessage(portal, publicId, messageId) {
   const { data } = await api.post(`${base(portal)}/${publicId}/messages/${messageId}/recall/`)
+  return data
+}
+
+export async function pinMessage(portal, publicId, messageId, pinned = true) {
+  const { data } = await api.post(`${base(portal)}/${publicId}/messages/${messageId}/pin/`, { pinned })
+  return data
+}
+
+export async function getConversationMedia(portal, publicId, { tab, before, limit = 30 }) {
+  const { data } = await api.get(`${base(portal)}/${publicId}/media/`, { params: { tab, before, limit } })
   return data
 }
 

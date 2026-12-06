@@ -4,16 +4,20 @@ Một nơi dựng payload nên tin đẩy qua socket không bao giờ chứa nhi
 đã cho người nhận đọc (ADR-0032, quyết định 3).
 """
 
+from urllib.parse import urlparse
+
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
+from apps.accounts.services import is_account_accessible
 from apps.applications.models import Application
 from apps.employers.models import recruiter_on_duty
 from apps.jobs.services import salary_text
+from apps.realtime.services import OFFLINE_PRESENCE
 from common.storage.media import media_url_from_value
 
-from ..domain import InterviewAccess, Role
+from ..domain import InterviewAccess, Role, extract_urls, message_preview
 from ..models import InterviewAppointment, Message
 
 CANDIDATE_STATUS_LABELS = {
@@ -69,21 +73,58 @@ def present_label(label):
     return {'public_id': label.public_id, 'name': label.name, 'color': label.color}
 
 
+def counterpart_user_id(conversation, role):
+    """User ID quyết định trạng thái hoạt động của đối phương trong hội thoại.
+
+    Một công ty có nhiều NTD, nhưng hội thoại gắn với tin tuyển dụng và chỉ NTD đang
+    phụ trách tin (``job.posted_by`` còn ``recruiter_on_duty``) nhận và trả lời tin nhắn.
+    Tính theo đúng người phụ trách giúp tránh báo "Đang hoạt động" ảo khi HR khác online
+    nhưng người phụ trách tin offline, và tự chuyển theo khi bàn giao tin.
+    """
+    if role == Role.CANDIDATE:
+        recruiter = conversation.job.posted_by
+        if recruiter and recruiter_on_duty(recruiter, conversation.company_id):
+            return recruiter.pk
+        return None
+    candidate = conversation.candidate
+    return candidate.pk if is_account_accessible(candidate) else None
+
+
+def counterpart_presence(conversation, role, presence_map=None):
+    target_id = counterpart_user_id(conversation, role)
+    if not target_id or not presence_map:
+        return OFFLINE_PRESENCE
+    return presence_map.get(target_id, OFFLINE_PRESENCE)
+
+
 def present_conversation(
-    conversation, role, *, application=None, visible_status=None, lock='', limit_remaining=None
+    conversation,
+    role,
+    *,
+    application=None,
+    visible_status=None,
+    lock='',
+    limit_remaining=None,
+    pinned_messages=None,
+    presence_map=None,
 ):
     job = conversation.job
     company = conversation.company
+    presence = counterpart_presence(conversation, role, presence_map)
     if role == Role.CANDIDATE:
         counterpart = {
             'name': company.company_name,
             'avatar_url': media_url_from_value(company.logo_url) or None,
+            'online': presence['online'],
+            'last_active_at': presence['last_active_at'],
         }
     else:
         candidate = conversation.candidate
         counterpart = {
             'name': candidate.full_name or _('Ứng viên'),
             'avatar_url': media_url_from_value(candidate.avatar_url) or None,
+            'online': presence['online'],
+            'last_active_at': presence['last_active_at'],
         }
     peer = Role.RECRUITER if role == Role.CANDIDATE else Role.CANDIDATE
     last = None
@@ -94,7 +135,7 @@ def present_conversation(
             'sender_role': conversation.last_sender_role,
             'created_at': conversation.last_message_at,
         }
-    return {
+    data = {
         'public_id': conversation.public_id,
         'my_role': str(role),
         'labels': [present_label(label) for label in getattr(conversation, 'my_labels', ())],
@@ -118,6 +159,9 @@ def present_conversation(
         'candidate_limit_remaining': limit_remaining,
         'created_at': conversation.created_at,
     }
+    if pinned_messages is not None:
+        data['pinned_messages'] = [present_pinned_message(item, role) for item in pinned_messages]
+    return data
 
 
 def _interview_fields(interview, now):
@@ -291,6 +335,102 @@ def _interview(interview, role):
     }
 
 
+def _message_snippet_label(message):
+    payload = message.payload or {}
+    if message.attachment_name:
+        return message.attachment_name
+    if message.kind == Message.Kind.CV:
+        return payload.get('cv_title', '')
+    if message.kind == Message.Kind.JOB:
+        return (payload.get('job') or {}).get('title', '')
+    return ''
+
+
+def _reply_preview(target, role):
+    if target is None:
+        return None
+    recalled = target.recalled_at is not None
+    erased = target.erased_at is not None or recalled
+    return {
+        'public_id': target.public_id,
+        'seq': target.seq,
+        'kind': target.kind,
+        'sender_role': target.sender_role,
+        'mine': target.sender_role == role and target.kind != Message.Kind.SYSTEM,
+        'body': '' if erased else message_preview(target.body),
+        'file_name': '' if erased else _message_snippet_label(target),
+        'recalled': recalled,
+        'erased': target.erased_at is not None,
+    }
+
+
+def present_pinned_message(message, role):
+    return {
+        'public_id': message.public_id,
+        'seq': message.seq,
+        'kind': message.kind,
+        'sender_role': message.sender_role,
+        'mine': message.sender_role == role and message.kind != Message.Kind.SYSTEM,
+        'body': message_preview(message.body),
+        'file_name': _message_snippet_label(message),
+        'pinned_at': message.pinned_at,
+        'created_at': message.created_at,
+    }
+
+
+def present_media_items(rows, role, tab):
+    if tab == 'links':
+        items = []
+        for message in rows:
+            for url, href in extract_urls(message.body):
+                host = urlparse(href).netloc or url
+                items.append(
+                    {
+                        'public_id': message.public_id,
+                        'seq': message.seq,
+                        'url': url,
+                        'href': href,
+                        'host': host,
+                        'created_at': message.created_at,
+                        'sender_role': message.sender_role,
+                        'mine': message.sender_role == role,
+                    }
+                )
+        return items
+    items = []
+    for message in rows:
+        payload = message.payload or {}
+        item = {
+            'public_id': message.public_id,
+            'seq': message.seq,
+            'kind': message.kind,
+            'created_at': message.created_at,
+            'sender_role': message.sender_role,
+            'mine': message.sender_role == role,
+            'file': (
+                {
+                    'name': message.attachment_name,
+                    'content_type': message.attachment_type,
+                    'size': message.attachment_size,
+                }
+                if message.kind in (Message.Kind.FILE, Message.Kind.IMAGE)
+                and message.attachment_key
+                else None
+            ),
+            'cv': (
+                {
+                    'title': payload.get('cv_title', ''),
+                    'cv_type': payload.get('cv_type', ''),
+                    'has_file': bool(message.cv_version_id and message.cv_version.source_file_key),
+                }
+                if message.kind == Message.Kind.CV
+                else None
+            ),
+        }
+        items.append(item)
+    return items
+
+
 def present_message(message, role):
     kind = message.kind
     payload = message.payload or {}
@@ -309,6 +449,9 @@ def present_message(message, role):
         'body': '' if erased else message.body,
         'erased': message.erased_at is not None,
         'recalled': recalled,
+        'pinned': message.pinned_at is not None and not erased,
+        'pinned_at': message.pinned_at if not erased else None,
+        'reply_to': _reply_preview(message.reply_to, role) if not erased else None,
         'created_at': message.created_at,
         'my_reaction': message.reaction(role) if reactable else '',
         'peer_reaction': message.reaction(peer) if reactable else '',

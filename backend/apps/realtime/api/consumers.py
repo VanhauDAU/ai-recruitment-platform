@@ -28,7 +28,7 @@ from ..domain import (
     company_group,
     user_group,
 )
-from ..services import identity_is_authorized, redeem_ticket
+from ..services import identity_is_authorized, redeem_ticket, release_presence, touch_presence
 
 
 class NotificationConsumer(AsyncWebsocketConsumer):
@@ -57,6 +57,11 @@ class NotificationConsumer(AsyncWebsocketConsumer):
         self.joined = tuple(groups)
         for group in self.joined:
             await self.channel_layer.group_add(group, self.channel_name)
+        await database_sync_to_async(touch_presence)(
+            self.identity.user_id,
+            conn_id=self.channel_name,
+            company_id=self.identity.company_id,
+        )
         await self.accept()
         await self.send(text_data=json.dumps({'type': 'ready'}))
         self._watchdog = asyncio.ensure_future(self._revalidate_forever())
@@ -67,6 +72,10 @@ class NotificationConsumer(AsyncWebsocketConsumer):
             self._watchdog.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await self._watchdog
+        if self.identity is not None:
+            await database_sync_to_async(release_presence)(
+                self.identity.user_id, conn_id=self.channel_name
+            )
         for group in self.joined:
             await self.channel_layer.group_discard(group, self.channel_name)
 
@@ -80,6 +89,12 @@ class NotificationConsumer(AsyncWebsocketConsumer):
         if not isinstance(message, dict):
             return
         if message.get('type') == 'ping':
+            if self.identity is not None:
+                await database_sync_to_async(touch_presence)(
+                    self.identity.user_id,
+                    conn_id=self.channel_name,
+                    company_id=self.identity.company_id,
+                )
             await self.send(text_data=json.dumps({'type': 'pong'}))
         elif message.get('type') == 'typing':
             await self._relay_typing(str(message.get('conversation') or '')[:50])

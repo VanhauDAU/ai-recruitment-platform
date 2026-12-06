@@ -4,9 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import MessageThread from './MessageThread'
 
 vi.mock('@/entities/messaging/conversation', () => ({
+  messagePreview: () => '',
+  recallTimeLeft: () => 0,
   seenMessageSeq: () => null,
   setActiveConversation: vi.fn(),
   systemMessageText: () => '',
+  useMessagePin: () => vi.fn(),
   useMessageReaction: () => vi.fn(),
   useMessageRecall: () => vi.fn(),
   useSendMessage: () => ({ retry: vi.fn() }),

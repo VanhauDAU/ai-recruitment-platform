@@ -1,12 +1,18 @@
 import { Link } from 'react-router'
+import { m } from '@/shared/config/i18n'
 import { Avatar } from '@/shared/ui/core'
 
-export default function CounterpartAvatar({ src, name, size, action }) {
-  const avatar = <Avatar src={src} name={name} size={size} />
+export default function CounterpartAvatar({ src, name, size, action, online = false }) {
+  const inner = (
+    <span className="pc-avatar-presence">
+      <Avatar src={src} name={name} size={size} />
+      {online && <span className="pc-presence-dot" aria-label={m.connect_presence_online()} />}
+    </span>
+  )
   if (action?.to) {
     return (
       <Link to={action.to} className="pc-avatar-action" aria-label={action.label} title={action.label}>
-        {avatar}
+        {inner}
       </Link>
     )
   }
@@ -19,9 +25,9 @@ export default function CounterpartAvatar({ src, name, size, action }) {
         title={action.label}
         onClick={action.onClick}
       >
-        {avatar}
+        {inner}
       </button>
     )
   }
-  return avatar
+  return inner
 }

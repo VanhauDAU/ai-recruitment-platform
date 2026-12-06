@@ -2,46 +2,51 @@ import { CalendarIcon, FileUserIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
-import { formatDateTime } from '@/shared/lib/date-time'
-import { Button } from '@/shared/ui/core'
-
-function Pair({ label, children }) {
-  return (
-    <div className="pc-pair">
-      <dt className="pc-pair__label">{label}</dt>
-      <dd className="pc-pair__value">{children}</dd>
-    </div>
-  )
-}
+import { formatDayMonthYear } from '@/shared/lib/date-time'
+import { Badge, Button } from '@/shared/ui/core'
 
 export default function ConversationContext({ conversation, onSchedule, onOpenApplication }) {
   if (!conversation) return null
   const { application, job = {}, counterpart = {} } = conversation
+  const meta = [job.salary_text, job.location_text, formatDayMonthYear(conversation.created_at)].filter(Boolean)
   return (
-    <div className="pc-context">
-      <dl className="pc-pairs">
-        <Pair label={m.connect_context_candidate()}>{counterpart.name}</Pair>
-        <Pair label={m.connect_context_job()}>
-          <Link to={employerAppPath(`/tin-tuyen-dung/${job.public_id}`)} target="_blank" className="pc-pair__link">{job.title}</Link>
-        </Pair>
-        {job.salary_text && <Pair label={m.connect_context_salary()}>{job.salary_text}</Pair>}
-        {job.location_text && <Pair label={m.connect_context_location()}>{job.location_text}</Pair>}
-        {job.stopped && <Pair label={m.connect_context_job_state()}>{m.connect_card_job_stopped()}</Pair>}
-        <Pair label={m.connect_context_application()}>
+    <div className="pc-ctx-card">
+      <div className="pc-ctx-card__head">
+        <strong className="pc-ctx-card__name">{counterpart.name}</strong>
+        <Badge tone={application ? 'brand' : 'neutral'} className="pc-ctx-card__badge">
           {application ? application.status_label : m.connect_context_no_application()}
-        </Pair>
-        <Pair label={m.connect_context_started_label()}>
-          <span className="pc-tabular">{formatDateTime(conversation.created_at)}</span>
-        </Pair>
-      </dl>
-      {application && (
-        <Button block icon={<FileUserIcon aria-hidden />} onClick={() => onOpenApplication(application)}>
-          {m.connect_context_open_application()}
-        </Button>
+        </Badge>
+      </div>
+      <Link to={employerAppPath(`/tin-tuyen-dung/${job.public_id}`)} target="_blank" className="pc-ctx-card__job">
+        {job.title}
+      </Link>
+      {(meta.length > 0 || job.stopped) && (
+        <p className="pc-ctx-card__meta">
+          {meta.join(' · ')}
+          {job.stopped && ` · ${m.connect_card_job_stopped()}`}
+        </p>
       )}
-      <Button block icon={<CalendarIcon aria-hidden />} disabled={!application || !conversation.can_send} onClick={onSchedule}>
-        {m.connect_attach_interview()}
-      </Button>
+      <div className="pc-ctx-card__actions">
+        {application && (
+          <Button
+            size="sm"
+            block
+            icon={<FileUserIcon aria-hidden />}
+            onClick={() => onOpenApplication(application)}
+          >
+            {m.connect_context_open_short()}
+          </Button>
+        )}
+        <Button
+          size="sm"
+          block
+          icon={<CalendarIcon aria-hidden />}
+          disabled={!application || !conversation.can_send}
+          onClick={onSchedule}
+        >
+          {m.connect_context_schedule_short()}
+        </Button>
+      </div>
     </div>
   )
 }
