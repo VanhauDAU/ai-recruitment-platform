@@ -80,4 +80,7 @@ def render_message_email(text, **blocks):
 
 def interpolate_html(template, values):
     """``template % values`` với giá trị đã escape, để chuỗi dịch có thẻ ``<strong>`` render an toàn."""
-    return mark_safe(template % {key: conditional_escape(value) for key, value in values.items()})
+    # Template comes from the trusted translation catalog; every dynamic value is escaped.
+    return mark_safe(  # nosec B703 B308
+        template % {key: conditional_escape(value) for key, value in values.items()}
+    )

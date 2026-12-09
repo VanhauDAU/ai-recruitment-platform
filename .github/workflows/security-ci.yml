@@ -68,14 +68,18 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: gitleaks (commit trong PR, hoặc toàn lịch sử khi chạy định kỳ)
+      - name: gitleaks (commit trong PR/push, hoặc toàn lịch sử khi chạy định kỳ)
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BEFORE_SHA: ${{ github.event.before || '' }}
         run: |
           range=()
-          if [[ -n "$BASE_SHA" ]]; then
+          if [[ -n "$BASE_SHA" ]] && git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
             range=(--log-opts "${BASE_SHA}..${HEAD_SHA}")
+          elif [[ -n "$BEFORE_SHA" && ! "$BEFORE_SHA" =~ ^0+$ ]] \
+            && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+            range=(--log-opts "${BEFORE_SHA}..${HEAD_SHA}")
           fi
           docker run --rm -v "$PWD:/repo" -w /repo zricethezav/gitleaks:v8.24.3 \
             git /repo --redact --no-banner "${range[@]}"
