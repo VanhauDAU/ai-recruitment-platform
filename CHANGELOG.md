@@ -8,6 +8,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-09
 
+#### Added — Cấu hình VPS 8 GB cho giai đoạn demo
+
+- `deploy/compose.8gb.yml` ghi đè `docker-compose.prod.yml` cho máy 8 GB (Azure B2as_v2): gunicorn 3 worker, worker Celery concurrency 2, ai-worker 1, PostgreSQL `shared_buffers=256MB`, redis-cache 128 MB; tổng trần ~7,3 GB, ml-worker giữ nguyên.
+- `scripts/deploy/compose.sh` tự nạp `deploy/compose.local.yml` (gitignore, chỉ có trên VPS) khi tồn tại; bật chế độ 8 GB bằng symlink tới `compose.8gb.yml`. Hướng dẫn và giờ cron sao lưu khi tự tắt máy ban đêm ở `huong-dan-deployment.md`, mục "VPS 8 GB".
 #### Fixed — CI sau khi chuyển repository sang public
 
 - Security CI ghi rõ ngoại lệ Bandit cho HTML email dùng mẫu dịch tin cậy và escape mọi giá trị chèn vào.

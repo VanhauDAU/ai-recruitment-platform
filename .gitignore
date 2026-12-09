@@ -78,4 +78,5 @@ npm-debug.log*
 /deploy/certs/*
 !/deploy/certs/README.md
 /deploy/history.log
+/deploy/compose.local.yml
 /backups/

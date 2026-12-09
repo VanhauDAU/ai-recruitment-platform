@@ -1,0 +1,56 @@
+# Cấu hình gọn cho VPS 8 GB RAM (Azure B2as_v2, ít người dùng — giai đoạn demo).
+# Ghi đè lên docker-compose.prod.yml; chỉ có hiệu lực khi trên VPS có
+# deploy/compose.local.yml trỏ tới file này (scripts/deploy/compose.sh tự nạp):
+#
+#   ln -s compose.8gb.yml deploy/compose.local.yml   # bật
+#   rm deploy/compose.local.yml                      # về cấu hình 16 GB
+#
+# Sau khi bật/tắt: scripts/deploy/compose.sh up -d (không cần build lại image).
+# Trần cộng lại ~7,3 GB, lúc rảnh ~3,5 GB; bootstrap_vps.sh đã tạo 4 GB swap cho
+# đỉnh khi ml-worker chấm. ClamAV giữ tắt (profile scanner), không bật trên máy này.
+# Chi tiết và số đo: docs/06-deployment/huong-dan-deployment.md, mục "VPS 8 GB".
+
+services:
+  db:
+    command: >-
+      postgres
+      -c shared_buffers=256MB
+      -c effective_cache_size=1GB
+      -c work_mem=8MB
+      -c maintenance_work_mem=128MB
+      -c max_connections=60
+      -c shared_preload_libraries=pg_stat_statements
+      -c random_page_cost=1.1
+      -c log_min_duration_statement=500
+    mem_limit: 768m
+
+  redis-cache:
+    command: >-
+      redis-server --save '' --appendonly no
+      --maxmemory 128mb --maxmemory-policy allkeys-lru
+      --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD chưa đặt trong backend/.env}
+    mem_limit: 192m
+
+  # 3 worker x 2 thread = 6 slot; đo 26/11 ~920 MB với 4 worker (~230 MB/worker).
+  backend:
+    command: >-
+      gunicorn config.wsgi:application
+      --bind 0.0.0.0:8000
+      --workers 3 --threads 2
+      --timeout 90 --graceful-timeout 30
+      --max-requests 1000 --max-requests-jitter 100
+      --worker-tmp-dir /dev/shm
+    mem_limit: 1024m
+
+  worker:
+    command: >-
+      celery -A config worker --loglevel=info
+      -Q default,cv-export,upload-scan,candidate-email
+      --concurrency=2 --prefetch-multiplier=1 --max-tasks-per-child=200
+    mem_limit: 896m
+
+  ai-worker:
+    command: >-
+      celery -A config worker --loglevel=info -Q ai-generation
+      --concurrency=1 --prefetch-multiplier=1 --max-tasks-per-child=100
+    mem_limit: 384m
