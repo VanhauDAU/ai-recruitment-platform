@@ -77,6 +77,27 @@ email-worker làm healthcheck không chạy nổi và container khởi động l
 `procv-*:<sha12>` mỗi image để rollback; mô hình 1,1 GB; DB; tối đa ~17 bản dump DB
 đã mã hóa trên VPS (7 ngày + 4 tuần + 6 tháng).
 
+#### VPS 8 GB (giai đoạn demo, ít người dùng)
+
+Khi hạ máy xuống 8 GB (Azure `Standard_B2as_v2`, 2 vCPU) để tiết kiệm tín dụng, dùng
+[`deploy/compose.8gb.yml`](../../deploy/compose.8gb.yml) ghi đè lên cấu hình trên:
+gunicorn 3 worker × 2 thread, `worker` concurrency 2, `ai-worker` concurrency 1,
+`shared_buffers=256MB` (`max_connections=60`), `redis-cache` 128 MB. ml-worker giữ
+nguyên 2,5 GB (đỉnh khi chấm ~2,1 GB), ClamAV vẫn tắt. Tổng trần ~7,3 GB, lúc rảnh
+ước ~3,5 GB; 4 GB swap của `bootstrap_vps.sh` đỡ đỉnh. Bật trên VPS:
+
+```bash
+cd /srv/procv
+ln -s compose.8gb.yml deploy/compose.local.yml   # compose.sh tự thêm -f file này
+scripts/deploy/compose.sh up -d                 # không cần build lại image
+docker stats --no-stream                         # soát RAM sau vài phút
+```
+
+Về cấu hình 16 GB: `rm deploy/compose.local.yml` rồi `scripts/deploy/compose.sh up -d`.
+Nếu đặt Azure tự tắt máy ban đêm (ví dụ 01:00–07:00), dời cron sao lưu ra khỏi khung
+tắt máy, ví dụ `15 0 * * *` cho `backup_db.sh` và `40 0 * * *` cho `backup_files.sh`
+(xem [mục 7](#7-sao-lưu)); tránh deploy trong khung 00:15–00:50 khi đó.
+
 ## 1. Chuẩn bị Cloudflare và R2
 
 1. **DNS** (zone `procv.site`): bản ghi `A @` và `A www` trỏ IP VPS, bật
