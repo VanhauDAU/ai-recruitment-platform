@@ -95,7 +95,7 @@ test('candidate smoke: job fit analyses a CV and explains the result with eviden
   await expect(dialog.getByRole('radio', { name: /CV Frontend/ })).toBeChecked()
   await dialog.getByRole('button', { name: 'Xem độ phù hợp', exact: true }).click()
 
-  await expect(dialog.getByText(/AI đang phân tích CV/)).toBeVisible()
+  await expect(dialog.locator('.jf-scan')).toBeVisible()
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${testInfo.project.name}-2-progress.png` })
 
   await expect(dialog.getByRole('img', { name: '74 điểm, mức Phù hợp' })).toBeVisible()

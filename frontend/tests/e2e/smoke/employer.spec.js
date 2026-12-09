@@ -432,7 +432,7 @@ test('employer workspace: verification actions stay inside the 100vh app shell',
   await expect(nav.getByRole('link', { name: 'Thông báo hệ thống' })).toBeVisible()
   const cvGroup = nav.getByRole('button', { name: 'Mục con của Quản lý CV', exact: true })
   await cvGroup.click()
-  await expect(cvGroup).toHaveAttribute('aria-expanded', 'false')
+  await expect(cvGroup).toHaveAttribute('aria-expanded', 'true')
   if (page.viewportSize().width < 1024) {
     await page.getByRole('button', { name: 'Đóng menu', exact: true }).click()
   }
@@ -2859,6 +2859,7 @@ test('employer CV connection requests: sidebar entry, filters and messaging', { 
   await page.goto('/tuyendung/app/tong-quan')
   const nav = await openWorkspaceNav(page)
   await expect(nav.getByRole('link', { name: 'Quản lý CV', exact: true })).toHaveAttribute('href', '/tuyendung/app/ho-so-ung-tuyen')
+  await nav.getByRole('button', { name: 'Mục con của Quản lý CV', exact: true }).click()
   await expect(nav.getByRole('button', { name: 'Mục con của Quản lý CV', exact: true })).toHaveAttribute('aria-expanded', 'true')
   await nav.getByRole('link', { name: 'Quản lý yêu cầu kết nối CV' }).click()
 

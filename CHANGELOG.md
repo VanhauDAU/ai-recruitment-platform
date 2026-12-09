@@ -6,6 +6,18 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ## [Unreleased]
 
+### 2026-12-09
+
+#### Fixed — CI sau khi chuyển repository sang public
+
+- Security CI ghi rõ ngoại lệ Bandit cho HTML email dùng mẫu dịch tin cậy và escape mọi giá trị chèn vào.
+- Gitleaks chỉ quét các commit mới của mỗi lần push/PR; lịch định kỳ và trường hợp thiếu commit gốc vẫn quét toàn bộ lịch sử.
+- Bổ sung 121 chuỗi tiếng Anh và biên dịch lại catalog `applications` cho báo cáo phỏng vấn.
+- Sửa test backend tìm mã tin: tạo liên kết công ty cho NTD; test lời mời kết nối không kỳ vọng NTD ở công ty khác xem được lời mời của tin đã chuyển người phụ trách.
+- E2E cập nhật thao tác thu hồi tin nhắn, lịch phỏng vấn, menu Quản lý CV và tiến trình phân tích CV theo giao diện hiện tại.
+- Unit test danh sách tin chờ lần gọi tìm kiếm sau khi URL đổi, tránh lỗi timing trên runner bận.
+- Test hợp đồng cấu hình quét mã nguồn một lượt cho mọi key thay vì lặp lại toàn bộ corpus theo từng key, giữ ngưỡng thời gian backend CI.
+
 ### 2026-12-06
 
 #### Added — Gắn nhãn và lọc theo nhãn trong ProCV Connect
