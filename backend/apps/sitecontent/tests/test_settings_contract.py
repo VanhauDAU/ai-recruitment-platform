@@ -61,11 +61,9 @@ class SettingsContractTests(SimpleTestCase):
 
     def test_every_seeded_key_has_a_consumer(self):
         corpus = '\n'.join([*self.backend.values(), *self.frontend.values()])
-        dead = sorted(
-            key
-            for key in self.registry
-            if key not in PENDING_CONSUMERS and not re.search(rf'\b{key}\b', corpus)
-        )
+        keys = re.compile(r'\b(?:' + '|'.join(re.escape(key) for key in self.registry) + r')\b')
+        consumed = set(keys.findall(corpus))
+        dead = sorted(set(self.registry) - PENDING_CONSUMERS - consumed)
 
         self.assertEqual(dead, [], 'Key trong seed không có code nào đọc')
 

@@ -116,7 +116,7 @@ describe('EmployerJobList', () => {
     renderList('/tuyendung/app/tin-tuyen-dung?page=2')
     await user.type(await screen.findByRole('searchbox', { name: 'Tìm tin tuyển dụng' }), 'react')
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('?q=react'))
-    expect(mocks.getEmployerJobPage).toHaveBeenLastCalledWith({ page: 1, q: 'react' })
+    await waitFor(() => expect(mocks.getEmployerJobPage).toHaveBeenLastCalledWith({ page: 1, q: 'react' }))
   })
 
   it('invites the first job when the company has none', async () => {

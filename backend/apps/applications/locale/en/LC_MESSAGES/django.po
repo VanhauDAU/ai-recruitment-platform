@@ -118,6 +118,42 @@ msgstr "Applied on"
 msgid "Chỉ xuất {limit} hồ sơ đầu tiên trong {total} hồ sơ khớp bộ lọc."
 msgstr "Only the first {limit} of {total} matching applications are exported."
 
+msgid "Từ %(date)s"
+msgstr "From %(date)s"
+
+msgid "Đến %(date)s"
+msgstr "To %(date)s"
+
+msgid "Một hồ sơ ứng viên"
+msgstr "One candidate application"
+
+msgid "Ngày nộp: %(period)s"
+msgstr "Applied: %(period)s"
+
+msgid "Ngày phỏng vấn: %(period)s"
+msgstr "Interview date: %(period)s"
+
+msgid "Theo bộ lọc đang chọn"
+msgstr "Using the selected filters"
+
+msgid "%(count)s hồ sơ được chọn"
+msgstr "%(count)s selected applications"
+
+msgid "Chỉ hồ sơ có phỏng vấn / đánh giá"
+msgstr "Only applications with interviews or reviews"
+
+msgid "Không có hồ sơ nào phù hợp để xuất báo cáo phỏng vấn."
+msgstr "No matching applications to export an interview report."
+
+msgid "Chiến dịch: %(name)s"
+msgstr "Campaign: %(name)s"
+
+msgid "Tin: %(title)s"
+msgstr "Job: %(title)s"
+
+msgid "Kết quả đã hết hạn, hãy xuất lại báo cáo phỏng vấn."
+msgstr "The result has expired. Export the interview report again."
+
 msgid "Không tìm thấy vòng phỏng vấn."
 msgstr "Interview round not found."
 
@@ -261,6 +297,207 @@ msgstr "Only %(rate)s%% of applications were answered within %(hours)s hours, be
 msgid "%(count)s hồ sơ sẽ quá hạn %(hours)s giờ trong 24 giờ tới. Hãy phản hồi để giữ Huy hiệu Sấm Chớp."
 msgstr "%(count)s applications pass the %(hours)s-hour deadline in the next 24 hours. Answer them to keep the Flash badge."
 
+msgid "Chờ ứng viên xác nhận"
+msgstr "Awaiting candidate confirmation"
+
+msgid "Đã xác nhận"
+msgstr "Confirmed"
+
+msgid "Đang diễn ra"
+msgstr "In progress"
+
+msgid "Đã diễn ra"
+msgstr "Completed"
+
+msgid "Ứng viên xin đổi giờ"
+msgstr "Candidate requested a new time"
+
+msgid "Ứng viên từ chối"
+msgstr "Candidate declined"
+
+msgid "Đã hủy"
+msgstr "Cancelled"
+
+msgid "Đã đổi giờ"
+msgstr "Rescheduled"
+
+msgid "Quá giờ chưa trả lời"
+msgstr "No response before the deadline"
+
+msgid "Trực tiếp"
+msgstr "In person"
+
+msgid "Trực tuyến"
+msgstr "Online"
+
+msgid "Điện thoại"
+msgstr "Phone"
+
+msgid "Cao"
+msgstr "High"
+
+msgid "Trung bình"
+msgstr "Medium"
+
+msgid "Thấp"
+msgstr "Low"
+
+msgid "Người chấm qua link"
+msgstr "Reviewer via link"
+
+msgid "HR phụ trách"
+msgstr "HR in charge"
+
+msgid "Vòng %(number)s"
+msgstr "Round %(number)s"
+
+msgid "Báo cáo tổng hợp phỏng vấn & đánh giá ứng viên"
+msgstr "Candidate interview and review summary report"
+
+msgid "%(count)s phiếu"
+msgstr "%(count)s reviews"
+
+msgid "Người chấm"
+msgstr "Reviewer"
+
+msgid "Người nhận xét"
+msgstr "Commenter"
+
+msgid "Chưa có lịch"
+msgstr "No interview scheduled"
+
+msgid "Báo cáo phỏng vấn & đánh giá — %(name)s"
+msgstr "Interview and review report — %(name)s"
+
+msgid "%(ok)s/%(total)s ủng hộ"
+msgstr "%(ok)s/%(total)s in favour"
+
+msgid "Chưa có phiếu"
+msgstr "No reviews yet"
+
+msgid "%(total)s vòng (%(done)s đã diễn ra)"
+msgstr "%(total)s rounds (%(done)s completed)"
+
+msgid "Quy mô báo cáo"
+msgstr "Report size"
+
+msgid "Chỉ xuất %(limit)s hồ sơ đầu tiên trong %(total)s hồ sơ khớp điều kiện."
+msgstr "Export only the first %(limit)s applications out of %(total)s matching applications."
+
+msgid "Liên hệ"
+msgstr "Contact"
+
+msgid "Trạng thái hồ sơ"
+msgstr "Application status"
+
+msgid "Điểm AI (tham khảo)"
+msgstr "AI score (for reference)"
+
+msgid "Đánh giá hồ sơ (Sàng lọc)"
+msgstr "Application review (Screening)"
+
+msgid "Các vòng phỏng vấn"
+msgstr "Interview rounds"
+
+msgid "Đánh giá phỏng vấn"
+msgstr "Interview review"
+
+msgid "Tổng hợp tất cả phiếu"
+msgstr "Summary of all reviews"
+
+msgid "Vòng phỏng vấn"
+msgstr "Interview round"
+
+msgid "Thời gian"
+msgstr "Time"
+
+msgid "Thời lượng (phút)"
+msgstr "Duration (minutes)"
+
+msgid "Hình thức & Địa điểm / Link"
+msgstr "Format and location / link"
+
+msgid "Trạng thái vòng"
+msgstr "Round status"
+
+msgid "Lời nhắn ứng viên"
+msgstr "Message to candidate"
+
+msgid "Tiến độ chấm"
+msgstr "Review progress"
+
+msgid "Tổng hợp điểm vòng"
+msgstr "Round score summary"
+
+msgid "Chặng đánh giá"
+msgstr "Review stage"
+
+msgid "Người đánh giá"
+msgstr "Reviewer"
+
+msgid "Vai trò"
+msgstr "Role"
+
+msgid "Đề xuất"
+msgstr "Recommendation"
+
+msgid "Số sao"
+msgstr "Stars"
+
+msgid "Điểm mạnh"
+msgstr "Strengths"
+
+msgid "Điều còn băn khoăn"
+msgstr "Concerns"
+
+msgid "Thời gian gửi"
+msgstr "Submitted at"
+
+msgid "%(done)s/%(total)s đã chấm"
+msgstr "%(done)s/%(total)s reviewed"
+
+msgid "%(apps)s ứng viên · %(rounds)s vòng phỏng vấn · %(reviews)s phiếu đánh giá"
+msgstr "%(apps)s candidates · %(rounds)s interview rounds · %(reviews)s reviews"
+
+msgid "Ghi chú riêng của HR"
+msgstr "Private HR notes"
+
+msgid "Chưa chấm"
+msgstr "Not reviewed"
+
+msgid "Ghi chú nội bộ"
+msgstr "Internal note"
+
+msgid "Tổng quan ứng viên"
+msgstr "Candidate overview"
+
+msgid "Chi tiết các vòng"
+msgstr "Round details"
+
+msgid "Chi tiết các vòng phỏng vấn"
+msgstr "Interview round details"
+
+msgid "Chi tiết nhận xét"
+msgstr "Review details"
+
+msgid "Chi tiết nhận xét của từng người đánh giá"
+msgstr "Individual reviewer comments"
+
+msgid "Chưa tạo được PDF, hãy thử lại sau ít phút."
+msgstr "Could not generate the PDF. Please try again in a few minutes."
+
+msgid "Chưa chấm: %(names)s"
+msgstr "Not reviewed: %(names)s"
+
+msgid "Không có vòng phỏng vấn nào trong phạm vi báo cáo."
+msgstr "No interview rounds fall within this report."
+
+msgid "Chưa có phiếu đánh giá nào trong phạm vi báo cáo."
+msgstr "No reviews fall within this report."
+
+msgid "Sàng lọc hồ sơ"
+msgstr "Application screening"
+
 msgid "Chiến dịch của hồ sơ vừa thay đổi. Vui lòng tải lại."
 msgstr "The recruitment campaign of this application has just changed. Please reload."
 
@@ -318,15 +555,6 @@ msgstr "A candidate is waiting for your response to their application for %(job)
 
 msgid "%(count)s hồ sơ vị trí %(job)s đang chờ bạn phản hồi."
 msgstr "%(count)s applications for %(job)s are waiting for your response."
-
-msgid "Trực tiếp"
-msgstr "In person"
-
-msgid "Trực tuyến"
-msgstr "Online"
-
-msgid "Điện thoại"
-msgstr "Phone"
 
 msgid "Email này là của ứng viên, không mời ứng viên đánh giá chính mình."
 msgstr "This is the candidate's email: candidates cannot review themselves."
@@ -466,9 +694,6 @@ msgstr "The place or meeting link of the interview you were invited to review ha
 msgid "Buổi phỏng vấn bạn được mời đánh giá đã bị hủy. Link chấm của buổi này không còn dùng được, bạn không cần làm gì thêm."
 msgstr "The interview you were invited to review has been cancelled. Its review link no longer works and you do not need to do anything."
 
-msgid "Vòng phỏng vấn"
-msgstr "Interview round"
-
 msgid "Thời gian phỏng vấn"
 msgstr "Interview time"
 
@@ -507,3 +732,141 @@ msgstr "Interview at %(time)s"
 
 msgid "Xem CV và đánh giá: %(url)s"
 msgstr "View the CV and review: %(url)s"
+
+msgid "Trang"
+msgstr "Page"
+
+msgid "Ngày xuất"
+msgstr "Export date"
+
+msgid "Phiếu tổng hợp phỏng vấn và đánh giá ứng viên"
+msgstr "Candidate interview and review summary sheet"
+
+msgid "Báo cáo tổng hợp phỏng vấn và đánh giá ứng viên"
+msgstr "Candidate interview and review summary report"
+
+msgid "Người lập báo cáo"
+msgstr "Report prepared by"
+
+msgid "Phạm vi báo cáo"
+msgstr "Report scope"
+
+msgid "Thời điểm xuất"
+msgstr "Exported at"
+
+msgid "Quy mô thống kê"
+msgstr "Statistics"
+
+msgid "ứng viên"
+msgstr "candidates"
+
+msgid "vòng phỏng vấn"
+msgstr "interview rounds"
+
+msgid "đã diễn ra"
+msgstr "completed"
+
+msgid "phiếu đánh giá"
+msgstr "reviews"
+
+msgid "Điểm trung bình"
+msgstr "Average score"
+
+msgid "I. Bảng tổng quan so sánh ứng viên"
+msgstr "I. Candidate comparison overview"
+
+msgid "STT"
+msgstr "No."
+
+msgid "Họ tên & Liên hệ"
+msgstr "Name and contact"
+
+msgid "Vị trí ứng tuyển"
+msgstr "Applied position"
+
+msgid "Điểm AI"
+msgstr "AI score"
+
+msgid "Tổng hợp phiếu"
+msgstr "Review summary"
+
+msgid "Duyệt"
+msgstr "Decision"
+
+msgid "Tuyển"
+msgstr "Hire"
+
+msgid "Vòng tiếp"
+msgstr "Next round"
+
+msgid "Loại"
+msgstr "Reject"
+
+msgid "II. Hồ sơ phỏng vấn và đánh giá chi tiết từng ứng viên"
+msgstr "II. Detailed interview and review records for each candidate"
+
+msgid "Ngày nộp hồ sơ"
+msgstr "Application date"
+
+msgid "Tổng hợp đánh giá"
+msgstr "Review summary"
+
+msgid "Ghi chú riêng của HR phụ trách"
+msgstr "Private notes from the HR in charge"
+
+msgid "1. Đánh giá hồ sơ (Chặng Sàng lọc)"
+msgstr "1. Application review (Screening stage)"
+
+msgid "Sao"
+msgstr "Stars"
+
+msgid "Chưa có phiếu đánh giá ở chặng Sàng lọc."
+msgstr "No review has been submitted for the Screening stage."
+
+msgid "Người được mời chưa gửi phiếu"
+msgstr "Invited reviewer has not submitted a review"
+
+msgid "2. Quá trình phỏng vấn và nhận xét theo từng vòng"
+msgstr "2. Interview process and round by round reviews"
+
+msgid "phút"
+msgstr "minutes"
+
+msgid "Hình thức / Nơi PV"
+msgstr "Format / interview location"
+
+msgid "Kết quả vòng"
+msgstr "Round outcome"
+
+msgid "Chưa có phiếu nhận xét cho vòng này."
+msgstr "No review has been submitted for this round."
+
+msgid "Ứng viên chưa có vòng phỏng vấn nào trong phạm vi báo cáo."
+msgstr "The candidate has no interview rounds within this report."
+
+msgid "3. Quyết định phê duyệt hồ sơ (dành cho Lãnh đạo / Người phê duyệt)"
+msgstr "3. Application approval decision (for leadership / approver)"
+
+msgid "Phê duyệt tuyển dụng (Trúng tuyển)"
+msgstr "Approve hiring (Hired)"
+
+msgid "Chuyển vòng phỏng vấn tiếp theo"
+msgstr "Move to the next interview round"
+
+msgid "Lưu hồ sơ tiềm năng (Dự phòng)"
+msgstr "Save as a potential candidate (Reserve)"
+
+msgid "Không phù hợp (Từ chối)"
+msgstr "Not suitable (Reject)"
+
+msgid "Ý kiến chỉ đạo / Ghi chú quyết định (mức lương đề xuất, thời điểm nhận việc, lưu ý khác):"
+msgstr "Instructions / decision notes (proposed salary, start date, other remarks):"
+
+msgid "Ngày"
+msgstr "Date"
+
+msgid "Người phê duyệt"
+msgstr "Approver"
+
+msgid "Ngày …… / …… / 20…… (Ký và ghi rõ họ tên)"
+msgstr "Date …… / …… / 20…… (Signature and full name)"

@@ -120,7 +120,7 @@ class RecruiterConnectionInvitationListTests(APITestCase):
         )
         self.assertEqual(response.status_code, 400)
 
-    def test_follows_the_job_owner_not_other_recruiters(self):
+    def test_follows_the_job_owner_without_cross_company_access(self):
         users = get_user_model().objects
         outsider = users.create_user(
             email='connect-outsider@example.com', password='password', role='employer'
@@ -128,7 +128,7 @@ class RecruiterConnectionInvitationListTests(APITestCase):
         other = Company.objects.create(company_name='Other Co', created_by=outsider)
         make_employer_ready(outsider, company=other, candidate_data=True)
         foreign = self.job('Foreign', posted_by=outsider, company=other)
-        CandidateSearchInvitation.objects.create(
+        foreign_invitation = CandidateSearchInvitation.objects.create(
             recruiter=outsider, candidate=self.candidates[0], job=foreign
         )
         self.assertEqual(len(self.ids()), 3)
@@ -136,7 +136,7 @@ class RecruiterConnectionInvitationListTests(APITestCase):
         Job.objects.filter(pk=self.loose_job.pk).update(posted_by=outsider)
         self.assertNotIn(self.declined.public_id, self.ids())
         self.client.force_authenticate(outsider)
-        self.assertEqual(len(self.ids()), 2)
+        self.assertEqual(self.ids(), [foreign_invitation.public_id])
 
     def test_paginates_with_a_fixed_number_of_queries(self):
         response = self.client.get(URL, {'page_size': 2})

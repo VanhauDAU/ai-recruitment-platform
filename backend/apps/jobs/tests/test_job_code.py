@@ -6,6 +6,7 @@ from unittest.mock import patch
 from django.db import IntegrityError
 from django.test import TestCase
 
+from apps.employers.models import RecruiterProfile
 from apps.employers.tests.factories import make_company, make_employer, publish_job
 from common.tests.migration_case import drop_not_null, run_data_migration
 
@@ -21,6 +22,7 @@ class JobCodeTests(TestCase):
     def setUpTestData(cls):
         cls.employer = make_employer('job-code@example.com')
         cls.company = make_company(cls.employer, name='Công ty Mã Tin')
+        RecruiterProfile.objects.create(user=cls.employer, company=cls.company)
 
     def test_every_job_gets_a_short_readable_code(self):
         jobs = [publish_job(self.company, self.employer) for _ in range(3)]

@@ -29,7 +29,7 @@ const interviews = [
     candidate: { name: 'Nguyễn Minh Anh', public_id: '1001', email: 'anh@example.com' },
     job: { public_id: 'jb_1', title: 'Kỹ sư Frontend' },
     organizer: { public_id: '2001', name: 'Nguyễn An' },
-    interviewers: [{ public_id: '2002', name: 'Trần Lan' }],
+    reviewers: [{ name: 'Trần Lan', email: 'lan@example.com' }],
     application_public_id: 'app_1',
     application_status: 'interviewed',
     conversation_public_id: 'cnv_1',
@@ -53,7 +53,7 @@ const interviews = [
     candidate: { name: 'Lê Hoà', public_id: null, email: null },
     job: { public_id: 'jb_2', title: 'Kế toán' },
     organizer: { public_id: '2003', name: 'Phạm Bình' },
-    interviewers: [{ public_id: '2001', name: 'Nguyễn An', position: 'Kế toán trưởng', email: 'hr@example.com' }],
+    reviewers: [{ name: 'Nguyễn An', email: 'hr@example.com' }],
     application_public_id: 'app_2',
     application_status: null,
     conversation_public_id: null,
@@ -164,13 +164,13 @@ test('employer interview calendar: list, month and read-only view of an invited 
 
   await calendar.getByRole('button', { name: /Lê Hoà/ }).click()
   const quick = page.getByRole('dialog', { name: 'Lê Hoà' })
-  await expect(quick.getByText('Người tổ chức: Phạm Bình')).toBeVisible()
+  await expect(quick.getByText('Tổ chức: Phạm Bình').first()).toBeVisible()
   await expect(quick.getByRole('button', { name: 'Hủy lịch' })).toHaveCount(0)
   await expect(quick.getByLabel('Xem trước CV single_column_v1 trang 1')).toBeVisible()
   await expect(quick.getByRole('button', { name: /Tải PDF|Mời đánh giá/ })).toHaveCount(0)
-  await expect(quick.getByText('Kế toán trưởng · hr@example.com')).toBeHidden()
-  await quick.getByText('Đồng nghiệp tham gia (1)').click()
-  await expect(quick.getByText('Kế toán trưởng · hr@example.com')).toBeVisible()
+  await expect(quick.getByText('hr@example.com')).toBeHidden()
+  await quick.getByText('1 người chấm').click()
+  await expect(quick.getByText('hr@example.com')).toBeVisible()
   await quick.getByRole('button', { name: 'Đóng', exact: true }).click()
 
   await page.getByText('Tháng', { exact: true }).click()
@@ -211,10 +211,10 @@ test('employer interview calendar: an invited reviewer scores a finished round f
 
   const quick = page.getByRole('dialog', { name: 'Lê Hoà' })
   await expect(quick.getByText(/Kết thúc sớm lúc/)).toBeVisible()
-  await expect(quick.getByText('1 phiếu ẩn đến khi bạn gửi phiếu')).toBeVisible()
+  await expect(quick.getByText('Chưa có phiếu')).toBeVisible()
   await quick.getByRole('button', { name: 'Xem chi tiết' }).click()
   const details = page.getByRole('dialog', { name: 'Đánh giá Vòng chuyên môn' })
-  await expect(details.getByText('Gửi phiếu của bạn để xem 1 phiếu của người khác.')).toBeVisible()
+  await expect(details.getByText('Chưa mời ai chấm qua link.')).toBeVisible()
   await expect(details.getByRole('button', { name: 'Nhắc' })).toHaveCount(0)
   await expect.poll(() => page.evaluate(() => (
     Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - window.innerWidth
