@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { buildPages, estimatePageCuts } from './page-flow'
 import {
   addItem,
   addSection,
@@ -17,7 +18,6 @@ import {
   projectDocumentForRenderer,
   moveSection,
   moveSectionToRegion,
-  paginateMeasuredProjection,
   recordDocumentCommand,
   removeItem,
   removeSection,
@@ -259,7 +259,7 @@ describe('canonical CV editor document', () => {
       }],
     }
     const originalProjection = JSON.parse(JSON.stringify(projection))
-    const pages = paginateMeasuredProjection(projection, {}, { page: 600 })
+    const pages = buildPages(projection, estimatePageCuts(projection))
 
     expect(pages.length).toBeGreaterThan(1)
     expect(pages.map((page) => page.number)).toEqual(pages.map((_, index) => index + 1))
@@ -298,41 +298,5 @@ describe('canonical CV editor document', () => {
     history = recordDocumentCommand(history, first, second, 'Cỡ chữ', undefined, { coalesceKey: 'font-scale', timestamp: 500 })
     expect(history.past).toHaveLength(1)
     expect(undoDocumentCommand(history).document).toEqual(initial)
-  })
-
-  it('paginates a measured long section only at stable item boundaries', () => {
-    const section = {
-      instance_id: 'experience_1', section_key: 'experience',
-      items: [1, 2, 3].map((number) => ({ item_id: `item_${number}`, role: `Vai trò ${number}` })),
-    }
-    const projection = { regions: [{ id: 'main', widthPercent: 100, sections: [section] }] }
-    const pages = paginateMeasuredProjection(projection, {
-      sections: { experience_1: 280 },
-      items: { 'experience_1:item_1': 80, 'experience_1:item_2': 80, 'experience_1:item_3': 80 },
-    }, { page: 180 })
-
-    expect(pages).toHaveLength(3)
-    expect(pages.flatMap((page) => page.regions[0].sections.flatMap((item) => item.items.map((entry) => entry.item_id)))).toEqual(['item_1', 'item_2', 'item_3'])
-    expect(section.items).toHaveLength(3)
-  })
-
-  it('keeps the header row on page one and reserves its height there', () => {
-    const header = { instance_id: 'name_1', section_key: 'nameplate', items: [] }
-    const body = {
-      instance_id: 'experience_1', section_key: 'experience',
-      items: [1, 2].map((number) => ({ item_id: `item_${number}`, role: `Vai trò ${number}` })),
-    }
-    const projection = { regions: [
-      { id: 'header', row: 0, widthPercent: 100, sections: [header] },
-      { id: 'main', row: 1, widthPercent: 100, sections: [body] },
-    ] }
-    const measurements = { sections: { name_1: 90, experience_1: 200 }, items: { 'experience_1:item_1': 90, 'experience_1:item_2': 90 } }
-
-    const roomy = paginateMeasuredProjection(projection, measurements, { page: 300, firstPageReserved: 0 })
-    const reserved = paginateMeasuredProjection(projection, measurements, { page: 300, firstPageReserved: 150 })
-
-    expect(roomy).toHaveLength(1)
-    expect(reserved).toHaveLength(2)
-    expect(reserved[1].regions[0].sections).toEqual([])
   })
 })

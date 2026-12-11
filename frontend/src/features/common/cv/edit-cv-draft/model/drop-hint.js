@@ -33,3 +33,9 @@ export function dropPosition(over, pointerY) {
 }
 
 export const DropHintContext = createContext(null)
+
+// Nội dung dài chia qua hai trang: mảnh sau có id riêng (thêm offset) nhưng vẫn tách ra đúng mục/nội dung.
+export function sortableItemId(section, item) {
+  const start = section.slices?.[item.item_id]?.start
+  return `item:${section.instance_id}:${item.item_id}${start ? `:${start}` : ''}`
+}

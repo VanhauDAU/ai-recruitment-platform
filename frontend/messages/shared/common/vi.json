@@ -144,5 +144,6 @@
   "api_error_oauth_registration_closed": "Hệ thống đang tạm dừng đăng ký tài khoản mới. Tài khoản đã có vẫn đăng nhập được.",
   "notification_sound_turn_off": "Tắt âm thanh thông báo",
   "notification_sound_turn_on": "Bật âm thanh thông báo",
-  "notification_open": "Xem"
+  "notification_open": "Xem",
+  "common_cv_preview": "Xem trước"
 }

@@ -43,7 +43,7 @@ function SavedVersionPreview({ version, title }) {
     const sheet = sheetRef.current
     const measure = () => {
       setZoom(Math.min(frame.clientWidth / A4_WIDTH_PX, frame.clientHeight / A4_HEIGHT_PX))
-      setPageCount(Math.max(1, sheet.querySelectorAll('.cv-document-preview__page').length))
+      setPageCount(Math.max(1, sheet.querySelectorAll('[data-cv-page]').length))
     }
     measure()
     const observer = globalThis.ResizeObserver ? new ResizeObserver(measure) : null
@@ -53,7 +53,7 @@ function SavedVersionPreview({ version, title }) {
   }, [])
   useLayoutEffect(() => {
     const sheet = sheetRef.current
-    const page = sheet.querySelectorAll('.cv-document-preview__page')[currentPage]
+    const page = sheet.querySelectorAll('[data-cv-page]')[currentPage]
     if (!page || !zoom) return
     setPageOffset((page.getBoundingClientRect().top - sheet.getBoundingClientRect().top) / zoom)
   }, [currentPage, pageCount, zoom])
