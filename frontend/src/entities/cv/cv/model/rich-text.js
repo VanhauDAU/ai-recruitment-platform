@@ -112,3 +112,86 @@ export function setBlockAlign(value, startBlock, endBlock, align) {
   })
   return document
 }
+
+// Offset dùng chung với con trỏ của trình soạn thảo: các khối nối nhau bằng một ký tự phân cách.
+function blockText(block) {
+  return block.runs?.length ? block.runs.map((run) => run.text).join('') : block.text || ''
+}
+
+function blockSpans(value) {
+  let offset = 0
+  return toRichTextV2(value).content.map((block, index, blocks) => {
+    const text = blockText(block)
+    const span = { block, start: offset, end: offset + text.length }
+    offset = span.end + (index < blocks.length - 1 ? 1 : 0)
+    return span
+  })
+}
+
+function blockRuns(block) {
+  return block.runs?.length ? block.runs : [{ text: block.text || '' }]
+}
+
+function makeBlock(source, runs) {
+  const normalized = normalizeRuns(runs)
+  return {
+    type: source.type === 'bullet' ? 'bullet' : 'paragraph',
+    text: normalized.map((run) => run.text).join(''),
+    runs: normalized,
+    ...(source.align && source.align !== 'left' ? { align: source.align } : {}),
+  }
+}
+
+function sliceRuns(block, from, to) {
+  const runs = []
+  let offset = 0
+  for (const run of blockRuns(block)) {
+    const start = Math.max(from, offset) - offset
+    const end = Math.min(to, offset + run.text.length) - offset
+    if (end > start) runs.push({ text: run.text.slice(start, end), marks: run.marks })
+    offset += run.text.length
+  }
+  return runs
+}
+
+export function richTextLength(value) {
+  return blockSpans(value).at(-1)?.end || 0
+}
+
+export function isInsideRichTextBlock(value, offset) {
+  return blockSpans(value).some((span) => offset > span.start && offset < span.end)
+}
+
+export function sliceRichText(value, start = 0, end = Number.POSITIVE_INFINITY) {
+  const content = []
+  for (const span of blockSpans(value)) {
+    const from = Math.max(start, span.start)
+    const to = Math.min(end, span.end)
+    if (to > from || (span.start === span.end && span.start >= start && span.start < end)) {
+      content.push(makeBlock(span.block, sliceRuns(span.block, from - span.start, to - span.start)))
+    }
+  }
+  return { format: 'rich_text_v2', content }
+}
+
+function joinBlocks(left, right) {
+  return makeBlock(left, [...blockRuns(left), ...blockRuns(right)])
+}
+
+// Ghép lại đoạn văn bản người dùng sửa trong một mảnh (một phần mô tả nằm trên một trang) vào mô tả đầy đủ.
+export function replaceRichTextRange(value, start, end, replacement) {
+  const total = richTextLength(value)
+  const from = Math.min(Math.max(0, start), total)
+  const to = Math.min(Math.max(from, end ?? total), total)
+  const blocks = sliceRichText(value, 0, from).content
+  let middle = toRichTextV2(replacement).content.filter((block) => blockText(block))
+  if (isInsideRichTextBlock(value, from) && blocks.length && middle.length) {
+    blocks.push(joinBlocks(blocks.pop(), middle[0]))
+    middle = middle.slice(1)
+  }
+  blocks.push(...middle)
+  const tail = sliceRichText(value, to).content
+  if (isInsideRichTextBlock(value, to) && blocks.length && tail.length) blocks.push(joinBlocks(blocks.pop(), tail.shift()))
+  blocks.push(...tail)
+  return { format: 'rich_text_v2', content: blocks.filter((block) => block.text) }
+}

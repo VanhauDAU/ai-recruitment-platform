@@ -1,4 +1,3 @@
-import { XIcon } from 'lucide-react'
 import { toast } from '@/shared/lib/toast'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate } from 'react-router'
@@ -36,6 +35,9 @@ import { BUILDER_TOOLS } from '../model/builder-tools'
 import useCvDraftEditor from '../model/use-cv-draft-editor'
 import { useFlipMove } from '../model/use-flip-move'
 import { createSaveCvHandler } from '../model/save-cv-flow'
+import { useHasFormatTarget } from '../model/format-target'
+import { useFocusZoom } from '../model/use-focus-zoom'
+import { useKeyboardInset } from '../model/use-keyboard-inset'
 import BuilderDndContext from './BuilderDndContext'
 import AddSectionsPanel from './panels/AddSectionsPanel'
 import AiSuggestPanel from './panels/AiSuggestPanel'
@@ -51,6 +53,7 @@ import CanvasZoomControls from './canvas/CanvasZoomControls'
 import FormatToolbar from './canvas/FormatToolbar'
 import EditorSaveState from './EditorSaveState'
 import TemplateSwitcher from './TemplateSwitcher'
+import ToolPanel from './ToolPanel'
 import ToolSidebar from './ToolSidebar'
 import { Alert, Dialog, Sheet, SkeletonBlock } from '@/shared/ui/core'
 
@@ -60,16 +63,6 @@ function selectionInDocument(selection, document) {
   if (!section) return null
   if (selection.itemId && !section.items.some((item) => item.item_id === selection.itemId)) return { sectionId: selection.sectionId, itemId: null }
   return selection
-}
-
-function ToolPanel({ title, children, onClose, fullHeight = false }) {
-  return <section className={`grid min-h-0 grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-white ${fullHeight ? 'h-full' : ''}`}>
-    <header className="flex h-[52px] shrink-0 items-center justify-between border-b border-slate-100 px-4">
-      <h2 className="text-[15px] font-extrabold text-slate-800">{title}</h2>
-      <button type="button" aria-label="Đóng bảng công cụ" onClick={onClose} className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-800"><XIcon /></button>
-    </header>
-    <div className="min-h-0 overflow-y-auto p-4">{children}</div>
-  </section>
 }
 
 function CvWysiwygDraftEditor({ publicId, onSaved }) {
@@ -88,6 +81,9 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
   const pendingFocusRef = useRef(null)
   const canvasAreaRef = useRef(null)
   const flip = useFlipMove(canvasAreaRef, builderUi.zoom)
+  const mobileEditing = useHasFormatTarget() && !isDesktop
+  const keyboardInset = useKeyboardInset(mobileEditing)
+  const focusZoom = useFocusZoom({ areaRef: canvasAreaRef, enabled: !isDesktop, zoom: builderUi.zoom, setZoom: builderUi.fit })
   useLayoutEffect(() => { flip.play() }, [editor.document, flip])
 
   useEffect(() => {
@@ -268,8 +264,10 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
     {['failed', 'conflict'].includes(editor.phase) && <div className="z-30 border-b border-slate-200 bg-white px-4 py-2"><EditorSaveState phase={editor.phase} error={editor.error} savedAt={editor.savedAt} onRetry={editor.retrySave} onReload={editor.reloadDraft} /></div>}
     <div className="flex min-h-0 flex-1 gap-3 px-3 pb-3">
       {isDesktop && <><ToolSidebar activeTool={builderUi.activeTool} onChange={chooseTool} />{desktopPanelOpen && <aside className="mt-4 flex max-h-[calc(100%-1rem)] w-[22rem] shrink-0 flex-col self-start overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">{activePanel}</aside>}</>}
-      <main ref={canvasAreaRef} className="relative min-w-0 flex-1 overflow-auto px-4 pb-24 pt-3 lg:px-8" onClick={(event) => { if (event.target === event.currentTarget) setSelection(null) }}>
-        <FormatToolbar className="sticky top-0 z-30 mx-auto mb-3 max-w-full" style={{ width: `max(${210 * builderUi.zoom}mm, 22rem)` }} />
+      <main ref={canvasAreaRef} className="relative min-w-0 flex-1 overflow-auto px-2 pb-24 pt-3 sm:px-4 lg:px-8" onFocusCapture={focusZoom.onFocus} onBlurCapture={focusZoom.onBlur} onClickCapture={focusZoom.onClick} onClick={(event) => { if (event.target === event.currentTarget) setSelection(null) }}>
+        {isDesktop
+          ? <FormatToolbar className="sticky top-0 z-30 mx-auto mb-3 max-w-full" style={{ width: `max(${210 * builderUi.zoom}mm, 22rem)` }} />
+          : <FormatToolbar className={mobileEditing ? 'cv-format-dock' : 'hidden'} style={{ bottom: keyboardInset }} />}
         <CvEditableCanvas
           editor={editor}
           zoom={builderUi.zoom}
@@ -292,10 +290,10 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
           onSelect={selectContent}
           onAvatarUpload={uploadAvatar}
         />
-        <CanvasZoomControls zoom={builderUi.zoom} onIn={builderUi.zoomIn} onOut={builderUi.zoomOut} onFit={() => builderUi.fit(fitZoom(isDesktop))} />
+        {!mobileEditing && <CanvasZoomControls zoom={builderUi.zoom} onIn={() => { focusZoom.forget(); builderUi.zoomIn() }} onOut={() => { focusZoom.forget(); builderUi.zoomOut() }} onFit={() => { focusZoom.forget(); builderUi.fit(fitZoom(isDesktop)) }} />}
       </main>
     </div>
-    {!isDesktop && <div className="fixed inset-x-0 bottom-0 z-40"><ToolSidebar mobile activeTool={builderUi.activeTool} onChange={chooseTool} /></div>}
+    {!isDesktop && !mobileEditing && <div className="fixed inset-x-0 bottom-0 z-40"><ToolSidebar mobile activeTool={builderUi.activeTool} onChange={chooseTool} /></div>}
     <Sheet side="bottom" closePlacement="start" flush title={activeTitle} open={!isDesktop && mobilePanelOpen} onClose={() => setMobilePanelOpen(false)} className="h-[736px] max-h-[85dvh]">{activePanel}</Sheet>
     {confirmationModal}
     {titleRequest && <CvTitleDialog request={titleRequest} onClose={() => setTitleRequest(null)} />}

@@ -369,9 +369,10 @@ test('candidate smoke: owner CV view renders an immutable V2 version, not a draf
 
   await page.goto('/cv/cv_1/xem')
   await expect(page.getByRole('heading', { name: 'CV read-only' })).toBeVisible()
-  await expect(page.getByText('Phiên bản bất biến')).toBeVisible()
-  await expect(page.getByText('Nội dung đã lưu')).toBeVisible()
-  await expect(page.getByLabel('Xem trước CV single_column_v1 trang 1')).toBeVisible()
+  const firstPage = page.getByLabel('Xem trước CV single_column_v1 trang 1')
+  await expect(firstPage).toBeVisible()
+  await expect(firstPage.getByText('Phiên bản bất biến')).toBeVisible()
+  await expect(firstPage.getByText('Nội dung đã lưu')).toBeVisible()
   const exportRequest = page.waitForRequest((request) => request.url().endsWith('/api/candidate/cvs/cv_1/exports/') && request.method() === 'POST')
   await expect(page.getByRole('link', { name: 'Sửa CV' })).toHaveAttribute('href', '/cv/cv_1/chinh-sua')
   await expect(page.getByRole('button', { name: 'Copy CV' })).toBeVisible()

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 const A4_WIDTH_PX = 794
-const CANVAS_GUTTER_PX = 32
+const CANVAS_GUTTER_PX = 20
 
 export function fitZoom(isDesktop) {
   if (isDesktop) return 0.8

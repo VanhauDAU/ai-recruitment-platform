@@ -11,8 +11,8 @@ describe('fitZoom', () => {
   it('fits the A4 page inside a phone viewport with its gutters', () => {
     vi.stubGlobal('innerWidth', 390)
     const zoom = fitZoom(false)
-    expect(zoom * 794 + 32).toBeLessThanOrEqual(390)
-    expect(zoom).toBe(0.45)
+    expect(zoom * 794 + 20).toBeLessThanOrEqual(390)
+    expect(zoom).toBe(0.46)
   })
 
   it('stays between 30% and 80%', () => {

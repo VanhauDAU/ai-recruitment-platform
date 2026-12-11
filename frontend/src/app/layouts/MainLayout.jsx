@@ -27,7 +27,8 @@ export default function MainLayout() {
         <SavedJobsProvider>
           <LoginPromptProvider>
             <div className="flex h-dvh flex-col overflow-clip bg-gray-50">
-              <Header editorMode />
+              {/* Trình sửa CV trên điện thoại dùng toàn màn hình; thanh hành động CV có nút quay lại. */}
+              <div className="hidden shrink-0 lg:block"><Header editorMode /></div>
               <AnnouncementStrip
                 surface={ANNOUNCEMENT_SURFACES.CANDIDATE}
                 path={pathname}

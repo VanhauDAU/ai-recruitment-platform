@@ -47,3 +47,9 @@ export function holdFormatTarget(owner, active) {
 export function isFormatToolbarFocus(element) {
   return holders.size > 0 || Boolean(element && toolbarElement?.contains(element))
 }
+
+const hasTarget = () => target !== null
+
+export function useHasFormatTarget() {
+  return useSyncExternalStore(subscribe, hasTarget, hasTarget)
+}
