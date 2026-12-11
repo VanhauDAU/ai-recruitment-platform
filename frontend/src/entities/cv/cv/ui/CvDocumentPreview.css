@@ -244,11 +244,27 @@
   }
 }
 
-.cv-document-preview__print-layer {
+.cv-document-preview__flow-layer {
+  height: 0;
   left: -100000px;
+  overflow: visible;
   pointer-events: none;
   position: absolute;
   top: 0;
   visibility: hidden;
   width: 210mm;
+}
+
+@media print {
+  .cv-document-preview__flow-layer {
+    display: none !important;
+  }
+}
+
+li[data-cv-continued] {
+  list-style: none;
+}
+
+[data-cv-variant='timeline'] [data-cv-item-id][data-cv-continued]::before {
+  display: none;
 }

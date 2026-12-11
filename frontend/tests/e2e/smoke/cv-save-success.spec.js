@@ -36,7 +36,7 @@ test('trang lưu CV hiện ngay bản xem trước nhiều trang và lật trang
   await page.getByRole('button', { name: 'Trang sau' }).click()
   await expect(page.getByText('Trang 2/2')).toBeVisible()
   const frame = await preview.boundingBox()
-  const last = await preview.getByText('Kỹ sư phần mềm 10').boundingBox()
+  const last = await preview.locator('[data-cv-page="2"]').getByText('Kỹ sư phần mềm 10').boundingBox()
   expect(last.y).toBeGreaterThan(frame.y)
   expect(last.y).toBeLessThan(frame.y + frame.height)
 })

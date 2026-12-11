@@ -1,9 +1,10 @@
 import { ArrowDownIcon, ArrowUpIcon, GripVerticalIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { getCvUiText, hasItemContent } from '@/entities/cv/cv'
+import { getCvUiText, hasItemContent, isInsideRichTextBlock, replaceRichTextRange, sliceRichText } from '@/entities/cv/cv'
 import { EDUCATION_LEVEL_LABELS } from '@/entities/job/job'
 import { Combobox, Tooltip } from '@/shared/ui/core'
+import { sortableItemId } from '../../model/drop-hint'
 import CanvasActionButton from './CanvasActionButton'
 import InlineText from './InlineText'
 import RichTextArea from './RichTextArea'
@@ -45,8 +46,9 @@ const HEADING_FIELDS = ['name', 'degree', 'title']
 const SUB_FIELDS = ['institution', 'issuer', 'organization', 'role']
 
 export default function SortableItem({ item, section, sectionLabel, locale, position, total, selected, onSelect, onChange, onRemove, onMove, onAddAfter, registerPendingEdit, inlineTextStyles, onInlineTextStyle }) {
-  const id = `item:${section.instance_id}:${item.item_id}`
-  const sortable = useSortable({ id })
+  const slice = section.slices?.[item.item_id]
+  const continued = Boolean(slice?.start)
+  const sortable = useSortable({ id: sortableItemId(section, item), disabled: continued })
   const itemLabel = `nội dung ${position + 1} của ${sectionLabel}`
   const styleId = (field) => `item:${section.instance_id}:${item.item_id}:${field}`
   const field = (name, { className = '', placeholder } = {}) => <div key={name} className={`${className} ${item[name] ? '' : 'cv-empty-field'}`}><InlineText value={item[name] || ''} placeholder={placeholder || getCvUiText(name, locale)} ariaLabel={`${name} ${item.item_id}`} className="block" onCommit={(value) => onChange({ [name]: value })} registerPendingEdit={registerPendingEdit} marks={inlineTextStyles?.[styleId(name)]} onMarksChange={(marks) => onInlineTextStyle(styleId(name), marks)} /></div>
@@ -54,9 +56,11 @@ export default function SortableItem({ item, section, sectionLabel, locale, posi
   const hasDates = 'start_date' in item || 'end_date' in item
   const dates = hasDates && <div className={`text-slate-600 ${item.start_date || item.end_date ? '' : 'cv-empty-field'}`}>{dateField('start_date')}<span className={item.start_date && item.end_date ? '' : 'cv-empty-field'}>{' – '}</span>{dateField('end_date')}</div>
   const description = 'description' in item && (section.section_key !== 'summary' || hasRichTextContent(item.description))
-    && <RichTextArea value={item.description} ariaLabel={`Mô tả ${item.item_id}`} placeholder={descriptionHint(section.section_key, locale)} className={hasRichTextContent(item.description) ? '' : 'cv-empty-field'} onCommit={(next) => onChange({ description: next })} registerPendingEdit={registerPendingEdit} />
+    && <RichTextArea value={slice ? sliceRichText(item.description, slice.start, slice.end ?? undefined) : item.description} continued={continued && isInsideRichTextBlock(item.description, slice.start)} ariaLabel={`Mô tả ${item.item_id}`} placeholder={descriptionHint(section.section_key, locale)} className={hasRichTextContent(item.description) ? '' : 'cv-empty-field'} onCommit={(next) => onChange({ description: slice ? replaceRichTextRange(item.description, slice.start, slice.end ?? undefined, next) : next })} registerPendingEdit={registerPendingEdit} />
   let body
-  if (section.section_key === 'summary') {
+  if (continued) {
+    body = <div className="text-slate-700">{description}</div>
+  } else if (section.section_key === 'summary') {
     body = <>{'value' in item && field('value', { placeholder: getCvUiText('summary_hint', locale) })}{description}</>
   } else if (section.section_key === 'skills') {
     body = <div className="flex items-start justify-between gap-3 text-slate-700">{field('name', { className: 'min-w-0 flex-1 break-words' })}<SkillLevelPicker value={item.level} itemId={item.item_id} onChange={(level) => onChange({ level })} /></div>
@@ -66,7 +70,7 @@ export default function SortableItem({ item, section, sectionLabel, locale, posi
     body = <>{dates}{HEADING_FIELDS.filter((name) => name in item).map((name) => field(name, { className: 'font-semibold text-slate-800' }))}{'value' in item && field('value', { className: 'break-words text-slate-600' })}{SUB_FIELDS.filter((name) => name in item).map((name) => field(name, { className: 'text-slate-600' }))}{section.section_key === 'education' && <Combobox size="xs" aria-label={`Bậc học ${item.item_id}`} placeholder="Bậc học (không in lên CV, dùng để gợi ý việc làm)" value={item.degree_level || undefined} options={DEGREE_LEVEL_OPTIONS} onChange={(degree_level) => onChange({ degree_level: degree_level || '' })} className="cv-active-only my-1 w-full text-slate-500" />}<div className="text-slate-700">{description}</div></>
   }
   const itemSelection = { sectionId: section.instance_id, itemId: item.item_id }
-  return <div ref={sortable.setNodeRef} role="group" tabIndex={0} aria-label={`Nội dung ${position + 1} của ${sectionLabel}`} data-active={selected} data-cv-item-id={`${section.instance_id}:${item.item_id}`} onClick={(event) => {
+  return <div ref={sortable.setNodeRef} role="group" tabIndex={0} aria-label={`Nội dung ${position + 1} của ${sectionLabel}`} data-active={selected} data-cv-item-id={`${section.instance_id}:${item.item_id}`} data-cv-continued={continued ? '' : undefined} onClick={(event) => {
     event.stopPropagation()
     onSelect(itemSelection, { openPanel: !event.target.closest?.('[contenteditable="true"],button,input,textarea,[role="combobox"]') })
   }} onFocus={(event) => { if (event.currentTarget === event.target) onSelect(itemSelection, { openPanel: false }) }} onKeyDown={(event) => {
@@ -74,7 +78,7 @@ export default function SortableItem({ item, section, sectionLabel, locale, posi
     event.preventDefault()
     onSelect(itemSelection)
   }} style={{ transform: CSS.Transform.toString(sortable.transform), transition: sortable.transition }} className={`cv-editor-item group/item relative rounded-[2px] outline-none ${itemIsPrinted(section, item) ? '' : 'cv-empty-field'} ${sortable.isDragging ? 'opacity-35' : ''}`}>
-    <Tooltip content="Kéo để di chuyển nội dung"><button type="button" aria-label={`Kéo ${itemLabel}`} className="absolute -left-7 top-0 flex h-6 w-6 cursor-grab items-center justify-center text-slate-400 opacity-100 lg:pointer-events-none lg:opacity-0 lg:group-hover/item:pointer-events-auto lg:group-hover/item:opacity-100 lg:group-focus-within/item:pointer-events-auto lg:group-focus-within/item:opacity-100" {...sortable.attributes} {...sortable.listeners}><GripVerticalIcon /></button></Tooltip>
+    <Tooltip content="Kéo để di chuyển nội dung"><button type="button" aria-label={`Kéo ${itemLabel}`} className="cv-item-grip absolute -left-7 top-0 flex h-6 w-6 cursor-grab items-center justify-center text-slate-400 opacity-100 lg:pointer-events-none lg:opacity-0 lg:group-hover/item:pointer-events-auto lg:group-hover/item:opacity-100 lg:group-focus-within/item:pointer-events-auto lg:group-focus-within/item:opacity-100" {...sortable.attributes} {...sortable.listeners}><GripVerticalIcon /></button></Tooltip>
     {body}
     <div className="cv-item-toolbar absolute bottom-full right-0 z-20 flex items-center gap-0.5 rounded-md bg-white/95 p-0.5 shadow-md ring-1 ring-slate-200"><CanvasActionButton compact label="Di chuyển lên trên" ariaLabel={`Đưa ${itemLabel} lên`} disabled={position === 0} onClick={() => onMove(-1)}><ArrowUpIcon /></CanvasActionButton><CanvasActionButton compact label="Di chuyển xuống dưới" ariaLabel={`Đưa ${itemLabel} xuống`} disabled={position === total - 1} onClick={() => onMove(1)}><ArrowDownIcon /></CanvasActionButton><CanvasActionButton compact label="Xóa nội dung" ariaLabel={`Xóa ${itemLabel}`} tone="danger" onClick={onRemove}><Trash2Icon /></CanvasActionButton><CanvasActionButton compact label="Thêm nội dung ngay sau" ariaLabel={`Thêm nội dung sau ${itemLabel}`} tone="primary" onClick={onAddAfter}><PlusIcon /></CanvasActionButton></div>
   </div>

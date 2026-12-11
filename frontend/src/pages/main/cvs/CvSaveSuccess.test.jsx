@@ -15,7 +15,7 @@ vi.mock('@/entities/cv/cv', async () => ({
   ...(await vi.importActual('@/entities/cv/cv/api/cv.keys')),
   getCv: mocks.getCv,
   getCvVersion: mocks.getCvVersion,
-  CvDocumentPreview: ({ document, rendererKey }) => <article className="cv-document-preview__page" data-testid="saved-version-document">{rendererKey}:{document.content_json.personal_info.full_name}</article>,
+  CvDocumentPreview: ({ document, rendererKey }) => <article className="cv-document-preview__page" data-cv-page="1" data-testid="saved-version-document">{rendererKey}:{document.content_json.personal_info.full_name}</article>,
   createCvPdfExport: mocks.createCvPdfExport,
   downloadCvPdf: mocks.downloadCvPdf,
   getCvPdfExport: mocks.getCvPdfExport,
