@@ -8,6 +8,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-13
 
+#### Added — Thông báo Telegram khi có tài khoản đăng ký mới
+
+- Nhóm Telegram nhận góp ý cũng nhận thông báo khi tạo tài khoản ứng viên hoặc nhà tuyển dụng qua email hay đăng nhập mạng xã hội. Tin nhắn có mã tài khoản và liên kết đến cổng quản trị.
+
 #### Fixed — Mở thẳng form đăng tin khi tắt AI
 
 - Khi admin tắt **Bật AI tạo tin tuyển dụng**, nút **Đăng tin** và các liên kết tạo tin bằng AI mở biểu mẫu nhập thủ công, đồng thời giữ chiến dịch đã chọn.

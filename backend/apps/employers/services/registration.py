@@ -7,7 +7,7 @@ from django.utils.translation import gettext as _
 from rest_framework.exceptions import ValidationError
 
 from apps.accounts.models import User
-from apps.accounts.services import ensure_registration_open
+from apps.accounts.services import ensure_registration_open, queue_registration_notice
 
 from .profiles import get_or_create_recruiter
 
@@ -60,6 +60,7 @@ def register_employer(validated_data):
                 role=User.Role.EMPLOYER,
             )
             recruiter = complete_registration_profile(user, account_data)
+            queue_registration_notice(user)
     except IntegrityError as error:
         raise ValidationError(
             {'email': _('Email này đã được sử dụng cho một tài khoản nhà tuyển dụng.')}
