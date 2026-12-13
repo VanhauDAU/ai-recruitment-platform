@@ -8,6 +8,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-13
 
+#### Added — Hiệu ứng tuyết nhẹ trên trang chủ
+
+- Một lượt tuyết rơi nhẹ ở hai mép đầu trang khi mở trang chủ. Hiệu ứng nằm ngoài khung tìm kiếm và thẻ việc làm, tự kết thúc sau chưa đầy 5 giây và ẩn khi bật chế độ giảm chuyển động.
+
 #### Fixed — Mở thẳng form đăng tin khi tắt AI
 
 - Khi admin tắt **Bật AI tạo tin tuyển dụng**, nút **Đăng tin** và các liên kết tạo tin bằng AI mở biểu mẫu nhập thủ công, đồng thời giữ chiến dịch đã chọn.
