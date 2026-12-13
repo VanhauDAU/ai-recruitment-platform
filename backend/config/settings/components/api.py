@@ -48,6 +48,7 @@ REST_FRAMEWORK = {
         'application_cv_export': '30/hour',
         'campaign_launch': '10/hour',
         'campaign_social_post': '30/hour',
+        'google_meet_link': '30/hour',
         'campaign_ai_content': '20/hour',
         'cv_share_link': '30/hour',
         'cv_publish': '30/hour',

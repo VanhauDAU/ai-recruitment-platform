@@ -18,6 +18,7 @@ from apps.candidates.models import CandidateProfile
 from apps.cvs.models import UserCv
 from apps.cvs.services import permanently_delete_cv
 from apps.employers.models import RecruiterProfile
+from apps.integrations.services import disconnect as disconnect_google
 from apps.messaging.services import erase_user_messages
 
 from ..domain import (
@@ -101,6 +102,7 @@ def _erase_personal_data(user):
         RecruiterProfile.objects.filter(user=user).update(
             contact_phone=None, verified_phone=None, position_title='', gender=''
         )
+        disconnect_google(user)
     else:
         for cv in UserCv.objects.filter(user=user):
             permanently_delete_cv(cv=cv, actor=user)

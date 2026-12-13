@@ -433,5 +433,11 @@
   "interview_report_stat_candidates": "Candidates",
   "interview_report_stat_rounds": "Interview rounds",
   "interview_report_stat_reviews": "Scorecards",
-  "interview_report_pdf_hint": "PDF includes a manual approval sign-off block."
+  "interview_report_pdf_hint": "PDF includes a manual approval sign-off block.",
+  "interview_meet_create": "Create Google Meet link",
+  "interview_meet_connect": "Connect Google to create Meet links",
+  "interview_meet_reconnect": "Reconnect Google",
+  "interview_meet_created": "Google Meet link created.",
+  "interview_meet_failed": "Could not create a Google Meet link. Please try again.",
+  "interview_meet_account": "as {email}"
 }

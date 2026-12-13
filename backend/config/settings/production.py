@@ -323,6 +323,22 @@ if CAMPAIGN_SOCIAL_LIVE_NETWORKS:
         _errors.append(
             'CAMPAIGN_SOCIAL_TOKEN_ENCRYPTION_KEY không được dùng lại secret hệ thống khác.'
         )
+if GOOGLE_INTEGRATION_TOKEN_ENCRYPTION_KEY:
+    try:
+        Fernet(GOOGLE_INTEGRATION_TOKEN_ENCRYPTION_KEY.encode())
+    except (TypeError, ValueError):
+        _errors.append('GOOGLE_INTEGRATION_TOKEN_ENCRYPTION_KEY phải là Fernet key hợp lệ.')
+    if GOOGLE_INTEGRATION_TOKEN_ENCRYPTION_KEY in {
+        SECRET_KEY,
+        SIMPLE_JWT.get('SIGNING_KEY', ''),
+        EMPLOYER_SMS_PAYLOAD_ENCRYPTION_KEY,
+        CAMPAIGN_SOCIAL_TOKEN_ENCRYPTION_KEY,
+    } - {''}:
+        _errors.append(
+            'GOOGLE_INTEGRATION_TOKEN_ENCRYPTION_KEY không được dùng lại secret hệ thống khác.'
+        )
+    if not GOOGLE_INTEGRATION_REDIRECT_URI.startswith('https://'):
+        _errors.append('GOOGLE_INTEGRATION_REDIRECT_URI production phải dùng HTTPS.')
 
 if _errors:
     raise ImproperlyConfigured(

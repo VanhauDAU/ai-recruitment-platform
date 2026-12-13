@@ -62,6 +62,7 @@ api_portal_patterns = [
                 ('jobs/', 'apps.jobs.api.urls.employer'),
                 ('dashboard/', 'apps.dashboard.api.urls.employer'),
                 ('', 'apps.messaging.api.urls.employer'),
+                ('integrations/', 'apps.integrations.api.urls.employer'),
             )
         ),
     ),

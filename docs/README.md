@@ -96,6 +96,7 @@ ADR-0046.
 | [trien-khai-bang-chung-dpa.md](06-deployment/trien-khai-bang-chung-dpa.md) | Cấu hình bằng chứng DPA (chưa kích hoạt) |
 | [nha-cung-cap-sms.md](06-deployment/nha-cung-cap-sms.md) | Adapter SMS xác thực số điện thoại (chưa có gateway production) |
 | [tich-hop-mang-xa-hoi.md](06-deployment/tich-hop-mang-xa-hoi.md) | Cấu hình app Facebook, Instagram, Threads, LinkedIn để tự đăng bài chiến dịch |
+| [tich-hop-google-meet.md](06-deployment/tich-hop-google-meet.md) | Cấu hình Google Cloud Console và biến môi trường để NTD tạo link Google Meet |
 
 ## 07-algorithms
 
