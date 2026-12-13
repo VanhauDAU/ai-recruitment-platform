@@ -116,7 +116,7 @@ const LEGACY_BASES = [
   ['/tuyendung', employerMarketingPath, SERVES_EMPLOYER],
 ]
 const MAIN_ORIGIN = mainSitePath('')
-const MAIN_SITE_SEGMENTS = /^\/(viec-lam|cong-ty|cv|mau-cv|blog|tro-giup|brand|tuyen-dung|tai-khoan|chinh-sach-cookie)(\/|$)/
+const MAIN_SITE_SEGMENTS = /^\/(viec-lam|cong-ty|cv|mau-cv|blog|tro-giup|brand|tuyen-dung|tai-khoan|chinh-sach-cookie|chinh-sach-bao-mat)(\/|$)/
 
 const underBase = (pathname, base) => pathname === base || pathname.startsWith(`${base}/`)
 

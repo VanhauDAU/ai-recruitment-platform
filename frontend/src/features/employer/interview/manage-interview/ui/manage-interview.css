@@ -3,6 +3,9 @@
 
 .iv-form__place { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px; }
 .iv-form__place > :only-child { grid-column: 1 / -1; }
+.iv-meet { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.iv-meet__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-width: 0; }
+.iv-meet__hint { min-width: 0; overflow: hidden; color: var(--ds-fg-subtle); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
 .iv-extra { display: flex; flex-direction: column; gap: 12px; }
 .iv-extra__toggle { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; padding: 2px 0; border: 0; background: none; color: var(--ds-fg-muted); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
 .iv-extra__toggle:hover { color: var(--ds-fg); }

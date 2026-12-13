@@ -197,6 +197,17 @@ OAUTH_EMPLOYER_CALLBACK_URL = config(
     'OAUTH_EMPLOYER_CALLBACK_URL',
     default=f'{EMPLOYER_FRONTEND_URL.rstrip("/")}{EMPLOYER_APP_BASE}/oauth/callback',
 )
+# Kết nối Google của NTD để tạo link Meet (ADR-0047): dùng chung OAuth client đăng nhập Google.
+GOOGLE_INTEGRATION_REDIRECT_URI = config(
+    'GOOGLE_INTEGRATION_REDIRECT_URI',
+    default=f'{FRONTEND_URL.rstrip("/")}/api/employer/integrations/google/callback/',
+)
+GOOGLE_INTEGRATION_TOKEN_ENCRYPTION_KEY = config(
+    'GOOGLE_INTEGRATION_TOKEN_ENCRYPTION_KEY', default=''
+).strip()
+GOOGLE_INTEGRATION_HTTP_TIMEOUT_SECONDS = config(
+    'GOOGLE_INTEGRATION_HTTP_TIMEOUT_SECONDS', default=10.0, cast=float
+)
 OAUTH_STATE_TTL = config('OAUTH_STATE_TTL', default=600, cast=int)  # state chống CSRF: 10 phút
 OAUTH_CODE_TTL = config('OAUTH_CODE_TTL', default=60, cast=int)
 

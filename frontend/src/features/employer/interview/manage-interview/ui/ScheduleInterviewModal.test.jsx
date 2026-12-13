@@ -11,6 +11,8 @@ const api = vi.hoisted(() => ({
   getInterviewConflicts: vi.fn(),
 }))
 vi.mock('@/entities/messaging/interview', async (importOriginal) => ({ ...(await importOriginal()), ...api }))
+const google = vi.hoisted(() => ({ getGoogleConnection: vi.fn(), createMeetLink: vi.fn() }))
+vi.mock('@/entities/account/google-connection/api/google-connection.api', async (importOriginal) => ({ ...(await importOriginal()), ...google }))
 vi.mock('@/entities/application/application/api/application.api', async (importOriginal) => ({
   ...(await importOriginal()),
   getReviewContacts: vi.fn().mockResolvedValue([]),
@@ -39,6 +41,8 @@ describe('ScheduleInterviewModal', () => {
     api.scheduleApplicationInterview.mockReset().mockResolvedValue({ public_id: 'itv_1', conversation_public_id: 'cnv_1' })
     api.updateInterview.mockReset().mockResolvedValue({ public_id: 'itv_1' })
     api.getInterviewConflicts.mockReset().mockResolvedValue([])
+    google.getGoogleConnection.mockReset().mockResolvedValue({ available: false })
+    google.createMeetLink.mockReset()
   })
 
   it('sends the proposal for the application with a reviewer whose email typo is fixed first', async () => {
@@ -123,5 +127,42 @@ describe('ScheduleInterviewModal', () => {
     await waitFor(() => expect(api.updateInterview).toHaveBeenCalledWith('itv_1', expect.objectContaining({
       meeting_url: 'https://meet.example.com/b',
     })))
+  })
+
+  const onlineEdit = {
+    mode: 'edit',
+    previous: { public_id: 'itv_1', starts_at: '2026-12-03T03:30:00Z', duration_minutes: 60, mode: 'online', meeting_url: '' },
+  }
+
+  it('fills the meeting link with a new Google Meet room', async () => {
+    const user = userEvent.setup()
+    google.getGoogleConnection.mockResolvedValue({ available: true, connected: true, status: 'connected', email: 'ntd@gmail.com' })
+    google.createMeetLink.mockResolvedValue('https://meet.google.com/abc-defg-hij')
+    renderModal(onlineEdit)
+
+    await user.click(await screen.findByRole('button', { name: 'Tạo link Google Meet' }))
+    await waitFor(() => expect(screen.getByLabelText('Link họp trực tuyến')).toHaveValue('https://meet.google.com/abc-defg-hij'))
+    await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+    await waitFor(() => expect(api.updateInterview).toHaveBeenCalledWith('itv_1', expect.objectContaining({
+      meeting_url: 'https://meet.google.com/abc-defg-hij',
+    })))
+  })
+
+  it('sends a recruiter without Google to the integrations page and hides the button when unavailable', async () => {
+    google.getGoogleConnection.mockResolvedValue({ available: true, connected: false, status: null })
+    const { unmount } = render(withQueryClient(
+      <MemoryRouter>
+        <ScheduleInterviewModal target={{ application: 'app_1' }} candidateName="An" jobTitle="Backend" onClose={vi.fn()} {...onlineEdit} />
+      </MemoryRouter>,
+    ))
+    const connect = await screen.findByRole('link', { name: 'Kết nối Google để tạo link Meet' })
+    expect(connect.getAttribute('href')).toMatch(/\/cai-dat\/tich-hop$/)
+    expect(connect).toHaveAttribute('target', '_blank')
+    unmount()
+
+    google.getGoogleConnection.mockResolvedValue({ available: false })
+    renderModal(onlineEdit)
+    await waitFor(() => expect(google.getGoogleConnection).toHaveBeenCalledTimes(2))
+    expect(screen.queryByRole('button', { name: 'Tạo link Google Meet' })).not.toBeInTheDocument()
   })
 })

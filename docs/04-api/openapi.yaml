@@ -16371,6 +16371,61 @@ paths:
                 items:
                   $ref: '#/components/schemas/Industry'
           description: ''
+  /api/employer/integrations/google/:
+    get:
+      operationId: employer_integrations_google_retrieve
+      summary: Trạng thái kết nối Google (tạo link Google Meet)
+      tags:
+      - integrations
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoogleConnectionStatus'
+          description: ''
+    delete:
+      operationId: employer_integrations_google_destroy
+      summary: Ngắt kết nối Google và thu hồi quyền
+      tags:
+      - integrations
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/employer/integrations/google/authorize/:
+    post:
+      operationId: employer_integrations_google_authorize_create
+      summary: Bắt đầu kết nối Google (trả URL màn hình đồng ý của Google)
+      tags:
+      - integrations
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoogleConnectStart'
+          description: ''
+  /api/employer/integrations/google/meet-links/:
+    post:
+      operationId: employer_integrations_google_meet_links_create
+      summary: Tạo một phòng Google Meet mới bằng tài khoản Google đã kết nối
+      tags:
+      - integrations
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoogleMeetLink'
+          description: ''
   /api/employer/interviews/:
     get:
       operationId: employer_interviews_retrieve
@@ -35542,6 +35597,58 @@ components:
       description: |-
         * `ward` - ward
         * `place` - place
+    GoogleConnectStart:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+      required:
+      - url
+    GoogleConnectionStatus:
+      type: object
+      properties:
+        available:
+          type: boolean
+        connected:
+          type: boolean
+        status:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/GoogleConnectionStatusStatusEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        connected_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - available
+      - connected
+      - connected_at
+      - email
+      - status
+    GoogleConnectionStatusStatusEnum:
+      enum:
+      - connected
+      - expired
+      type: string
+      description: |-
+        * `connected` - Đang kết nối
+        * `expired` - Hết hạn, cần kết nối lại
+    GoogleMeetLink:
+      type: object
+      properties:
+        meeting_url:
+          type: string
+          format: uri
+      required:
+      - meeting_url
     GroupEnum:
       enum:
       - campaign

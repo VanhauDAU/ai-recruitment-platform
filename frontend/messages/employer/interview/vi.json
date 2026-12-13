@@ -405,5 +405,11 @@
   "interview_report_stat_candidates": "Ứng viên",
   "interview_report_stat_rounds": "Vòng phỏng vấn",
   "interview_report_stat_reviews": "Phiếu đánh giá",
-  "interview_report_pdf_hint": "Bản PDF có mục ký duyệt thủ công."
+  "interview_report_pdf_hint": "Bản PDF có mục ký duyệt thủ công.",
+  "interview_meet_create": "Tạo link Google Meet",
+  "interview_meet_connect": "Kết nối Google để tạo link Meet",
+  "interview_meet_reconnect": "Kết nối lại Google",
+  "interview_meet_created": "Đã tạo link Google Meet.",
+  "interview_meet_failed": "Không tạo được link Google Meet. Hãy thử lại.",
+  "interview_meet_account": "bằng {email}"
 }

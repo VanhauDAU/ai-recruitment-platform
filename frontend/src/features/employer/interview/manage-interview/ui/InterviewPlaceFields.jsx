@@ -1,6 +1,7 @@
 import { INTERVIEW_MODES } from '@/entities/messaging/interview'
 import { m } from '@/shared/config/i18n'
 import { Field, Input, Segmented } from '@/shared/ui/core'
+import CreateMeetLinkButton from './CreateMeetLinkButton'
 
 const ERROR_TEXT = {
   location: { required: m.interview_form_location_required },
@@ -26,14 +27,17 @@ export default function InterviewPlaceFields({ values, errors, disabled = false,
       )}
       {values.mode === 'online' && (
         <Field label={m.interview_form_meeting_url()} error={errorOf('meetingUrl')} required>
-          <Input
-            type="url"
-            inputMode="url"
-            placeholder="https://"
-            value={values.meetingUrl}
-            maxLength={500}
-            onChange={(event) => onChange('meetingUrl', event.target.value)}
-          />
+          <div className="iv-meet">
+            <Input
+              type="url"
+              inputMode="url"
+              placeholder="https://"
+              value={values.meetingUrl}
+              maxLength={500}
+              onChange={(event) => onChange('meetingUrl', event.target.value)}
+            />
+            <CreateMeetLinkButton onCreated={(url) => onChange('meetingUrl', url)} />
+          </div>
         </Field>
       )}
     </div>

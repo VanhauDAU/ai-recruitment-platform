@@ -127,6 +127,7 @@ describe('portals on their own subdomains', () => {
     expect(resolve('/tuyendung/app/jobs/jb_1/edit')).toBe('/app/tin-tuyen-dung/jb_1/chinh-sua')
     expect(resolve('/tuyendung/dich-vu')).toBe('/dich-vu')
     expect(resolve('/viec-lam/ky-su-backend')).toBe('https://main.example.test/viec-lam/ky-su-backend')
+    expect(resolve('/chinh-sach-bao-mat')).toBe('https://main.example.test/chinh-sach-bao-mat')
     expect(resolve('/khong-ton-tai')).toBeNull()
   })
 })

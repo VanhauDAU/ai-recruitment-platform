@@ -1,6 +1,23 @@
 import { expect, test } from '@playwright/test'
 import { chooseSelectOption, mockPublicApi } from './helpers'
 
+test('public privacy policy is linked from home and accessible without signing in', { tag: '@responsive' }, async ({ page }) => {
+  await mockPublicApi(page)
+  await page.goto('/')
+  const privacyLink = page.locator('footer').getByRole('link', { name: 'Chính sách bảo mật', exact: true })
+  await expect(privacyLink).toHaveAttribute('href', '/chinh-sach-bao-mat')
+  await privacyLink.click()
+
+  await expect(page).toHaveURL(/\/chinh-sach-bao-mat$/)
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1, name: 'Chính sách bảo mật' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dữ liệu người dùng Google' })).toBeVisible()
+  await expect(page).toHaveTitle('Chính sách bảo mật | ProCV')
+  await expect.poll(() => page.evaluate(() => (
+    document.documentElement.scrollWidth - window.innerWidth
+  ))).toBeLessThanOrEqual(1)
+})
+
 test('public smoke: home and jobs routes load', { tag: '@responsive' }, async ({ page }, testInfo) => {
   await mockPublicApi(page)
   let currentUserRequestCount = 0

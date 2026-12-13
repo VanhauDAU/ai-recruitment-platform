@@ -6,6 +6,18 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ## [Unreleased]
 
+### 2026-12-13
+
+#### Added — Tạo link Google Meet trong cổng nhà tuyển dụng (ADR-0047)
+
+- NTD kết nối tài khoản Google ở Cài đặt › Kết nối tài khoản (`GoogleConnectionPanel`), chỉ xin quyền `meetings.space.created`; refresh token lưu mã hóa Fernet (`GOOGLE_INTEGRATION_TOKEN_ENCRYPTION_KEY`), ngắt kết nối thì thu hồi ở Google và xóa, yêu cầu xóa dữ liệu NTD cũng gỡ kết nối.
+- Form hẹn phỏng vấn (đơn và hàng loạt) có nút **Tạo link Google Meet** điền link phòng mở (`accessType: OPEN`); chưa kết nối thì nút dẫn sang trang kết nối ở tab mới. Nút theo kiểu Google dùng chung `shared/ui/google/GoogleButton`, logo G màu chuyển từ `SocialLoginButtons` sang `shared/ui/google/GoogleLogo`.
+- App backend mới `apps/integrations`: `GET/DELETE /api/employer/integrations/google/`, `POST .../authorize/`, `GET .../callback/`, `POST .../meet-links/` (throttle 30/giờ). Thiếu client Google hoặc key mã hóa ở production thì tính năng tự ẩn. Hướng dẫn cấu hình: `docs/06-deployment/tich-hop-google-meet.md`.
+
+#### Added
+
+- Công bố Chính sách bảo mật song ngữ tại `/chinh-sach-bao-mat` cho ứng viên và nhà tuyển dụng, bao gồm việc sử dụng dữ liệu Google khi đăng nhập và tạo liên kết phỏng vấn Google Meet. Thêm liên kết ở chân trang hai cổng, trang quyền riêng tư nhà tuyển dụng và sitemap.
+
 ### 2026-12-11
 
 #### Fixed — CV Builder trên điện thoại: con trỏ, chia trang khít, giao diện mobile

@@ -1,4 +1,4 @@
-Django==5.2.19
+Django==5.2.20
 djangorestframework==3.18.3
 channels==4.3.2
 channels-redis==4.3.0

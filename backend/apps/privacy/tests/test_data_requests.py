@@ -18,6 +18,7 @@ from apps.cvs.services import (
 )
 from apps.employers.models import RecruiterProfile
 from apps.employers.tests.factories import make_company, make_recruiter
+from apps.integrations.models import GoogleConnection
 
 from ..models import DataSubjectRequest
 
@@ -173,6 +174,14 @@ class EmployerDataRequestTests(APITestCase):
         member_profile.company = company
         member_profile.company_role = RecruiterProfile.CompanyRole.MEMBER
         member_profile.save()
+        GoogleConnection.objects.create(
+            user=member,
+            google_sub='g-1',
+            google_email='member@gmail.com',
+            scopes='openid',
+            refresh_token_ciphertext='cipher',
+            connected_at=timezone.now(),
+        )
 
         _auth(self.client, owner)
         blocked = self.client.post(LIST_URL, {'kind': 'erasure'}, format='json')
@@ -188,6 +197,7 @@ class EmployerDataRequestTests(APITestCase):
         self.assertIsNone(member_profile.verified_phone)
         self.assertIsNone(member_profile.contact_phone)
         self.assertEqual(member_profile.company_id, company.pk)
+        self.assertFalse(GoogleConnection.objects.filter(user=member).exists())
 
     def test_employer_export_lists_company_and_profile(self):
         user, _profile = make_recruiter('ntd@example.com')

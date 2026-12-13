@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     'apps.ai_core',
     'apps.matching',
     'apps.campaigns',
+    'apps.integrations',
     'apps.dashboard',
     'apps.sitecontent',
     'apps.blog',

@@ -46,6 +46,7 @@ def production_env():
             'EMPLOYER_DPA_DOCUMENT_SHA256': 'a' * 64,
             'EMPLOYER_SMS_OTP_ENABLED': 'False',
             'CAMPAIGN_SOCIAL_TOKEN_ENCRYPTION_KEY': Fernet.generate_key().decode(),
+            'GOOGLE_INTEGRATION_TOKEN_ENCRYPTION_KEY': Fernet.generate_key().decode(),
             'ADMIN_MFA_ENCRYPTION_KEY': Fernet.generate_key().decode(),
             'CLOUDFLARE_ACCESS_TEAM_DOMAIN': 'procv.cloudflareaccess.com',
             'CLOUDFLARE_ACCESS_AUD': 'a' * 64,
@@ -61,6 +62,7 @@ def production_env():
 REJECTED_CASES = [
     ('Thiếu Cloudflare Access cho admin', {'CLOUDFLARE_ACCESS_TEAM_DOMAIN': '', 'CLOUDFLARE_ACCESS_AUD': ''}),
     ('Khóa TOTP admin không hợp lệ', {'ADMIN_MFA_ENCRYPTION_KEY': 'not-a-fernet-key'}),
+    ('Khóa token Google không hợp lệ', {'GOOGLE_INTEGRATION_TOKEN_ENCRYPTION_KEY': 'not-a-fernet-key'}),
     ('SECRET_KEY mẫu trong .env.example', {'SECRET_KEY': 'django-insecure-local-only-' + 'x' * 40}),
     ('ALLOWED_HOSTS chứa *', {'ALLOWED_HOSTS': 'procv.site,*'}),
     ('CORS origin http://', {'CORS_ALLOWED_ORIGINS': 'http://procv.site'}),

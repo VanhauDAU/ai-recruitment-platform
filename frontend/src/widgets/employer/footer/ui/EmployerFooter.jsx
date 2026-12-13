@@ -139,6 +139,7 @@ export default function EmployerFooter() {
             <p>{copyright}</p>
           </div>
           <div className="mk-footer__legal">
+            <a href={mainSitePath('/chinh-sach-bao-mat')} className="mk-footer__link">{m.privacy_policy_title()}</a>
             <a href={mainSitePath('/chinh-sach-cookie')} className="mk-footer__link">{m.account_cookie_policy()}</a>
             <CookieSettingsButton className="mk-footer__link" />
           </div>
