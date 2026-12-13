@@ -20,6 +20,7 @@ import { pendingNoticeOf, statusSteps } from '../model/application-workspace'
 import ApplicationCvPreview from './ApplicationCvPreview'
 import ApplicationHistoryTimeline from './ApplicationHistoryTimeline'
 import MessageCandidateButton from './MessageCandidateButton'
+import './application-workspace.css'
 
 const EYEBROW = 'm-0 text-[11px] font-semibold uppercase tracking-wide text-fg-subtle'
 
@@ -154,10 +155,16 @@ export default function ApplicationInfoTab({
                   onInterview={onInterview}
                 />
               </div>
-              <div className="flex min-w-0 flex-col items-stretch gap-1 border-t border-dashed border-line pt-4 sm:border-t-0 sm:border-l sm:border-solid sm:pt-0 sm:pl-5 [&_.ds-btn]:!justify-start">
-                <p className={EYEBROW}>{m.employer_workspace_app_candidate_actions()}</p>
-                <MessageCandidateButton application={application} variant="ghost" block />
-                <SaveToTalentPoolButton application={application} candidateName={candidateName} variant="ghost" block />
+              <div className="flex min-w-0 flex-col items-stretch gap-2 border-t border-dashed border-line pt-4 sm:border-t-0 sm:border-l sm:border-solid sm:pt-0 sm:pl-5">
+                <p className={`${EYEBROW} mb-1`}>{m.employer_workspace_app_candidate_actions()}</p>
+                <MessageCandidateButton application={application} variant="ghost" block className="aw-action" />
+                <SaveToTalentPoolButton
+                  application={application}
+                  candidateName={candidateName}
+                  variant="ghost"
+                  block
+                  className="aw-action aw-action--save"
+                />
                 {!application.candidate_blocked && (
                   <BlockCandidateButton
                     application={application}
@@ -165,12 +172,14 @@ export default function ApplicationInfoTab({
                     label={m.employer_workspace_app_block()}
                     variant="ghost"
                     block
+                    className="aw-action aw-action--danger aw-action--danger-first"
                   />
                 )}
                 {TERMINAL_APPLICATION_STATUSES.includes(application.status) && (
                   <DeleteApplicationsButton
                     variant="ghost"
                     block
+                    className={`aw-action aw-action--danger${application.candidate_blocked ? ' aw-action--danger-first' : ''}`}
                     publicIds={[application.public_id]}
                     title={m.employer_workspace_app_delete_one_title({ name: candidateName })}
                     label={m.employer_workspace_app_delete_one()}

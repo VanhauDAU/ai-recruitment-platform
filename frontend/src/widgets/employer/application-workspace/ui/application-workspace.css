@@ -65,3 +65,71 @@
 @container ivr (min-width: 960px) {
   .iv-round[data-side] { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; }
 }
+
+/* Nhóm "Với ứng viên": mỗi nút là một hàng có ô biểu tượng theo sắc thái, hover tô ô và trượt mũi tên. */
+.aw-action { --tone: var(--ds-brand-strong); --tone-soft: var(--ds-brand-soft); }
+.aw-action.ds-btn {
+  height: 44px;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0 10px 0 6px;
+  border: 1px solid var(--ds-line);
+  border-radius: 10px;
+  background: var(--ds-surface);
+  color: var(--ds-fg);
+  font-weight: 600;
+  box-shadow: 0 1px 1px rgb(15 23 42 / 0.03);
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+.aw-action--save { --tone: var(--ds-warning); --tone-soft: var(--ds-warning-soft); }
+.aw-action--danger { --tone: var(--ds-danger); --tone-soft: var(--ds-danger-soft); }
+.aw-action--danger.ds-btn { color: var(--ds-danger); }
+.aw-action.ds-btn > svg:first-child {
+  box-sizing: content-box;
+  width: 16px;
+  height: 16px;
+  padding: 7px;
+  border-radius: 8px;
+  background: var(--tone-soft);
+  color: var(--tone);
+  transition: background-color 160ms ease, color 160ms ease, transform 200ms cubic-bezier(.34, 1.56, .64, 1);
+}
+.aw-action.ds-btn::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  opacity: 0;
+  transform: translateX(-6px) rotate(45deg);
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+.aw-action.ds-btn:hover:not(:disabled, [aria-disabled='true']) {
+  border-color: color-mix(in oklab, var(--tone) 45%, transparent);
+  background: color-mix(in oklab, var(--tone-soft) 55%, var(--ds-surface));
+  box-shadow: 0 2px 6px color-mix(in oklab, var(--tone) 14%, transparent);
+  color: var(--ds-fg);
+}
+.aw-action--danger.ds-btn:hover:not(:disabled, [aria-disabled='true']) { color: var(--ds-danger); }
+.aw-action.ds-btn:hover:not(:disabled, [aria-disabled='true']) > svg:first-child {
+  background: var(--tone);
+  color: #fff;
+  transform: scale(1.06) rotate(-6deg);
+}
+.aw-action.ds-btn:hover:not(:disabled, [aria-disabled='true'])::after { opacity: 0.55; transform: translateX(0) rotate(45deg); }
+.aw-action.ds-btn:active:not(:disabled, [aria-disabled='true']) { transform: scale(0.98); }
+/* "Đã trong kho": giữ trạng thái đạt được rõ ràng thay vì mờ như nút tắt. */
+.aw-action.ds-btn:disabled:not([aria-busy='true']) { opacity: 1; border-style: dashed; background: var(--ds-subtle); color: var(--ds-fg-muted); }
+.aw-action--save.ds-btn:disabled > svg:first-child { color: var(--ds-warning); }
+.aw-action--danger-first { position: relative; margin-top: 11px; }
+.aw-action--danger-first::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  inset-inline: 6px;
+  border-top: 1px dashed var(--ds-line);
+}
+@media (prefers-reduced-motion: reduce) {
+  .aw-action.ds-btn, .aw-action.ds-btn > svg, .aw-action.ds-btn::after { transition: none; }
+}
