@@ -8,6 +8,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-13
 
+#### Fixed — Trang chủ có nội dung tĩnh cho trình thu thập không chạy JS
+
+- `frontend/index.html` thêm khối `<noscript>` (tên, mô tả ProCV, link Chính sách bảo mật / Điều khoản / Cookie) để kiểm tra thương hiệu OAuth của Google đọc được trang chủ thay vì khung SPA rỗng.
+
 #### Added — Tạo link Google Meet trong cổng nhà tuyển dụng (ADR-0047)
 
 - NTD kết nối tài khoản Google ở Cài đặt › Kết nối tài khoản (`GoogleConnectionPanel`), chỉ xin quyền `meetings.space.created`; refresh token lưu mã hóa Fernet (`GOOGLE_INTEGRATION_TOKEN_ENCRYPTION_KEY`), ngắt kết nối thì thu hồi ở Google và xóa, yêu cầu xóa dữ liệu NTD cũng gỡ kết nối.
