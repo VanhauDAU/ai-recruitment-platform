@@ -25,6 +25,7 @@ from apps.messaging.services import (
     schedule_interview_for_application,
 )
 from apps.messaging.tests.factories import ConnectFixture, User
+from common.vietnam_time import vietnam_day_start, vietnam_today
 
 
 def _sheet_text(ws):
@@ -299,13 +300,16 @@ class EmployerInterviewReportTests(ConnectFixture, APITestCase):
 
     def test_date_range_filtering_by_interview_date_and_applied_date(self):
         self.login(self.recruiter)
-        today = timezone.localdate()
-        # Vòng 1 diễn ra cách đây 3 giờ (hôm nay), ứng viên 2 không có vòng nào
+        report_day = vietnam_today(self.round1.starts_at)
+        Application.objects.filter(pk__in=[self.application.pk, self.application2.pk]).update(
+            applied_at=vietnam_day_start(report_day) + timedelta(minutes=30)
+        )
+        # Chỉ ứng viên 1 có vòng phỏng vấn trong ngày theo giờ Việt Nam.
         res_interview = self.client.post(
             reverse('recruiter-interview-report-preview'),
             {
-                'date_from': (today - timedelta(days=1)).isoformat(),
-                'date_to': (today + timedelta(days=1)).isoformat(),
+                'date_from': report_day.isoformat(),
+                'date_to': report_day.isoformat(),
                 'date_field': 'interview',
             },
             format='json',
@@ -317,8 +321,8 @@ class EmployerInterviewReportTests(ConnectFixture, APITestCase):
         res_empty = self.client.post(
             reverse('recruiter-interview-report-preview'),
             {
-                'date_from': (today - timedelta(days=30)).isoformat(),
-                'date_to': (today - timedelta(days=10)).isoformat(),
+                'date_from': (report_day - timedelta(days=30)).isoformat(),
+                'date_to': (report_day - timedelta(days=10)).isoformat(),
                 'date_field': 'interview',
             },
             format='json',
@@ -326,12 +330,12 @@ class EmployerInterviewReportTests(ConnectFixture, APITestCase):
         self.assertEqual(res_empty.status_code, 200, res_empty.data)
         self.assertEqual(res_empty.data['applications_count'], 0)
 
-        # Lọc theo ngày nộp hồ sơ (hôm nay): có cả 2 ứng viên
+        # Cả hai hồ sơ nộp lúc 00:30 giờ Việt Nam trong ngày báo cáo.
         res_applied = self.client.post(
             reverse('recruiter-interview-report-preview'),
             {
-                'date_from': today.isoformat(),
-                'date_to': today.isoformat(),
+                'date_from': report_day.isoformat(),
+                'date_to': report_day.isoformat(),
                 'date_field': 'applied',
                 'only_with_activity': False,
             },
@@ -344,8 +348,8 @@ class EmployerInterviewReportTests(ConnectFixture, APITestCase):
         res_invalid = self.client.post(
             reverse('recruiter-interview-report-preview'),
             {
-                'date_from': today.isoformat(),
-                'date_to': (today - timedelta(days=2)).isoformat(),
+                'date_from': report_day.isoformat(),
+                'date_to': (report_day - timedelta(days=2)).isoformat(),
             },
             format='json',
         )

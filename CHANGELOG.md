@@ -13,6 +13,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 - Chỉ phát cho người nhận tin nhắn mới qua realtime, mỗi tài khoản một lần trong cửa sổ 1,5 giây giữa các tab. Âm báo chỉ tải khi cần và phát sau khi trình duyệt cho phép âm thanh.
 - Thêm cài đặt bật/tắt, âm lượng và Không làm phiền trong Connect ở cả hai cổng. Tùy chọn được lưu theo tài khoản.
 
+#### Fixed — Kiểm thử backend khi triển khai Connect
+
+- Kiểm thử đổi mã tài khoản dùng model đúng với phiên bản schema đang được kiểm tra. Kiểm thử lọc báo cáo phỏng vấn dùng ngày theo giờ Việt Nam, kể cả lúc ngày UTC và ngày Việt Nam khác nhau.
+
 ### 2026-12-13
 
 #### Changed — Tuyết trang chủ nhỏ, thưa và mờ hơn
