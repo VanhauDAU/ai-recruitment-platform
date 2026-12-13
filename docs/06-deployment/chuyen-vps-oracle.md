@@ -224,11 +224,13 @@ crontab -e
 VPS Oracle không có auto-shutdown như Azure, nên dùng lại giờ 03:00/03:30.
 Tránh deploy trong khung 03:00–03:35.
 
-## Việc còn lại (phía chủ tài khoản)
+## Việc sau khi chuyển
 
-- **Geoapify**: key tìm địa chỉ phía máy chủ giới hạn theo IP. Vào
-  myprojects.geoapify.com và thay `85.211.241.231` bằng `168.110.197.76` trong
-  "Allowed IP addresses". Chưa đổi thì tìm địa chỉ chỉ chạy theo phường/xã.
+- **Geoapify** (đã làm 13/12): key tìm địa chỉ phía máy chủ (key tạo trước
+  trong project `procv`) giới hạn theo IP. Ở myprojects.geoapify.com → API keys,
+  "Allowed IP addresses" đã đổi từ `85.211.241.231` sang `168.110.197.76`.
+  `/api/public/locations/geo/autocomplete/?q=...` trả gợi ý `place` từ Geoapify.
+  Chưa đổi thì tìm địa chỉ chỉ chạy theo phường/xã.
 - Các dịch vụ ngoài khác (OAuth Google/Facebook, reCAPTCHA, Resend, Telegram
   webhook, mạng xã hội, VietMap tile) cấu hình theo **tên miền**, nên không phải đổi.
 - VPS Azure: procv đã dừng, volume `procv_pgdata` và các bản dump vẫn còn.
