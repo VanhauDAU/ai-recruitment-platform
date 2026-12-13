@@ -8,6 +8,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-13
 
+#### Changed — Tuyết trang chủ nhỏ, thưa và mờ hơn
+
+- Giảm còn 18 bông tuyết (10 trên di động), bông tinh thể nhỏ lại khoảng một nửa và mờ hơn để không làm rối khung tìm kiếm, banner và thẻ việc làm.
+
 #### Changed — Tuyết trang chủ rõ và đẹp hơn
 
 - Tuyết rơi liên tục ở màn hình đầu trang chủ với ba lớp: hạt tuyết mờ ở xa, bông tuyết nhỏ và bông tinh thể sáu cánh viền xanh băng. Bông tuyết đung đưa, xoay chậm, rơi đè lên khung tìm kiếm và thẻ việc làm nhưng không chặn thao tác bấm.
