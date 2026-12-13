@@ -26,6 +26,7 @@ const EXACT_MAIN_TITLES = new Map([
   ['/viec-lam-da-luu', m.candidate_title_saved_jobs()],
   ['/tai-cv-len', 'Tải CV lên'],
   ['/chinh-sach-cookie', 'Chính sách cookie'],
+  ['/chinh-sach-bao-mat', m.privacy_policy_title()],
   ['/tai-khoan/xac-thuc-email', 'Xác thực email'],
   ['/hoan-thien-ho-so', 'Cá nhân hóa gợi ý việc làm'],
   ['/dang-nhap', 'Đăng nhập tài khoản ứng viên'],

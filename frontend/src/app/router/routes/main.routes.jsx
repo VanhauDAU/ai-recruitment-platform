@@ -41,6 +41,7 @@ import {
   MatchingJobsPage,
   OAuthCallbackPage,
   CookiePolicyPage,
+  PrivacyPolicyPage,
   CvEditorPage,
   CvSaveSuccessPage,
   UploadCvPage,
@@ -99,6 +100,7 @@ export function mainRoutes() {
       <Route path="/jobs" element={<JobListPage />} />
       <Route path="/jobs/:slug" element={<JobDetailPage />} />
       <Route path="/chinh-sach-cookie" element={<CookiePolicyPage />} />
+      <Route path="/chinh-sach-bao-mat" element={<PrivacyPolicyPage />} />
       <Route path="/blog" element={<BlogHomePage />} />
       <Route path="/blog/danh-muc/:categorySlug" element={<BlogCategoryPage />} />
       <Route path="/blog/:slug" element={<BlogDetailPage />} />

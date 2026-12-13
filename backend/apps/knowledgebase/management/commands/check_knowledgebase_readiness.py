@@ -29,6 +29,7 @@ EXPECTED_CATEGORY_SLUGS = {
 
 KNOWN_INTERNAL_PATHS = {
     '/chinh-sach-cookie',
+    '/chinh-sach-bao-mat',
     '/quen-mat-khau',
     '/dang-nhap',
     '/mau-cv',

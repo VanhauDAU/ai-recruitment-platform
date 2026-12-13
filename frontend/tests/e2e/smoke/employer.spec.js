@@ -124,6 +124,16 @@ test('employer smoke: marketing pages render', { tag: '@responsive' }, async ({ 
   await expectNoHorizontalOverflow(page)
 })
 
+test('employer privacy page and footer link to the ProCV privacy policy', { tag: '@responsive' }, async ({ page }) => {
+  await mockPublicApi(page)
+  await page.goto('/tuyendung/chinh-sach-quyen-rieng')
+
+  const policyLink = { name: 'Chính sách bảo mật', exact: true }
+  await expect(page.locator('main').getByRole('link', policyLink)).toHaveAttribute('href', '/chinh-sach-bao-mat')
+  await expect(page.locator('footer').getByRole('link', policyLink)).toHaveAttribute('href', '/chinh-sach-bao-mat')
+  await expectNoHorizontalOverflow(page)
+})
+
 test('employer smoke: language switcher renders English copy', { tag: '@responsive' }, async ({ page }) => {
   await mockPublicApi(page)
   await page.goto('/tuyendung/gioi-thieu')

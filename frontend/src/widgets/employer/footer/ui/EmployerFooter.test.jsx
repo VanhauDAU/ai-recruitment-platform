@@ -51,6 +51,7 @@ describe('EmployerFooter', () => {
 
     screen.getByRole('button', { name: 'Cài đặt cookie' }).click()
     expect(openSettings).toHaveBeenCalledOnce()
+    expect(screen.getByRole('link', { name: 'Chính sách bảo mật' })).toHaveAttribute('href', '/chinh-sach-bao-mat')
     expect(screen.getByRole('link', { name: 'Chính sách cookie' })).toHaveAttribute('href', '/chinh-sach-cookie')
   })
 })

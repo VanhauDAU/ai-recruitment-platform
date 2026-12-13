@@ -84,6 +84,38 @@ class SiteSeoTests(TestCase):
         self.assertEqual(trailing_slash_response['X-Robots-Tag'], 'index, follow')
         self.assertContains(sitemap, 'http://testserver/cong-ty')
 
+    @override_settings(ALLOWED_HOSTS=['procv.site'])
+    def test_privacy_policy_has_indexable_metadata_and_static_sitemap_entry(self):
+        url = reverse('seo-privacy-policy')
+        response = self.client.get(url, secure=True, HTTP_HOST='procv.site')
+        sitemap = self.client.get(
+            reverse('seo-sitemap-static'), secure=True, HTTP_HOST='procv.site'
+        )
+
+        self.assertEqual(url, '/chinh-sach-bao-mat')
+        self.assertContains(response, 'Chính sách bảo mật | ProCV</title>')
+        self.assertContains(
+            response,
+            'Cách ProCV xử lý dữ liệu của ứng viên và nhà tuyển dụng, bao gồm dữ liệu '
+            'từ Đăng nhập bằng Google và tích hợp Google Meet.',
+        )
+        self.assertContains(
+            response, 'rel="canonical" href="https://procv.site/chinh-sach-bao-mat"'
+        )
+        self.assertEqual(response['X-Robots-Tag'], 'index, follow')
+        self.assertContains(sitemap, '<loc>https://procv.site/chinh-sach-bao-mat</loc>')
+        missing_page = self.client.get(f'{url}/khong-ton-tai', secure=True, HTTP_HOST='procv.site')
+        self.assertEqual(missing_page.status_code, 404)
+
+    def test_privacy_policy_localizes_the_seo_shell(self):
+        response = self.client.get(reverse('seo-privacy-policy'), HTTP_ACCEPT_LANGUAGE='en')
+
+        self.assertContains(response, 'Privacy policy | ProCV</title>')
+        self.assertContains(
+            response,
+            'How ProCV handles candidate and employer data, including data from Google Sign-In and the Google Meet integration.',
+        )
+
     def test_employer_marketing_titles_carry_the_employer_brand(self):
         response = self.client.get('/tuyendung/dich-vu')
         sitemap = self.client.get('/sitemaps/static.xml')
