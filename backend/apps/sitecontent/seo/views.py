@@ -2,6 +2,7 @@
 
 from django.conf import settings as django_settings
 from django.http import Http404, HttpResponse, HttpResponsePermanentRedirect
+from django.utils.translation import gettext_lazy as _
 from django.views import View
 
 from apps.sitecontent.models import Banner
@@ -31,6 +32,13 @@ STATIC_PAGE_METADATA = {
     '/chinh-sach-cookie': (
         'Chính sách cookie',
         'Thông tin về cách ProCV sử dụng cookie và bảo vệ lựa chọn riêng tư của bạn.',
+    ),
+    '/chinh-sach-bao-mat': (
+        _('Chính sách bảo mật'),
+        _(
+            'Cách ProCV xử lý dữ liệu của ứng viên và nhà tuyển dụng, bao gồm dữ liệu '
+            'từ Đăng nhập bằng Google và tích hợp Google Meet.'
+        ),
     ),
     '/tuyendung': (
         'Giải pháp tuyển dụng',
@@ -277,6 +285,7 @@ class StaticSitemapView(View):
                 '/viec-lam-gan-ban',
                 '/blog',
                 '/chinh-sach-cookie',
+                '/chinh-sach-bao-mat',
             ]
             if not django_settings.EMPLOYER_HOST:
                 paths += [

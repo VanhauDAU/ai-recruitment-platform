@@ -16,6 +16,7 @@ const MAIN_PUBLIC_EXACT_PATHS = new Set([
   '/jobs',
   '/blog',
   '/chinh-sach-cookie',
+  '/chinh-sach-bao-mat',
 ])
 
 const EMPLOYER_MARKETING_SEGMENTS = [
@@ -33,6 +34,7 @@ const ROUTE_DESCRIPTIONS = new Map([
   ['/viec-lam', 'Tìm kiếm việc làm mới nhất theo ngành nghề, địa điểm và kinh nghiệm.'],
   ['/viec-lam-gan-ban', m.candidate_nearby_meta_description()],
   ['/jobs', 'Tìm kiếm việc làm mới nhất theo ngành nghề, địa điểm và kinh nghiệm.'],
+  ['/chinh-sach-bao-mat', m.privacy_policy_description()],
   ['/blog', 'Kiến thức tìm việc, viết CV, phỏng vấn và phát triển sự nghiệp.'],
   ['/tro-giup', 'Tìm câu trả lời và hướng dẫn sử dụng ProCV dành cho ứng viên.'],
   ['/mau-cv', 'Khám phá mẫu CV chuyên nghiệp, dễ chỉnh sửa và phù hợp nhiều ngành nghề.'],

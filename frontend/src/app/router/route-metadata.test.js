@@ -65,6 +65,16 @@ describe('route metadata', () => {
     }))
   })
 
+  it('indexes the privacy policy and publishes its own metadata', () => {
+    expect(resolveRouteMetadata({ pathname: '/chinh-sach-bao-mat', portal: 'main', settings }))
+      .toMatchObject({
+        title: 'Chính sách bảo mật',
+        description: expect.stringContaining('Google Meet'),
+        canonicalPath: '/chinh-sach-bao-mat',
+        robots: 'index, follow',
+      })
+  })
+
   it('gives the company page a real title and its own canonical before data arrives', () => {
     expect(canonicalPathForRoute('/cong-ty/fpt-software/')).toBe('/cong-ty/fpt-software')
     expect(resolveRouteMetadata({ pathname: '/cong-ty/fpt-software', portal: 'main', settings }))

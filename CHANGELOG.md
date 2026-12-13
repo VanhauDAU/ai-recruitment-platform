@@ -6,6 +6,12 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ## [Unreleased]
 
+### 2026-12-13
+
+#### Added
+
+- Công bố Chính sách bảo mật song ngữ tại `/chinh-sach-bao-mat` cho ứng viên và nhà tuyển dụng, bao gồm việc sử dụng dữ liệu Google khi đăng nhập và tạo liên kết phỏng vấn Google Meet. Thêm liên kết ở chân trang hai cổng, trang quyền riêng tư nhà tuyển dụng và sitemap.
+
 ### 2026-12-11
 
 #### Fixed — CV Builder trên điện thoại: con trỏ, chia trang khít, giao diện mobile

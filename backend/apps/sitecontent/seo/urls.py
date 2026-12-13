@@ -24,6 +24,7 @@ urlpatterns = [
         name='seo-company-search',
     ),
     path('chinh-sach-cookie', StaticSeoShellView.as_view(), name='seo-cookie-policy'),
+    path('chinh-sach-bao-mat', StaticSeoShellView.as_view(), name='seo-privacy-policy'),
     re_path(
         r'^tuyendung(?:/(?:gioi-thieu|dich-vu|lien-he|'
         r'dieu-khoan-dich-vu|chinh-sach-quyen-rieng))?$',

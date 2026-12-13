@@ -40,6 +40,7 @@ export const ForgotPasswordPage = lazy(() => import('@/pages/main/auth/ForgotPas
 export const ResetPasswordPage = lazy(() => import('@/pages/main/auth/ResetPassword'))
 export const OAuthCallbackPage = lazy(() => import('@/pages/main/auth/OAuthCallback'))
 export const CookiePolicyPage = lazy(() => import('@/pages/main/legal/CookiePolicy'))
+export const PrivacyPolicyPage = lazy(() => import('@/pages/main/legal/PrivacyPolicy'))
 export const TemplateCatalogPage = lazy(() => import('@/pages/main/cv-templates/TemplateCatalog'))
 export const TemplateDetailPage = lazy(() => import('@/pages/main/cv-templates/TemplateDetail'))
 export const CvEditorPage = lazy(() => import('@/pages/main/cvs/CvEditor'))

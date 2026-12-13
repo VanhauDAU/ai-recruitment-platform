@@ -2,6 +2,7 @@ import { FileCheckIcon, ShieldCheckIcon } from 'lucide-react'
 import { useLocation } from 'react-router'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
+import { mainSitePath } from '@/shared/config/portals'
 
 const termsSections = [
   [m.marketing_legal_terms_1_title, m.marketing_legal_terms_1_body],
@@ -40,6 +41,14 @@ export default function EmployerLegal() {
         </header>
         <article className="mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
           <p className="text-sm leading-7 text-slate-600">{m.marketing_legal_intro()}</p>
+          {isPrivacy && (
+            <p className="mt-2 text-sm leading-7 text-slate-600">
+              {m.privacy_policy_employer_reference()}{' '}
+              <a href={mainSitePath('/chinh-sach-bao-mat')} className="font-semibold text-[var(--brand-primary)] underline">
+                {m.privacy_policy_title()}
+              </a>.
+            </p>
+          )}
           <div className="mt-8 space-y-8">
             {sections.map(([heading, body]) => (
               <section key={heading()}>

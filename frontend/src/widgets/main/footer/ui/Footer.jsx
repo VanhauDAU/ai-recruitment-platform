@@ -192,8 +192,9 @@ export default function Footer() {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <p>{copyright}</p>
             {termsUrl && <SmartLink href={termsUrl} className={LEGAL_LINK_CLASS}>{m.candidate_footer_terms()}</SmartLink>}
-            {privacyUrl && <SmartLink href={privacyUrl} className={LEGAL_LINK_CLASS}>{m.candidate_footer_privacy()}</SmartLink>}
-            <Link to="/chinh-sach-cookie" className={LEGAL_LINK_CLASS}>Chính sách cookie</Link>
+            {privacyUrl && privacyUrl !== '/chinh-sach-bao-mat' && <SmartLink href={privacyUrl} className={LEGAL_LINK_CLASS}>{m.candidate_footer_privacy()}</SmartLink>}
+            <Link to="/chinh-sach-bao-mat" className={LEGAL_LINK_CLASS}>{m.privacy_policy_title()}</Link>
+            <Link to="/chinh-sach-cookie" className={LEGAL_LINK_CLASS}>{m.cookie_policy_title()}</Link>
             <CookieSettingsButton />
           </div>
         </div>
