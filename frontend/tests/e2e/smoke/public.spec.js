@@ -94,7 +94,7 @@ test('home snow falls over the hero without blocking clicks and respects reduced
   const flakes = snow.locator('.home-snowflake:visible')
   await expect(snow).toHaveAttribute('aria-hidden', 'true')
   await expect(snow).toHaveCSS('pointer-events', 'none')
-  await expect(flakes).toHaveCount(testInfo.project.name === 'mobile-chromium' ? 15 : 30)
+  await expect(flakes).toHaveCount(testInfo.project.name === 'mobile-chromium' ? 10 : 18)
   await expect(flakes.first()).toHaveCSS('animation-name', 'home-snow-fall')
   await expect(flakes.first()).toHaveCSS('animation-iteration-count', 'infinite')
 
@@ -109,7 +109,7 @@ test('home snow falls over the hero without blocking clicks and respects reduced
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   const keyword = search.getByPlaceholder('Vị trí tuyển dụng', { exact: true })
   await keyword.focus()
-  await expect(snow).toHaveCSS('opacity', '0.2')
+  await expect(snow).toHaveCSS('opacity', '0.3')
   await keyword.fill('React')
   await keyword.press('Enter')
   await expect(page).toHaveURL(/\/viec-lam\?search=React$/)
