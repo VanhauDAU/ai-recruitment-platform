@@ -8,6 +8,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-13
 
+#### Fixed — Thông báo hết lượt AI viết bài chiến dịch
+
+- Cổng nhà tuyển dụng hiển thị thông báo riêng khi tài khoản đã hết lượt AI viết bài trong ngày và hướng dẫn tiếp tục tự soạn, đăng bài.
+
 #### Fixed — Trang chủ có nội dung tĩnh cho trình thu thập không chạy JS
 
 - `frontend/index.html` thêm khối `<noscript>` (tên, mô tả ProCV, link Chính sách bảo mật / Điều khoản / Cookie) để kiểm tra thương hiệu OAuth của Google đọc được trang chủ thay vì khung SPA rỗng.

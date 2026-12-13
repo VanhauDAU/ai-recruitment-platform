@@ -146,7 +146,12 @@ function ComposerForm({ campaign, channel, network, connections, onBack, onDone 
       setDraftedFor(data.scope)
       toast[data.fallback_reason ? 'info' : 'success'](FALLBACK_NOTES[data.fallback_reason]?.() || m.employer_campaign_content_ai_done())
     },
-    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_campaign_content_generate_error())),
+    onError: (error) => {
+      const { code, detail } = error?.response?.data || {}
+      toast.error(code === 'campaign_ai_daily_quota_exhausted' && typeof detail === 'string'
+        ? detail
+        : getApiErrorMessage(error, m.employer_campaign_content_generate_error()))
+    },
   })
   const submit = useMutation({
     mutationFn: async (data) => {
