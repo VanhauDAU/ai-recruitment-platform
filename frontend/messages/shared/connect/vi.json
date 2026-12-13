@@ -1,6 +1,13 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "connect_title": "ProCV Connect",
+  "connect_sound_settings": "Cài đặt âm báo tin nhắn",
+  "connect_sound_enabled": "Phát âm báo khi có tin nhắn mới",
+  "connect_sound_dnd": "Không làm phiền",
+  "connect_sound_dnd_description": "Tạm tắt âm báo. Tin nhắn và thông báo trên màn hình vẫn hiển thị.",
+  "connect_sound_volume": "Âm lượng",
+  "connect_sound_save": "Lưu cài đặt",
+  "connect_sound_save_error": "Chưa lưu được cài đặt âm báo. Vui lòng thử lại.",
   "connect_back_home": "Về trang chủ",
   "connect_back_to_list": "Quay lại danh sách",
   "connect_disabled": "ProCV Connect đang tạm dừng. Vui lòng quay lại sau.",

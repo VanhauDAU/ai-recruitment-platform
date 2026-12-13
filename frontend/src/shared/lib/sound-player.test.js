@@ -66,15 +66,29 @@ test('a page turned by the book itself only plays once a tap has unlocked audio'
 
 test('a tap while the unlock is armed lets later non-user sounds play', async () => {
   const { playSoundEffect, unlockSoundOnInteraction } = await import('./sound-player')
+  const addListener = vi.spyOn(window, 'addEventListener')
   const disarm = unlockSoundOnInteraction()
 
   window.dispatchEvent(new Event('pointerdown'))
-  playSoundEffect('messageInView', { onlyIfUnlocked: true })
+  expect(window.AudioContext).not.toHaveBeenCalled()
+  addListener.mock.calls.find(([event]) => event === 'pointerup')[1]({ type: 'pointerup', isTrusted: true })
+  playSoundEffect('message', { onlyIfUnlocked: true, getVolume: () => 0.25 })
 
   await vi.waitFor(() => expect(start).toHaveBeenCalledTimes(1))
-  expect(fetch).toHaveBeenCalledWith('/audio/effects/message.mp3')
-  expect(gain.gain.setValueAtTime).toHaveBeenCalledWith(0.15, 0)
+  expect(fetch).toHaveBeenCalledWith(expect.stringContaining('procv-new-message'))
+  expect(gain.gain.setValueAtTime).toHaveBeenCalledWith(0.25, 0)
   disarm()
+  addListener.mockRestore()
+})
+
+test('does not start a message sound if its volume is muted during decoding', async () => {
+  const { playSoundEffect } = await import('./sound-player')
+  const getVolume = vi.fn(() => 0)
+
+  playSoundEffect('message', { getVolume })
+
+  await vi.waitFor(() => expect(getVolume).toHaveBeenCalledTimes(1))
+  expect(start).not.toHaveBeenCalled()
 })
 
 test('the AI scan sound loops until stopped, then fades out', async () => {

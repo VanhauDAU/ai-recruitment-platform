@@ -128,6 +128,9 @@ class ProfileUpdateTests(APITestCase):
                 'avatar_url',
                 'email_verified',
                 'preferred_language',
+                'message_sound_enabled',
+                'message_sound_volume',
+                'message_sound_do_not_disturb',
                 'job_preferences_configured',
                 'has_usable_password',
                 'employer_onboarding_required',
@@ -186,6 +189,34 @@ class ProfileUpdateTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('preferred_language', response.data)
+
+    def test_message_sound_preferences_are_saved_for_the_current_account(self):
+        initial = self.client.get(self.url).data
+        self.assertIs(initial['message_sound_enabled'], True)
+        self.assertEqual(initial['message_sound_volume'], 50)
+        self.assertIs(initial['message_sound_do_not_disturb'], False)
+
+        preferences = {
+            'message_sound_enabled': False,
+            'message_sound_volume': 25,
+            'message_sound_do_not_disturb': True,
+        }
+        self.assertEqual(self.client.patch(self.url, preferences).status_code, status.HTTP_200_OK)
+        self.client.force_authenticate(user=User.objects.get(pk=self.user.pk))
+        saved = self.client.get(self.url).data
+        self.assertEqual({field: saved[field] for field in preferences}, preferences)
+        self.assertEqual(saved['full_name'], 'Tên Cũ')
+
+        another = User.objects.create_user(email='another@example.com')
+        self.client.force_authenticate(user=another)
+        self.assertEqual(self.client.get(self.url).data['message_sound_volume'], 50)
+
+    def test_invalid_message_sound_volume_is_rejected(self):
+        for value in (-1, 101, 50.5):
+            with self.subTest(value=value):
+                response = self.client.patch(self.url, {'message_sound_volume': value})
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertIn('message_sound_volume', response.data)
 
     def test_validation_message_follows_accept_language(self):
         vi = self.client.patch(self.url, {'preferred_language': 'fr'})

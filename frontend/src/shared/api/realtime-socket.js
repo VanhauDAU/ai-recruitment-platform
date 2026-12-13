@@ -17,6 +17,7 @@ let retryTimer = 0
 let heartbeatTimer = 0
 let lastMessageAt = 0
 let connecting = false
+let liveClock = null
 
 export function socketUrl(baseURL = client.defaults.baseURL, location = window.location) {
   const api = new URL(baseURL, location.href)
@@ -32,6 +33,7 @@ export function retryDelay(failures, random = Math.random) {
 function setStatus(next) {
   if (status === next) return
   status = next
+  if (next !== 'open') liveClock = null
   statusListeners.forEach((listener) => listener(next))
 }
 
@@ -98,6 +100,10 @@ function handleMessage({ data }) {
   }
   if (!event || typeof event.type !== 'string' || event.type === 'pong') return
   if (event.type === 'ready') {
+    liveClock = {
+      subscribedAt: Number.isFinite(event.subscribed_at) ? event.subscribed_at : Date.now(),
+      receivedAt: performance.now(),
+    }
     attempt = 0
     setStatus('open')
     emit({ type: 'connected' })
@@ -191,6 +197,13 @@ export function sendRealtime(message) {
 
 export function getRealtimeStatus() {
   return status
+}
+
+export function getRealtimeClock() {
+  return liveClock && {
+    subscribedAt: liveClock.subscribedAt,
+    now: liveClock.subscribedAt + (performance.now() - liveClock.receivedAt),
+  }
 }
 
 export function subscribeRealtimeStatus(listener) {

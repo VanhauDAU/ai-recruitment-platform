@@ -35,12 +35,12 @@ describe('incoming notice', () => {
     expect(mocks.info.mock.calls[1][1].action).toBeUndefined()
   })
 
-  it('uses the sound the caller names', async () => {
+  it('can display a toast with no sound independently of the sound switch', async () => {
     const { announceNotice } = await load()
-    announceNotice({ id: 'msg_1', title: 'Tin nhắn mới', sound: 'message' })
+    announceNotice({ id: 'msg_1', title: 'Tin nhắn mới', sound: null })
     await vi.advanceTimersByTimeAsync(100)
 
-    expect(mocks.info.mock.calls[0][1].className).toBe('app-toast--sound-message')
+    expect(mocks.info.mock.calls[0][1].className).toBe('app-toast--silent')
   })
 
   it('stays silent after the user mutes notifications', async () => {

@@ -83,7 +83,7 @@ export default function EmployerWorkspaceLayout() {
   const candidateAccess = Boolean(readiness.candidateDataAccess)
   const unreadApplications = useUnreadApplicationCount(candidateAccess)
   const connectEnabled = useSiteSettings().settings.connect_enabled === true && candidateAccess
-  const unreadConversations = useConnectUnreadCount('employer', { enabled: connectEnabled })
+  const unreadConversations = useConnectUnreadCount('employer', { enabled: connectEnabled, user })
   const name = user?.full_name || user?.email || ''
 
   return (

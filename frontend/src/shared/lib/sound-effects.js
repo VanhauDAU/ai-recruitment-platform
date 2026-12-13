@@ -1,3 +1,5 @@
+import messageSound from '../assets/audio/procv-new-message.mp3?url&no-inline'
+
 export const DEFAULT_TOAST_SOUND = 'notification'
 
 export const SOUND_PREFERENCE_KEY = 'procv:notification-sound'
@@ -19,17 +21,8 @@ export const SOUND_EFFECTS = Object.freeze({
     volume: 0.35,
   }),
   message: Object.freeze({
-    src: '/audio/effects/message.mp3',
-    toastClassName: 'app-toast--sound-message',
-    volume: 0.35,
+    src: messageSound,
     preload: false,
-  }),
-  messageInView: Object.freeze({
-    src: '/audio/effects/message.mp3',
-    toastClassName: 'app-toast--sound-message-in-view',
-    volume: 0.15,
-    preload: false,
-    followsMute: true,
   }),
   celebrate: Object.freeze({
     src: '/audio/effects/celebrate.mp3',
@@ -84,13 +77,13 @@ export function getSoundEffect(name) {
 
 export function toastSoundOptions(name) {
   const effect = getSoundEffect(name)
-  return effect ? { className: effect.toastClassName } : {}
+  return effect?.toastClassName ? { className: effect.toastClassName } : {}
 }
 
 export function getToastSoundName(toast) {
   if (toast.classList.contains(SILENT_TOAST_CLASS)) return null
   const matched = Object.entries(SOUND_EFFECTS).find(([, effect]) => (
-    toast.classList.contains(effect.toastClassName)
+    effect.toastClassName && toast.classList.contains(effect.toastClassName)
   ))
   return matched?.[0] || DEFAULT_TOAST_SOUND
 }

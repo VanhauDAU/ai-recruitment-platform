@@ -38,18 +38,31 @@ export function playSoundBuffer(audioContext, buffer, volume, { loop = false } =
 
 let sharedContext = null
 const sharedBuffers = new Map()
+let unlockListeners = 0
+
+function unlock(event) {
+  if (!event.isTrusted || (event.type === 'pointerdown' && event.pointerType !== 'mouse')) return
+  sharedContext ||= createAudioContext()
+  if (sharedContext && sharedContext.state !== 'running') sharedContext.resume().catch(() => {})
+}
+
+const ACTIVATION_EVENTS = ['pointerdown', 'pointerup', 'keydown', 'click']
 
 export function unlockSoundOnInteraction() {
-  const unlock = () => {
-    sharedContext ||= createAudioContext()
-    if (sharedContext && sharedContext.state !== 'running') sharedContext.resume().catch(() => {})
+  unlockListeners += 1
+  if (unlockListeners === 1) {
+    for (const event of ACTIVATION_EVENTS) window.addEventListener(event, unlock, { capture: true, passive: true })
   }
-  window.addEventListener('pointerdown', unlock, { capture: true, passive: true })
-  window.addEventListener('keydown', unlock, { capture: true })
   return () => {
-    window.removeEventListener('pointerdown', unlock, { capture: true })
-    window.removeEventListener('keydown', unlock, { capture: true })
+    unlockListeners -= 1
+    if (!unlockListeners) {
+      for (const event of ACTIVATION_EVENTS) window.removeEventListener(event, unlock, { capture: true })
+    }
   }
+}
+
+export function isSoundUnlocked() {
+  return sharedContext?.state === 'running'
 }
 
 function loadSharedSound(name, { onlyIfUnlocked = false } = {}) {
@@ -73,9 +86,12 @@ export function preloadSoundEffect(name) {
   loadSharedSound(name)?.catch(() => {})
 }
 
-export function playSoundEffect(name, options) {
+export function playSoundEffect(name, { getVolume, ...options } = {}) {
   loadSharedSound(name, options)
-    ?.then(({ buffer, effect }) => playSoundBuffer(sharedContext, buffer, effect.volume))
+    ?.then(({ buffer, effect }) => {
+      const volume = getVolume ? getVolume() : effect.volume
+      if (volume > 0) playSoundBuffer(sharedContext, buffer, volume)
+    })
     .catch(() => {})
 }
 
