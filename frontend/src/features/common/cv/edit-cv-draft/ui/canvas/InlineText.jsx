@@ -20,6 +20,8 @@ export default function InlineText({ value = '', placeholder, ariaLabel, classNa
   const composingRef = useRef(false)
   const focusedRef = useRef(false)
   const syncedRef = useRef(value)
+  const valueRef = useRef(value)
+  const echoRef = useRef(false)
   const onCommitRef = useRef(onCommit)
   const marksRef = useRef(marks || {})
   const onMarksChangeRef = useRef(onMarksChange)
@@ -34,9 +36,22 @@ export default function InlineText({ value = '', placeholder, ariaLabel, classNa
     const element = rootRef.current
     if (!element) return
     const next = (element.textContent || '').trimEnd()
-    if (next === syncedRef.current) return
+    if (next === syncedRef.current) return false
     syncedRef.current = next
+    echoRef.current = true
     onCommitRef.current?.(next)
+    return true
+  }, [])
+
+  const writeDom = useCallback((text) => {
+    const element = rootRef.current
+    syncedRef.current = text
+    if (!element || element.textContent === text) return
+    element.textContent = text
+    if (globalThis.document.activeElement !== element) return
+    const selection = globalThis.getSelection?.()
+    selection?.selectAllChildren(element)
+    selection?.collapseToEnd()
   }, [])
 
   useEffect(() => registerPendingEdit?.(flush), [flush, registerPendingEdit])
@@ -46,12 +61,15 @@ export default function InlineText({ value = '', placeholder, ariaLabel, classNa
   }, [])
 
   useLayoutEffect(() => {
+    valueRef.current = value
     const element = rootRef.current
     if (!element) return
-    if (focusedRef.current && (element.textContent || '').trimEnd() !== syncedRef.current) return
-    if (element.textContent !== value) element.textContent = value
-    syncedRef.current = value
-  }, [value])
+    // Đang gõ: giá trị vọng lại từ chính lần commit đã bị trim/chuẩn hóa (dấu cách cuối, https://…).
+    // Ghi đè DOM lúc này đưa con trỏ về đầu ô, nên chỉ đồng bộ khi rời ô.
+    if (focusedRef.current && (echoRef.current || composingRef.current || (element.textContent || '').trimEnd() !== syncedRef.current)) return
+    writeDom(value)
+  }, [value, writeDom])
+  useLayoutEffect(() => { echoRef.current = false })
 
   const toggleMark = useCallback((name) => onMarksChangeRef.current?.({ ...marksRef.current, [name]: !marksRef.current[name] }), [])
 
@@ -89,7 +107,7 @@ export default function InlineText({ value = '', placeholder, ariaLabel, classNa
       const active = globalThis.document.activeElement
       if (rootRef.current?.contains(active)) return
       if (!isFormatToolbarFocus(active)) clearFormatTarget(rootRef)
-      flush()
+      if (!flush()) writeDom(valueRef.current)
     }
     if (globalThis.requestAnimationFrame) globalThis.requestAnimationFrame(check)
     else check()

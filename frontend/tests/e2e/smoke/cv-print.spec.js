@@ -100,7 +100,7 @@ for (const key of Object.keys(LAYOUTS)) {
   })
 }
 
-test('cv print: long content breaks between items, never through one', { tag: '@responsive' }, async ({ page }) => {
+test('cv print: long content flows onto the next page without being clipped', { tag: '@responsive' }, async ({ page }) => {
   for (const key of Object.keys(LAYOUTS)) {
     const { pages } = await renderPrint(page, key, 9)
     expect(pages, key).toBeGreaterThan(1)

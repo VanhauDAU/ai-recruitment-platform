@@ -50,3 +50,49 @@
 .cv-editor-section[data-active='true'] .cv-inactive-only {
   display: none;
 }
+
+/* Thanh định dạng neo trên bàn phím ảo khi gõ trên điện thoại. */
+.cv-format-dock {
+  inset-inline: 0;
+  position: fixed;
+  z-index: 50;
+  border-radius: 0;
+  border-width: 1px 0 0;
+  box-shadow: 0 -4px 16px rgb(15 23 42 / 0.08);
+  height: 2.75rem;
+  padding-inline: 0.5rem;
+}
+
+/* Canvas thu nhỏ để vừa màn hình: giữ nút thao tác trong CV đủ lớn để chạm. */
+@media (max-width: 1023.98px) {
+  .cv-section-toolbar,
+  .cv-item-toolbar {
+    scale: max(1, calc(1 / var(--cv-zoom, 1)));
+    transform-origin: bottom right;
+  }
+
+  .cv-section-add {
+    scale: max(1, calc(1 / var(--cv-zoom, 1)));
+    transform-origin: top center;
+  }
+}
+
+/* Màn hình cảm ứng: hover dính sau khi chạm nên chỉ hiện thanh thao tác của mục/nội dung đang chọn,
+   và ẩn khi đang gõ chữ để không che nội dung. */
+@media (hover: none) {
+  html .cv-editor-section:is(:hover, :focus, :focus-within) .cv-section-toolbar,
+  html .cv-editor-item:is(:hover, :focus, :focus-within) .cv-item-toolbar {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  html .cv-editor-section[data-active='true']:not(:has(.cv-editor-item[data-active='true'], [contenteditable]:focus)) > .cv-section-toolbar,
+  html .cv-editor-item[data-active='true']:not(:has([contenteditable]:focus)) > .cv-item-toolbar {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .cv-item-grip {
+    display: none;
+  }
+}

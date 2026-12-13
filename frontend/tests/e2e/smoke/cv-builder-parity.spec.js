@@ -69,6 +69,7 @@ async function mockEditorApi(page, rendererKey, document) {
 
 function pageContents(pages) {
   return pages.map((pageBox) => ({
+    fill: Math.max(0, ...[...pageBox.querySelectorAll('[data-cv-region]')].map((region) => (region.lastElementChild?.getBoundingClientRect().bottom ?? 0) - pageBox.getBoundingClientRect().top)) / pageBox.getBoundingClientRect().height,
     sections: [...pageBox.querySelectorAll('[data-section-id]')]
       .filter((element) => element.offsetHeight > 0 && !element.classList.contains('cv-unprinted-section'))
       .map((element) => element.dataset.sectionId),
@@ -81,7 +82,7 @@ function pageContents(pages) {
 
 async function builderPages(page) {
   await page.waitForTimeout(400)
-  return page.evaluate(`(${pageContents})([...document.querySelectorAll('[aria-label="CV A4 có thể chỉnh sửa"] [data-cv-page]')].filter((pageBox) => !pageBox.closest('.cv-document-preview__print-layer')))`)
+  return page.evaluate(`(${pageContents})([...document.querySelectorAll('[aria-label="CV A4 có thể chỉnh sửa"] [data-cv-page]')])`)
 }
 
 async function printPages(browser, rendererKey, document) {
@@ -96,6 +97,16 @@ async function printPages(browser, rendererKey, document) {
 
 function withoutHeights(pages) {
   return pages.map(({ sections, items }) => ({ sections, items }))
+}
+
+function longDescriptions(document) {
+  const long = structuredClone(document)
+  const experience = long.content_json.sections.find((section) => section.section_key === 'experience')
+  experience.items = experience.items.slice(0, 3).map((item) => ({
+    ...item,
+    description: { format: 'rich_text_v1', content: Array.from({ length: 9 }, (_, index) => ({ type: 'bullet', text: `Ý ${index + 1}: ${item.description.content[0].text}` })) },
+  }))
+  return long
 }
 
 for (const rendererKey of ['single_column_v1', 'sidebar_right_v1']) {
@@ -129,12 +140,13 @@ test('cv builder: a larger font pushes content to the next page instead of clipp
   const size = page.getByRole('toolbar', { name: 'Định dạng văn bản' }).getByRole('textbox', { name: 'Cỡ chữ' })
   await size.fill('24')
   await size.press('Enter')
-  await page.locator('main').first().click({ position: { x: 5, y: 5 } })
+  await page.locator('main').last().click({ position: { x: 5, y: 5 } })
 
   const after = await builderPages(page)
   const savedSummary = await summary.evaluate((element) => element.querySelector('span')?.style.fontSize)
   expect(savedSummary).toBe('24pt')
-  expect(after.flatMap((builderPage) => builderPage.items).length).toBe(before.flatMap((builderPage) => builderPage.items).length)
+  const uniqueItems = (pages) => new Set(pages.flatMap((builderPage) => builderPage.items)).size
+  expect(uniqueItems(after)).toBe(uniqueItems(before))
   const edited = structuredClone(document)
   edited.content_json.sections[3].items[0].description = { format: 'rich_text_v2', content: [{ type: 'paragraph', text: document.content_json.sections[3].items[0].description.content[0].text, runs: [{ text: document.content_json.sections[3].items[0].description.content[0].text, marks: { font_size_pt: 24 } }] }] }
   const print = await printPages(browser, rendererKey, edited)
@@ -159,4 +171,21 @@ test('cv builder: the preview dialog is wide enough for a whole A4 page', async 
   })
   expect(fit.inside).toBe(true)
   expect(fit.width).toBeGreaterThan(794)
+})
+
+test('cv builder: a long description continues on the next page instead of leaving the page half empty', async ({ page, browser }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-chromium', 'page breaks do not depend on the viewport')
+  const rendererKey = 'single_column_v1'
+  const document = longDescriptions(cvDocument(rendererKey))
+  await mockEditorApi(page, rendererKey, document)
+  await page.goto('/cv/cv_1/chinh-sua')
+  await expect(page.getByLabel(`Xem trước CV ${rendererKey} trang 1`)).toBeVisible()
+
+  const builder = await builderPages(page)
+  const print = await printPages(browser, rendererKey, document)
+  expect(withoutHeights(builder)).toEqual(withoutHeights(print))
+  expect(builder[0].fill).toBeGreaterThan(0.9)
+  const [lastOnFirstPage] = builder[0].items.slice(-1)
+  expect(builder[1].items[0]).toBe(lastOnFirstPage)
+  await expect(page.locator('[aria-label="CV A4 có thể chỉnh sửa"] [data-cv-page] [data-section-key="experience"] h3')).toHaveCount(1)
 })

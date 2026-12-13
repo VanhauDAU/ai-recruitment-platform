@@ -7,7 +7,7 @@ function keyOf(element) {
 }
 
 function movableElements(root) {
-  return [...root.querySelectorAll(MOVABLE)].filter((element) => !element.closest('.cv-document-preview__print-layer'))
+  return [...root.querySelectorAll(MOVABLE)].filter((element) => !element.closest('.cv-document-preview__flow-layer'))
 }
 
 export function useFlipMove(rootRef, zoom = 1) {

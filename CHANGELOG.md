@@ -6,6 +6,15 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ## [Unreleased]
 
+### 2026-12-11
+
+#### Fixed — CV Builder trên điện thoại: con trỏ, chia trang khít, giao diện mobile
+
+- Con trỏ không còn nhảy về đầu ô khi gõ: `InlineText` không ghi đè DOM khi giá trị vọng lại từ chính lần commit đã trim/chuẩn hóa (chỉ đồng bộ khi rời ô); `RichTextArea` bỏ qua lúc đang gõ bộ gõ (IME) và giữ vị trí con trỏ khi nhận thay đổi từ ngoài.
+- Chia trang khít theo dòng: CV được dựng một lớp ẩn không chia trang để đo, điểm ngắt chọn giữa mục, nội dung, đoạn và từng dòng mô tả (`entities/cv/cv/model/page-flow.js`, `ui/page-flow-measure.js`). Mô tả dài chạy tiếp sang trang sau thay vì đẩy cả mục xuống và để trống nửa trang; bản xem, ảnh lưu và PDF dùng cùng một cách chia. Đang gõ trong đoạn bị chia thì giữ cách chia hiện tại, rời ô mới chia lại; phần nội dung ở trang sau vẫn sửa được và ghép lại đúng chỗ (`sliceRichText`/`replaceRichTextRange`).
+- Mobile: thanh định dạng neo ngay trên bàn phím (`visualViewport`), ẩn thanh công cụ dưới và nút zoom khi đang gõ; chạm ô thì tự phóng vừa cột đang sửa (tối thiểu 75%) và trả lại mức cũ khi rời canvas; thanh công cụ mục/nội dung giữ kích thước dễ chạm khi canvas thu nhỏ và chỉ hiện cho phần đang chọn. Thanh trên cùng có nút quay lại, bỏ header trang chủ trên mobile, "Xem trước" vào menu ⋮ trên điện thoại.
+- Trang lưu CV đếm trang theo `[data-cv-page]` (không đếm lớp đo ẩn).
+
 ### 2026-12-09
 
 #### Added — Cấu hình VPS 8 GB cho giai đoạn demo

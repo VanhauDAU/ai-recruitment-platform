@@ -957,7 +957,7 @@ test('public smoke: CV template colors change preview and detail offers the crea
   await expect(page.getByRole('option', { name: 'Frontend Developer' })).toBeVisible()
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Tiếng Anh' }).click()
-  await expect(page.getByText('Customer Service Representative')).toBeVisible()
+  await expect(page.getByText('Customer Service Representative').filter({ visible: true })).toBeVisible()
 
   await page.goto('/mau-cv/chi-tiet/modern')
   await expect(page.getByRole('heading', { level: 1, name: 'Mẫu CV Nhân viên CSKH tiếng Việt - Modern' })).toBeVisible()
@@ -1006,6 +1006,6 @@ test('public smoke: a shared CV link renders its immutable version', async ({ pa
 
   await page.goto('/cv/chia-se/share-token')
   await expect(page.getByRole('heading', { name: 'CV được chia sẻ' })).toBeVisible()
-  await expect(page.getByText('Nguyễn Chia sẻ')).toBeVisible()
+  await expect(page.getByText('Nguyễn Chia sẻ').filter({ visible: true })).toBeVisible()
   await expect(page.getByLabel('Xem trước CV single_column_v1 trang 1')).toBeVisible()
 })

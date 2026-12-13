@@ -1,4 +1,5 @@
 import { render } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { vi } from 'vitest'
 import { withQueryClient } from '@/test/render-with-query-client'
 import { DEFAULT_SITE_SETTINGS, SiteSettingsContext } from '@/entities/system/site-settings'
@@ -24,11 +25,11 @@ export function draft() {
 }
 
 export function renderLegacyEditor() {
-  return render(withQueryClient(<SiteSettingsContext.Provider value={{ settings: { ...DEFAULT_SITE_SETTINGS, cv_builder_wysiwyg_enabled: false } }}><CvDraftEditor publicId="cv_1" /></SiteSettingsContext.Provider>))
+  return render(withQueryClient(<MemoryRouter><SiteSettingsContext.Provider value={{ settings: { ...DEFAULT_SITE_SETTINGS, cv_builder_wysiwyg_enabled: false } }}><CvDraftEditor publicId="cv_1" /></SiteSettingsContext.Provider></MemoryRouter>))
 }
 
 export function renderWysiwygEditor(props = {}) {
-  return render(withQueryClient(<><AppToast /><SiteSettingsContext.Provider value={{ settings: { ...DEFAULT_SITE_SETTINGS, cv_builder_wysiwyg_enabled: true } }}><CvDraftEditor publicId="cv_1" {...props} /></SiteSettingsContext.Provider></>))
+  return render(withQueryClient(<MemoryRouter><AppToast /><SiteSettingsContext.Provider value={{ settings: { ...DEFAULT_SITE_SETTINGS, cv_builder_wysiwyg_enabled: true } }}><CvDraftEditor publicId="cv_1" {...props} /></SiteSettingsContext.Provider></MemoryRouter>))
 }
 
 export function primeEditorMocks(mocks, templateMocks) {

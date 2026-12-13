@@ -29,6 +29,41 @@ describe('InlineText', () => {
     expect(globalThis.getSelection().anchorOffset).toBeGreaterThan(0)
   })
 
+  it('keeps a trailing space and the caret when its own trimmed commit comes back while typing', () => {
+    vi.useFakeTimers()
+    const onCommit = vi.fn()
+    const { rerender } = render(<InlineText value="Nguyễn" ariaLabel="Họ tên" onCommit={onCommit} />)
+    const input = screen.getByRole('textbox', { name: 'Họ tên' })
+
+    fireEvent.focus(input)
+    input.textContent = 'Nguyễn Văn '
+    placeCaretAtEnd(input)
+    fireEvent.input(input)
+    vi.advanceTimersByTime(400)
+    expect(onCommit).toHaveBeenLastCalledWith('Nguyễn Văn')
+    rerender(<InlineText value="Nguyễn Văn" ariaLabel="Họ tên" onCommit={onCommit} />)
+
+    expect(input.textContent).toBe('Nguyễn Văn ')
+    const beforeCaret = globalThis.document.createRange()
+    beforeCaret.selectNodeContents(input)
+    beforeCaret.setEnd(globalThis.getSelection().anchorNode, globalThis.getSelection().anchorOffset)
+    expect(beforeCaret.toString()).toBe('Nguyễn Văn ')
+    vi.useRealTimers()
+  })
+
+  it('shows the normalized value once the field loses focus', () => {
+    const { rerender } = render(<InlineText value="" ariaLabel="Website" onCommit={vi.fn()} />)
+    const input = screen.getByRole('textbox', { name: 'Website' })
+
+    fireEvent.focus(input)
+    input.textContent = 'procv.site'
+    fireEvent.input(input)
+    fireEvent.blur(input)
+    rerender(<InlineText value="https://procv.site" ariaLabel="Website" onCommit={vi.fn()} />)
+
+    expect(input).toHaveTextContent('https://procv.site')
+  })
+
   it('accepts an external value after the field loses focus', () => {
     const { rerender } = render(<InlineText value="CV cũ" ariaLabel="Tên CV" onCommit={vi.fn()} />)
     const input = screen.getByRole('textbox', { name: 'Tên CV' })

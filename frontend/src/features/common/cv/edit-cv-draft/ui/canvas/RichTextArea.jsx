@@ -40,10 +40,11 @@ function marksAtSelection(value, offsets) {
   return common
 }
 
-export default function RichTextArea({ value, ariaLabel, placeholder, className = '', onCommit, registerPendingEdit, defaultFontSizePt = 11 }) {
+export default function RichTextArea({ value, ariaLabel, placeholder, className = '', onCommit, registerPendingEdit, defaultFontSizePt = 11, continued = false }) {
   const rootRef = useRef(null)
   const timerRef = useRef(null)
   const focusedRef = useRef(false)
+  const composingRef = useRef(false)
   const frameRef = useRef(0)
   const selectionRef = useRef(null)
   const syncedRef = useRef(null)
@@ -74,8 +75,12 @@ export default function RichTextArea({ value, ariaLabel, placeholder, className 
     const root = rootRef.current
     const json = JSON.stringify(current)
     if (!root || json === syncedRef.current) return
-    if (focusedRef.current && syncedRef.current !== null && JSON.stringify(domToRichText(root)) !== syncedRef.current) return
+    const focused = focusedRef.current && globalThis.document.activeElement === root
+    if (focused && (composingRef.current || (syncedRef.current !== null && JSON.stringify(domToRichText(root)) !== syncedRef.current))) return
+    // Thay đổi từ ngoài (hoàn tác…) khi đang gõ: giữ vị trí con trỏ thay vì để trình duyệt đưa về đầu.
+    const caret = focused ? selectionOffsets(root) : null
     renderRichText(root, current)
+    if (caret) restoreSelectionOffsets(root, caret)
     syncedRef.current = json
   }, [current])
 
@@ -168,6 +173,7 @@ export default function RichTextArea({ value, ariaLabel, placeholder, className 
   }
 
   const schedule = () => {
+    if (composingRef.current) return
     clearTimeout(timerRef.current)
     timerRef.current = setTimeout(flush, 400)
   }
@@ -202,10 +208,13 @@ export default function RichTextArea({ value, ariaLabel, placeholder, className 
     data-cv-field=""
     contentEditable
     suppressContentEditableWarning
+    data-continued={continued || undefined}
     className={`cv-rich-text ${className}`}
     onFocus={() => { focusedRef.current = true; publishTarget() }}
     onBlur={() => { focusedRef.current = false; leave() }}
     onInput={schedule}
+    onCompositionStart={() => { composingRef.current = true; clearTimeout(timerRef.current) }}
+    onCompositionEnd={() => { composingRef.current = false; schedule() }}
     onMouseUp={syncSelection}
     onKeyUp={syncSelection}
     onKeyDown={(event) => {

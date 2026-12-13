@@ -200,5 +200,6 @@
   "api_error_oauth_registration_closed": "New sign-ups are paused. Existing accounts can still sign in.",
   "notification_sound_turn_off": "Mute notification sound",
   "notification_sound_turn_on": "Unmute notification sound",
-  "notification_open": "View"
+  "notification_open": "View",
+  "common_cv_preview": "Preview"
 }

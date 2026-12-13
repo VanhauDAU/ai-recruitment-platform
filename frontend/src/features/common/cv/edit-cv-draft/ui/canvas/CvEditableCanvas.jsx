@@ -5,8 +5,9 @@ import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-
 import { CSS } from '@dnd-kit/utilities'
 import { CONTACT_FIELDS, CvDocumentPreview, getCvUiText, getOrderedItems, getSectionDefinition, getSectionDisplayName, sectionHasVisibleContent } from '@/entities/cv/cv'
 import './editor-canvas.css'
-import { DropHintContext } from '../../model/drop-hint'
+import { DropHintContext, sortableItemId } from '../../model/drop-hint'
 import { getRegionLabel } from '../../model/region-labels'
+import { isFormatToolbarFocus } from '../../model/format-target'
 import CanvasActionButton from './CanvasActionButton'
 import InlineText from './InlineText'
 import PositionDetailField from './PositionDetailField'
@@ -15,6 +16,12 @@ import SortableItem from './SortableItem'
 import AvatarUploadModal from './AvatarUploadModal'
 import { m } from '@/shared/config/i18n'
 import { Button, Tooltip } from '@/shared/ui/core'
+
+// Đang gõ hoặc định dạng chữ: giữ cách chia trang hiện tại nếu chia lại sẽ dựng lại ô đang có con trỏ.
+function isEditingText() {
+  const active = globalThis.document.activeElement
+  return Boolean(active?.isContentEditable) || isFormatToolbarFocus(active)
+}
 
 function personalStyleId(field) {
   return `personal:${field}`
@@ -67,7 +74,7 @@ function SortableSectionView({ section, document, personal, assets, pageNumber, 
   const printed = section.enabled !== false && sectionHasVisibleContent(section, personal, assets)
   const sectionClass = `cv-editor-section cv-document-preview__section group/section relative mb-5 rounded-[2px] outline-none last:mb-0 ${printed ? '' : 'cv-unprinted-section'} ${sortable.isDragging ? 'opacity-35' : ''}`
   const sectionProps = {
-    id: !items.length || items[0].item_id === allItems[0]?.item_id ? `cv-section-${section.instance_id}` : undefined,
+    id: section.continued ? undefined : `cv-section-${section.instance_id}`,
     ref: sortable.setNodeRef,
     tabIndex: 0,
     style,
@@ -102,10 +109,10 @@ function SortableSectionView({ section, document, personal, assets, pageNumber, 
   const titleStyleId = `section:${section.instance_id}:title`
   return <section {...sectionProps} aria-label={`Mục CV ${section.title}`} className={sectionClass}>
     {dropLine}
-    <h3 className="mb-3 border-b pb-2.5 text-sm font-bold uppercase tracking-wide text-[var(--cv-theme)]" style={{ borderColor: `${document.style_json.theme_color}55` }}><InlineText value={section.title || definition?.displayName || ''} placeholder={getCvUiText('section_title', locale)} ariaLabel={`Tiêu đề ${section.instance_id}`} className="block" onCommit={onRename} registerPendingEdit={registerPendingEdit} marks={inlineTextStyles?.[titleStyleId]} onMarksChange={(marks) => onInlineTextStyle(titleStyleId, marks)} /></h3>
+    {!section.continued && <h3 className="mb-3 border-b pb-2.5 text-sm font-bold uppercase tracking-wide text-[var(--cv-theme)]" style={{ borderColor: `${document.style_json.theme_color}55` }}><InlineText value={section.title || definition?.displayName || ''} placeholder={getCvUiText('section_title', locale)} ariaLabel={`Tiêu đề ${section.instance_id}`} className="block" onCommit={onRename} registerPendingEdit={registerPendingEdit} marks={inlineTextStyles?.[titleStyleId]} onMarksChange={(marks) => onInlineTextStyle(titleStyleId, marks)} /></h3>}
     <SectionToolbar sortable={sortable} sectionLabel={sectionLabel} position={position} total={total} definition={definition} onMoveSection={onMoveSection} onRemoveSection={onRemoveSection} />
     {definition?.positionBacked && <dl className="space-y-2">{items.map((item) => <PositionDetailField key={item.item_id} item={item} sectionId={section.instance_id} locale={locale} onChange={(patch) => onItemChange(item.item_id, patch)} registerPendingEdit={registerPendingEdit} />)}</dl>}
-    {!definition?.positionBacked && <SortableContext items={items.map((item) => `item:${section.instance_id}:${item.item_id}`)} strategy={verticalListSortingStrategy}><div className={section.section_key === 'skills' ? 'space-y-4' : section.section_key === 'summary' ? 'text-slate-700' : 'space-y-3'}>{items.map((item) => {
+    {!definition?.positionBacked && <SortableContext items={items.map((item) => sortableItemId(section, item))} strategy={verticalListSortingStrategy}><div className={section.section_key === 'skills' ? 'space-y-4' : section.section_key === 'summary' ? 'text-slate-700' : 'space-y-3'}>{items.map((item) => {
       const itemPosition = allItems.findIndex((candidate) => candidate.item_id === item.item_id)
       return <SortableItem key={item.item_id} item={item} section={section} sectionLabel={sectionLabel} locale={locale} position={itemPosition} total={allItems.length} selected={selected && selection?.itemId === item.item_id} onSelect={onSelect} onChange={(patch) => onItemChange(item.item_id, patch)} onRemove={() => onRemoveItem(item.item_id)} onMove={(direction) => onMoveItem(item.item_id, direction)} onAddAfter={() => onAddItem(item.item_id)} registerPendingEdit={registerPendingEdit} inlineTextStyles={inlineTextStyles} onInlineTextStyle={onInlineTextStyle} />
     })}</div></SortableContext>}
@@ -173,12 +180,13 @@ export default function CvEditableCanvas({ editor, zoom, selection, onSelect, on
     onSelect(personalSelection)
   }} className="cv-editor-header mb-6 rounded-[2px] border-l-4 pl-4 outline-none transition hover:ring-1 hover:ring-[color:var(--cv-theme)] focus-within:ring-2 focus-within:ring-[color:var(--cv-theme)] data-[active=true]:ring-2 data-[active=true]:ring-[color:var(--cv-theme)]" style={{ borderColor: editor.document.style_json.theme_color }}><div className={`text-2xl font-extrabold text-slate-900 ${personal.full_name ? '' : 'cv-empty-field'}`}><InlineText value={personal.full_name || ''} placeholder={getCvUiText('full_name', locale)} ariaLabel="Họ và tên inline" className="block" onCommit={(full_name) => onPersonalChange({ full_name })} registerPendingEdit={editor.registerPendingEdit} marks={inlineTextStyles[personalStyleId('full_name')]} onMarksChange={(marks) => onInlineTextStyle(personalStyleId('full_name'), marks)} /></div><div className={`mt-1 font-semibold text-[var(--cv-theme)] ${personal.headline ? '' : 'cv-empty-field'}`}><InlineText value={personal.headline || ''} placeholder={getCvUiText('headline', locale)} ariaLabel="Chức danh inline" className="block" onCommit={(headline) => onPersonalChange({ headline })} registerPendingEdit={editor.registerPendingEdit} marks={inlineTextStyles[personalStyleId('headline')]} onMarksChange={(marks) => onInlineTextStyle(personalStyleId('headline'), marks)} /></div><div className="mt-2"><ContactInputs personal={personal} locale={locale} onPersonalChange={onPersonalChange} registerPendingEdit={editor.registerPendingEdit} inlineTextStyles={inlineTextStyles} onInlineTextStyle={onInlineTextStyle} /></div></header>
 
-  return <><div aria-label="CV A4 có thể chỉnh sửa" onKeyDownCapture={historyKey} className="mx-auto origin-top" style={{ width: `${210 * zoom}mm` }}><div className="origin-top-left" style={{ width: '210mm', transform: `scale(${zoom})` }}><CvDocumentPreview
+  return <><div aria-label="CV A4 có thể chỉnh sửa" onKeyDownCapture={historyKey} className="mx-auto origin-top" style={{ width: `${210 * zoom}mm`, '--cv-zoom': zoom }}><div className="origin-top-left" style={{ width: '210mm', transform: `scale(${zoom})` }}><CvDocumentPreview
     document={editor.document}
     rendererKey={rendererKey}
     assets={editor.assets}
     editorChrome={false}
     pageLabelVariant="badge"
+    holdLayout={isEditingText}
     renderHeader={hasNameplate ? undefined : header}
     renderRegion={(region, pageNumber) => <EditableRegion key={`${region.id}:${pageNumber}`} region={region} pageNumber={pageNumber} document={editor.document} personal={personal} assets={editor.assets} selection={selection} inlineTextStyles={inlineTextStyles} actions={actions} />}
   /></div></div>

@@ -1,16 +1,26 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { getRendererContract, paginateMeasuredProjection, projectDocumentForRenderer } from '../model/renderer-contracts'
+import { getRendererContract, projectDocumentForRenderer } from '../model/renderer-contracts'
+import { buildPages, estimatePageCuts } from '../model/page-flow'
+import { isInsideRichTextBlock, sliceRichText } from '../model/rich-text'
 import { getCvFontStack } from '../model/document'
+import { focusSignature, measurePageCuts } from './page-flow-measure'
 import { formatPositionValue } from '../model/position-details'
 import { contactValues, hasItemContent, hasValue, sectionHasVisibleContent } from '../model/visibility'
 import { getCvUiText, getSectionDefinition, getSectionDisplayName } from '../model/section-registry'
 import './cv-fonts.css'
 import './CvDocumentPreview.css'
 
-function RichTextContent({ value }) {
+// `slice`: phần mô tả nằm trên trang này khi một nội dung dài được chia qua hai trang.
+function RichTextContent({ value, slice }) {
   if (!value?.content) return null
-  return value.content.map((block, blockIndex) => {
-    const runs = value.format === 'rich_text_v2' ? block.runs || [] : [{ text: block.text || '' }]
+  const shown = slice ? sliceRichText(value, slice.start, slice.end ?? undefined) : value
+  const continued = Boolean(slice?.start) && isInsideRichTextBlock(value, slice.start)
+  let offset = 0
+  return shown.content.map((block, blockIndex) => {
+    const runs = shown.format === 'rich_text_v2' ? block.runs || [] : [{ text: block.text || '' }]
+    const blockOffset = offset
+    offset += runs.reduce((length, run) => length + (run.text || '').length, 0) + 1
+    const measure = slice ? {} : { 'data-cv-block': blockOffset }
     const content = runs.map((run, runIndex) => {
       const marks = run.marks || {}
       const style = {
@@ -25,8 +35,8 @@ function RichTextContent({ value }) {
     })
     const align = block.align ? { textAlign: block.align } : undefined
     return block.type === 'bullet'
-      ? <ul key={blockIndex} className="ml-4 list-disc"><li style={align}>{content}</li></ul>
-      : <p key={blockIndex} className="whitespace-pre-line" style={align}>{content}</p>
+      ? <ul key={blockIndex} className="ml-4 list-disc"><li {...measure} data-cv-continued={continued && blockIndex === 0 ? '' : undefined} style={align}>{content}</li></ul>
+      : <p key={blockIndex} {...measure} className="whitespace-pre-line" style={align}>{content}</p>
   })
 }
 
@@ -76,10 +86,13 @@ function SectionContent({ section, personal, assets, locale, inlineTextStyles = 
     return avatar?.url ? <div className="mx-auto overflow-hidden rounded-full" style={{ width: `${size}mm`, height: `${size}mm` }}><img src={avatar.url} alt={getCvUiText('upload_avatar', locale)} className="h-full w-full object-cover" style={{ objectPosition: position, transform: `scale(${avatarZoom(personal)})`, transformOrigin: position }} /></div> : null
   }
   const itemAttribute = (item) => `${section.instance_id}:${item.item_id}`
+  const sliceOf = (item) => section.slices?.[item.item_id]
+  const continued = (item) => Boolean(sliceOf(item)?.start)
+  const itemProps = (item) => ({ 'data-cv-item-id': itemAttribute(item), 'data-cv-continued': continued(item) ? '' : undefined })
   const styleOf = (item, field) => fieldStyle(inlineTextStyles[`item:${section.instance_id}:${item.item_id}:${field}`])
   const dates = (item, Tag = 'div') => (item.start_date || item.end_date) && <Tag className="text-slate-600">{item.start_date && <span style={styleOf(item, 'start_date')}>{item.start_date}</span>}{item.start_date && item.end_date && ' – '}{item.end_date && <span style={styleOf(item, 'end_date')}>{item.end_date}</span>}</Tag>
-  if (section.section_key === 'summary') return <div className="text-slate-700">{section.items.map((item) => hasValue(item.description) ? <div key={item.item_id} data-cv-item-id={itemAttribute(item)}><RichTextContent value={item.description} /></div> : <p key={item.item_id} data-cv-item-id={itemAttribute(item)} style={styleOf(item, 'value')}>{item.value}</p>)}</div>
-  if (section.section_key === 'experience') return <div className="space-y-3">{section.items.filter(hasItemContent).map((item) => <div key={item.item_id} data-cv-item-id={itemAttribute(item)}>{dates(item)}{item.role && <div className="font-semibold text-slate-800" style={styleOf(item, 'role')}>{item.role}</div>}{item.company && <div className="text-slate-600" style={styleOf(item, 'company')}>{item.company}</div>}<div className="mt-1 text-slate-700">{hasValue(item.description) ? <RichTextContent value={item.description} /> : item.value}</div></div>)}</div>
+  if (section.section_key === 'summary') return <div className="text-slate-700">{section.items.map((item) => hasValue(item.description) ? <div key={item.item_id} {...itemProps(item)}><RichTextContent value={item.description} slice={sliceOf(item)} /></div> : <p key={item.item_id} {...itemProps(item)} style={styleOf(item, 'value')}>{item.value}</p>)}</div>
+  if (section.section_key === 'experience') return <div className="space-y-3">{section.items.filter(hasItemContent).map((item) => <div key={item.item_id} {...itemProps(item)}>{!continued(item) && <>{dates(item)}{item.role && <div className="font-semibold text-slate-800" style={styleOf(item, 'role')}>{item.role}</div>}{item.company && <div className="text-slate-600" style={styleOf(item, 'company')}>{item.company}</div>}</>}<div className={`cv-item-description text-slate-700 ${continued(item) ? '' : 'mt-1'}`}>{hasValue(item.description) ? <RichTextContent value={item.description} slice={sliceOf(item)} /> : item.value}</div></div>)}</div>
   if (section.section_key === 'skills') return <div className="space-y-4">{section.items.filter((item) => item.name || item.value).map((item) => {
     const level = Math.min(5, Math.max(0, Number(item.level) || 0))
     return <div key={item.item_id} data-cv-item-id={itemAttribute(item)} className="flex items-start justify-between gap-3"><span className="min-w-0 break-words text-slate-700" style={styleOf(item, item.name ? 'name' : 'value')}>{item.name || item.value}</span>{level > 0 && <span className="mt-1 flex shrink-0 gap-0.5" aria-label={`Mức độ ${level} trên 5`}>{[1, 2, 3, 4, 5].map((number) => <span key={number} className={`h-1.5 w-3 rounded-full ${number <= level ? 'bg-[var(--cv-theme)]' : 'bg-slate-200'}`} />)}</span>}</div>
@@ -90,14 +103,14 @@ function SectionContent({ section, personal, assets, locale, inlineTextStyles = 
   return <div className="space-y-3">{section.items.filter(hasItemContent).map((item) => {
     const heading = headingField(item)
     const sub = subField(item)
-    return <div key={item.item_id} data-cv-item-id={itemAttribute(item)}>{dates(item, 'p')}{(heading || item.value) && <p className="font-semibold text-slate-800" style={styleOf(item, heading || 'value')}>{heading ? item[heading] : item.value}</p>}{heading && item.value && <p className="break-words text-slate-600" style={styleOf(item, 'value')}>{item.value}</p>}{sub && <p className="text-slate-600" style={styleOf(item, sub)}>{item[sub]}</p>}<div className="text-slate-700">{hasValue(item.description) ? <RichTextContent value={item.description} /> : null}</div></div>
+    return <div key={item.item_id} {...itemProps(item)}>{!continued(item) && <>{dates(item, 'p')}{(heading || item.value) && <p className="font-semibold text-slate-800" style={styleOf(item, heading || 'value')}>{heading ? item[heading] : item.value}</p>}{heading && item.value && <p className="break-words text-slate-600" style={styleOf(item, 'value')}>{item.value}</p>}{sub && <p className="text-slate-600" style={styleOf(item, sub)}>{item[sub]}</p>}</>}<div className="text-slate-700">{hasValue(item.description) ? <RichTextContent value={item.description} slice={sliceOf(item)} /> : null}</div></div>
   })}</div>
 }
 
 function PreviewSection({ section, themeColor, personal, assets, locale, inlineTextStyles }) {
   if (!section.enabled || !sectionHasVisibleContent(section, personal, assets)) return null
   const definition = getSectionDefinition(section.section_key)
-  return <section data-section-id={section.instance_id} data-section-key={section.section_key} className="cv-document-preview__section mb-5 break-inside-avoid last:mb-0">{!definition?.personalInfoBacked && <h3 className="mb-3 border-b pb-2.5 text-sm font-bold uppercase tracking-wide" style={{ color: themeColor, borderColor: `${themeColor}55`, textAlign: inlineTextStyles?.[`section:${section.instance_id}:title`]?.align }}><span style={fieldStyle(inlineTextStyles?.[`section:${section.instance_id}:title`])}>{section.title || getSectionDisplayName(section.section_key, locale)}</span></h3>}<SectionContent section={section} personal={personal} assets={assets} locale={locale} inlineTextStyles={inlineTextStyles} /></section>
+  return <section data-section-id={section.instance_id} data-section-key={section.section_key} className="cv-document-preview__section mb-5 break-inside-avoid last:mb-0">{!definition?.personalInfoBacked && !section.continued && <h3 className="mb-3 border-b pb-2.5 text-sm font-bold uppercase tracking-wide" style={{ color: themeColor, borderColor: `${themeColor}55`, textAlign: inlineTextStyles?.[`section:${section.instance_id}:title`]?.align }}><span style={fieldStyle(inlineTextStyles?.[`section:${section.instance_id}:title`])}>{section.title || getSectionDisplayName(section.section_key, locale)}</span></h3>}<SectionContent section={section} personal={personal} assets={assets} locale={locale} inlineTextStyles={inlineTextStyles} /></section>
 }
 
 function regionClassName(region) {
@@ -131,18 +144,20 @@ function LegacyNameBlock({ document, assets }) {
 
 const CV_BASE_FONT_PX = 14
 
-function A4Page({ page, document, contract, assets, renderRegion, renderHeader, pageAriaLabel, pageLabelVariant, editable = false, measureOnly = false }) {
+// `flow`: trang đo ẩn — 'flow' là toàn bộ CV không chia trang, 'first'/'next' là khung trống để đo sức chứa.
+function A4Page({ page, document, contract, assets, renderRegion, renderHeader, pageAriaLabel, pageLabelVariant, editable = false, flow }) {
   const { style_json } = document
   const background = assets?.[style_json.background_asset_id]
   const pageMargin = Math.min(16, Math.max(5, Number(document.layout_json?.page?.margin_mm) || 10))
-  const sizing = editable ? 'min-h-[297mm] overflow-visible' : 'h-[297mm] overflow-hidden'
+  const sizing = flow === 'flow' ? 'h-auto' : editable ? 'min-h-[297mm] overflow-visible' : 'h-[297mm] overflow-hidden'
 
   return (
     <div className="cv-document-preview__page-wrap relative mb-5">
       {pageLabelVariant !== 'none' && <p className={`cv-document-preview__page-label text-xs font-semibold ${pageLabelVariant === 'badge' ? 'absolute -left-3 bottom-2 z-10 rounded-sm bg-emerald-400 px-1.5 py-0.5 text-white' : 'mb-1 text-center text-slate-500'}`}>Trang {page.number}</p>}
       <article
-        aria-label={measureOnly ? undefined : pageAriaLabel?.(page.number) || `Xem trước CV ${contract.key} trang ${page.number}`}
-        data-cv-page={page.number}
+        aria-label={flow ? undefined : pageAriaLabel?.(page.number) || `Xem trước CV ${contract.key} trang ${page.number}`}
+        data-cv-page={flow ? undefined : page.number}
+        data-cv-flow={flow}
         data-cv-variant={contract.variant}
         className={`cv-document-preview__page relative mx-auto flex w-[210mm] flex-col bg-white shadow-lg ${sizing}`}
         style={{ padding: `${pageMargin}mm`, fontFamily: getCvFontStack(style_json.font_family), fontSize: `${CV_BASE_FONT_PX * (Number(style_json.font_scale) || 1)}px`, lineHeight: style_json.line_height, backgroundImage: background?.url ? `url(${background.url})` : undefined, backgroundSize: 'cover', '--cv-theme': style_json.theme_color, '--cv-page-margin': `${pageMargin}mm` }}
@@ -154,86 +169,76 @@ function A4Page({ page, document, contract, assets, renderRegion, renderHeader, 
   )
 }
 
-function margin(element, edge) {
-  return Number.parseFloat(globalThis.getComputedStyle(element)[edge]) || 0
+function withEmptyBody(projection, number) {
+  const row = Math.max(...projection.regions.map((region) => region.row ?? 0))
+  return { number, regions: projection.regions.map((region) => ((region.row ?? 0) === row ? { ...region, sections: [] } : region)) }
 }
 
-function outerHeight(element) {
-  return element.offsetHeight + margin(element, 'marginTop') + margin(element, 'marginBottom')
-}
-
-function measureLayout(root, projection, paginateItems) {
-  const firstPage = root.querySelector('[data-cv-page="1"]')
-  if (!firstPage?.clientHeight) return { sections: {}, items: {}, page: undefined, reserved: 0 }
-  const sectionElements = [...root.querySelectorAll('[data-section-id]')]
-  const gap = Math.max(0, ...sectionElements.map((element) => margin(element, 'marginBottom')))
-  const sections = Object.fromEntries(projection.regions.flatMap((region) => region.sections.map((section) => [section.instance_id, 0])))
-  for (const element of sectionElements) {
-    sections[element.dataset.sectionId] = (sections[element.dataset.sectionId] || 0) + Math.ceil(element.offsetHeight + gap)
-  }
-  const firstBody = firstPage.querySelector('[data-cv-row="body"]')
-  const padding = Number.parseFloat(globalThis.getComputedStyle(firstPage).paddingTop) || 0
-  return {
-    sections,
-    items: paginateItems ? Object.fromEntries([...root.querySelectorAll('[data-cv-item-id]')].map((element) => [element.dataset.cvItemId, Math.ceil(outerHeight(element))])) : {},
-    page: Math.floor(firstPage.clientHeight - 2 * padding) - 4,
-    reserved: firstBody ? Math.max(0, Math.ceil(firstBody.offsetTop - padding)) : 0,
-  }
-}
-
-const MAX_MEASUREMENT_CHANGES = 12
-
-export default function CvDocumentPreview({ document, rendererKey, assets = {}, renderRegion, renderHeader, pageAriaLabel, className = '', paginateItems = true, editorChrome = true, pageLabelVariant = 'heading' }) {
+export default function CvDocumentPreview({ document, rendererKey, assets = {}, renderRegion, renderHeader, pageAriaLabel, className = '', editorChrome = true, pageLabelVariant = 'heading', holdLayout }) {
   const projection = useMemo(() => projectDocumentForRenderer(document, rendererKey), [document, rendererKey])
   const contract = getRendererContract(rendererKey)
   const previewRef = useRef(null)
-  const printLayerRef = useRef(null)
-  const changes = useRef({ document: null, count: 0, last: '' })
-  const [measurements, setMeasurements] = useState({ sections: {}, items: {} })
+  const flowRef = useRef(null)
+  const focusRef = useRef(null)
+  const [measurable, setMeasurable] = useState(false)
+  const pagesRef = useRef(null)
+  const [cuts, setCuts] = useState(null)
   const editable = Boolean(renderRegion)
-  const [hasLayout, setHasLayout] = useState(false)
-  const measureFromPrintLayer = editable && hasLayout
-  const pages = useMemo(() => paginateMeasuredProjection(projection, measurements, { page: measurements.page, firstPageReserved: measurements.reserved }), [measurements, projection])
+  const pages = useMemo(() => buildPages(projection, cuts || estimatePageCuts(projection)), [cuts, projection])
+  useLayoutEffect(() => { pagesRef.current = pages }, [pages])
+  // Lớp đo chỉ dựng khi khung xem trước có kích thước thật (đang hiển thị, có layout).
   useLayoutEffect(() => {
     const preview = previewRef.current
-    if (!preview) return undefined
+    if (!preview || measurable) return undefined
+    const check = () => { if (preview.offsetWidth > 0) setMeasurable(true) }
+    check()
+    const observer = globalThis.ResizeObserver ? new ResizeObserver(check) : null
+    observer?.observe(preview)
+    return () => observer?.disconnect()
+  }, [measurable])
+  useLayoutEffect(() => {
+    const flowRoot = flowRef.current
+    if (!flowRoot) return undefined
+    let held = false
     const measure = () => {
-      if (editable && !hasLayout) {
-        if (preview.querySelector('[data-cv-page="1"]')?.clientHeight) setHasLayout(true)
-      }
-      const root = measureFromPrintLayer ? printLayerRef.current : preview
-      if (!root) return
-      const next = measureLayout(root, projection, paginateItems)
-      const tracker = changes.current
-      if (tracker.document !== document) Object.assign(tracker, { document, count: 0, last: '' })
-      const serialized = JSON.stringify(next)
-      if (serialized === tracker.last || tracker.count >= MAX_MEASUREMENT_CHANGES) return
-      Object.assign(tracker, { count: tracker.count + 1, last: serialized })
-      setMeasurements(next)
+      const next = measurePageCuts(flowRoot, projection)
+      if (!next) return
+      const focused = focusRef.current
+      held = Boolean(editable && focused?.isConnected && holdLayout?.()
+        && focusSignature(pagesRef.current, focused) !== focusSignature(buildPages(projection, next), focused))
+      if (held) return
+      setCuts((current) => (JSON.stringify(current) === JSON.stringify(next) ? current : next))
     }
     measure()
     let frame = 0
-    const Observer = globalThis.ResizeObserver
-    const observer = Observer ? new Observer(() => {
+    const schedule = () => {
       globalThis.cancelAnimationFrame?.(frame)
       frame = globalThis.requestAnimationFrame ? globalThis.requestAnimationFrame(measure) : measure()
-    }) : null
-    observer?.observe(preview)
-    if (printLayerRef.current) observer?.observe(printLayerRef.current)
+    }
+    const release = () => { if (held) schedule() }
+    const observer = globalThis.ResizeObserver ? new ResizeObserver(schedule) : null
+    observer?.observe(flowRoot)
     const fonts = globalThis.document.fonts
-    fonts?.ready?.then(measure)
-    fonts?.addEventListener?.('loadingdone', measure)
+    fonts?.ready?.then(schedule)
+    fonts?.addEventListener?.('loadingdone', schedule)
+    globalThis.document.addEventListener('focusin', release)
+    globalThis.document.addEventListener('focusout', release)
     return () => {
       observer?.disconnect()
       globalThis.cancelAnimationFrame?.(frame)
-      fonts?.removeEventListener?.('loadingdone', measure)
+      fonts?.removeEventListener?.('loadingdone', schedule)
+      globalThis.document.removeEventListener('focusin', release)
+      globalThis.document.removeEventListener('focusout', release)
     }
-  }, [document, editable, hasLayout, measureFromPrintLayer, pages.length, paginateItems, projection])
+  }, [editable, holdLayout, measurable, projection])
+  const pageProps = { document, contract, assets, pageAriaLabel }
   return (
-    <div ref={previewRef} className={`cv-document-preview ${editorChrome ? 'overflow-auto rounded-xl bg-slate-200 p-3 shadow-inner' : 'overflow-visible bg-transparent p-0'} ${className}`}>
-      {pages.map((page) => <A4Page key={page.number} page={page} document={document} contract={contract} assets={assets} renderRegion={renderRegion} renderHeader={renderHeader} pageAriaLabel={pageAriaLabel} pageLabelVariant={pageLabelVariant} editable={editable} />)}
-      {measureFromPrintLayer && <div ref={printLayerRef} aria-hidden="true" inert className="cv-document-preview__print-layer">
-        {pages.map((page) => <A4Page key={page.number} page={page} document={document} contract={contract} assets={assets} pageLabelVariant="none" measureOnly />)}
+    <div ref={previewRef} className={`cv-document-preview ${editorChrome ? 'overflow-auto rounded-xl bg-slate-200 p-3 shadow-inner' : 'overflow-visible bg-transparent p-0'} ${className}`} onFocusCapture={(event) => { if (event.target.isContentEditable) focusRef.current = event.target }}>
+      {pages.map((page) => <A4Page key={page.number} page={page} {...pageProps} renderRegion={renderRegion} renderHeader={renderHeader} pageLabelVariant={pageLabelVariant} editable={editable} />)}
+      {measurable && <div ref={flowRef} aria-hidden="true" inert className="cv-document-preview__flow-layer">
+        <A4Page flow="flow" page={{ number: 1, regions: projection.regions }} {...pageProps} pageLabelVariant="none" />
+        <A4Page flow="first" page={withEmptyBody(projection, 1)} {...pageProps} pageLabelVariant="none" />
+        <A4Page flow="next" page={withEmptyBody(projection, 2)} {...pageProps} pageLabelVariant="none" />
       </div>}
     </div>
   )
