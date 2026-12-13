@@ -1,9 +1,9 @@
 import { memo, useState } from 'react'
 
 const LAYERS = [
-  { kind: 'dot', count: 14, size: [4, 9], fall: [13, 19], opacity: [0.55, 0.9], sway: [8, 18] },
-  { kind: 'star', count: 10, size: [13, 21], fall: [10, 14], opacity: [0.8, 0.95], sway: [14, 28] },
-  { kind: 'crystal', count: 6, size: [28, 46], fall: [8, 11], opacity: [0.9, 1], sway: [20, 40] },
+  { kind: 'dot', count: 10, size: [3, 5], fall: [16, 22], opacity: [0.3, 0.5], sway: [6, 14] },
+  { kind: 'star', count: 5, size: [9, 13], fall: [13, 18], opacity: [0.4, 0.55], sway: [10, 20] },
+  { kind: 'crystal', count: 3, size: [15, 21], fall: [12, 16], opacity: [0.45, 0.6], sway: [14, 24] },
 ]
 const TOTAL = LAYERS.reduce((sum, layer) => sum + layer.count, 0)
 const CRYSTAL_ARM = 'M0 0V-44M0-13l-9-8M0-13l9-8M0-25l-12-10M0-25l12-10M0-36l-6-6M0-36l6-6'
