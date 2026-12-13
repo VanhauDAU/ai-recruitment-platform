@@ -1057,11 +1057,56 @@ test('employer jobs: compact list keeps candidate previews and contextual action
   await expect.poll(() => lastJobsQuery.get('q')).toBe('Frontend')
 })
 
+test('employer jobs: turning off AI opens the manual form directly', { tag: '@responsive' }, async ({ page }) => {
+  const listPath = '/tuyendung/app/tin-tuyen-dung'
+  const createPath = `${listPath}/tao-moi`
+  let aiEnabled = true
+  await mockPublicApi(page)
+  await page.route('**/api/public/site/settings/', (route) => route.fulfill({
+    json: { ai_job_generation_enabled: aiEnabled },
+  }))
+  await setEmployerSession(page, {
+    email_verified: true,
+    employer_onboarding_required: false,
+    employer_onboarding_step: 'complete',
+    employer_verification_completed: true,
+  })
+  await page.route('**/api/employer/me/', (route) => route.fulfill({
+    json: { public_id: 'rec_verified', ...READY_EMPLOYER_READINESS, onboarding: { verification_completed: true } },
+  }))
+  await page.route(/\/api\/public\/(skills|jobs\/benefits|jobs\/languages)\/$/, (route) => route.fulfill({ json: [] }))
+  await page.route('**/api/employer/campaigns/options/', (route) => route.fulfill({
+    json: [{ public_id: 'camp_q3', name: 'Tuyển dụng Quý 3' }],
+  }))
+
+  const initialSettings = page.waitForResponse('**/api/public/site/settings/')
+  await page.goto(listPath)
+  const initialSettingsResponse = await initialSettings
+  expect(await initialSettingsResponse.json()).toEqual({ ai_job_generation_enabled: true })
+  aiEnabled = false
+
+  await page.getByRole('main').getByRole('link', { name: 'Đăng tin', exact: true }).click()
+  await expect(page).toHaveURL(createPath)
+  await expect(page.getByLabel('Tiêu đề tin')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Bạn muốn bắt đầu theo cách nào?' })).toHaveCount(0)
+  await expectNoHorizontalOverflow(page)
+  await page.getByRole('button', { name: 'Quay lại', exact: true }).click()
+  await expect(page).toHaveURL(listPath)
+
+  await page.goto(`${createPath}?mode=ai_brief&generation=old_generation&campaign=camp_q3`)
+  await expect(page.getByLabel('Tiêu đề tin')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Tạo tin tuyển dụng bằng AI' })).toHaveCount(0)
+  await expect(page.getByRole('combobox', { name: 'Chiến dịch tuyển dụng' })).toHaveValue('Tuyển dụng Quý 3')
+  await expectNoHorizontalOverflow(page)
+})
+
 test('employer jobs: creation chooser leads to the complete manual five-section workflow', { tag: '@responsive' }, async ({ page }, testInfo) => {
   const hasDesktopPreview = testInfo.project.name === 'desktop-chromium'
   if (hasDesktopPreview) await page.setViewportSize({ width: 1728, height: 900 })
   let savedDraft = null
+  let aiEnabled = true
   await mockPublicApi(page)
+  await page.route('**/api/public/site/settings/', (route) => route.fulfill({ json: { ai_job_generation_enabled: aiEnabled } }))
   await setEmployerSession(page, {
     email_verified: true,
     employer_onboarding_required: false,
@@ -1284,12 +1329,21 @@ test('employer jobs: creation chooser leads to the complete manual five-section 
   await expect(page.getByLabel('Đến mức')).toHaveValue('7.000.000')
   await expect(page.getByLabel('Từ thứ')).toHaveCount(0)
   await expect(page.getByLabel('Mô tả thời gian làm việc')).toHaveValue('Làm việc linh hoạt theo lịch của đội ngũ.')
+
+  if (hasDesktopPreview) {
+    aiEnabled = false
+    await page.getByTestId('workspace-topbar').getByRole('link', { name: 'Đăng tin', exact: true }).click()
+    await expect(page).toHaveURL('/tuyendung/app/tin-tuyen-dung/tao-moi')
+    await expect(page.getByLabel('Tiêu đề tin')).toHaveValue('')
+    await expect(page.getByRole('heading', { name: 'Bạn muốn bắt đầu theo cách nào?' })).toHaveCount(0)
+  }
 })
 
 test('employer jobs: direct AI modes preserve campaign, resume generation and attribute the saved draft', { tag: '@responsive' }, async ({ page }) => {
   let createdGenerationPayload = null
   let savedAiDraft = null
   await mockPublicApi(page)
+  await page.route('**/api/public/site/settings/', (route) => route.fulfill({ json: { ai_job_generation_enabled: true } }))
   await setEmployerSession(page, {
     email_verified: true,
     employer_onboarding_required: false,

@@ -15,6 +15,7 @@ import {
   publishEmployerJob,
   saveEmployerJob,
 } from '@/entities/job/job'
+import { siteSettingsQueries } from '@/entities/system/site-settings'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
@@ -40,6 +41,14 @@ export default function EmployerJobEditor({ publicId }) {
   const categoriesQuery = useQuery(jobQueries.categories())
   const campaignsQuery = useQuery({ queryKey: campaignKeys.options, queryFn: getCampaignOptions })
   const postingContextQuery = useQuery({ queryKey: jobKeys.postingContext, queryFn: getJobPostingContext })
+  const aiSettingsQuery = useQuery({
+    ...siteSettingsQueries.public(),
+    enabled: !editing,
+    refetchOnMount: 'always',
+  })
+  const checkingAiSettings = !editing && aiSettingsQuery.isFetching && !aiSettingsQuery.isFetchedAfterMount
+  const aiCreationEnabled = !editing && aiSettingsQuery.isSuccess && aiSettingsQuery.isFetchedAfterMount
+    && aiSettingsQuery.data?.ai_job_generation_enabled === true && aiSettingsQuery.data.ai_enabled !== false
   const quickCampaign = useMutation({
     mutationFn: createCampaign,
     onSuccess: (campaign) => {
@@ -96,7 +105,7 @@ export default function EmployerJobEditor({ publicId }) {
     />
   )
   const header = renderHeader()
-  if (detailQuery.isLoading || postingContextQuery.isLoading) return <>{header}<SkeletonText lines={10} /></>
+  if (detailQuery.isLoading || postingContextQuery.isLoading || checkingAiSettings) return <>{header}<SkeletonText lines={10} /></>
   if (detailQuery.isError) return <>{header}<Alert tone="danger" title={m.employer_job_edit_load_failed()} /></>
   const hold = detailQuery.data?.visibility_hold
   if (hold && !hold.editable) {
@@ -129,6 +138,7 @@ export default function EmployerJobEditor({ publicId }) {
         renderHeader={renderHeader}
         initialValues={initialValues}
         isEditing={editing}
+        aiCreationEnabled={aiCreationEnabled}
         campaigns={campaignsQuery.data || []}
         categories={categoriesQuery.data || []}
         postingContext={postingContextQuery.data}

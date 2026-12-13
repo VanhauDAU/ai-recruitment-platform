@@ -17,6 +17,7 @@ const EMPTY_DRAFTS = {
 export default function JobEditorWorkspace({
   initialValues,
   isEditing = false,
+  aiCreationEnabled = false,
   defaultDeadlineDays,
   onPublish,
   onSaveDraft,
@@ -35,10 +36,11 @@ export default function JobEditorWorkspace({
   const [generatedResult, setGeneratedResult] = useState(null)
   const { confirmationModal, requestConfirmation } = useConfirmAction()
   const requestedMode = searchParams.get('mode')
-  const mode = isEditing
+  const canChooseMode = !isEditing && aiCreationEnabled
+  const mode = !canChooseMode
     ? 'manual'
     : requestedMode === 'manual' || AI_JOB_MODES.has(requestedMode) ? requestedMode : null
-  const generationPublicId = isEditing ? null : searchParams.get('generation')
+  const generationPublicId = AI_JOB_MODES.has(mode) ? searchParams.get('generation') : null
   const completed = generatedResult?.status === 'completed'
   const showsForm = mode === 'manual' || completed
   const attributedGenerationId = completed ? generatedResult.public_id : null
@@ -96,7 +98,7 @@ export default function JobEditorWorkspace({
 
   return (
     <>
-      {renderHeader?.(mode && !isEditing ? returnToChooser : undefined)}
+      {renderHeader?.(mode && canChooseMode ? returnToChooser : undefined)}
       {!mode && <JobCreationModeChooser onChoose={chooseMode} />}
       {AI_JOB_MODES.has(mode) && !completed && (
         <AiJobGenerationPanel
