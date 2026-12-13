@@ -29,6 +29,7 @@ from .impact_tokens import (
 from .managed_account_profile import update_account_profile, update_managed_account_profile
 from .refresh_cookies import set_refresh_cookie
 from .registration import ensure_registration_open
+from .registration_telegram import queue_registration_notice
 from .token_cache import atomic_pop
 from .tokens import issue_tokens
 from .verification_delivery import (
@@ -61,6 +62,7 @@ __all__ = [
     'is_account_accessible',
     'is_session_live',
     'lock_account_for_write',
+    'queue_registration_notice',
     'queue_verification_email',
     'queue_account_security_email',
     'record_admin_action',

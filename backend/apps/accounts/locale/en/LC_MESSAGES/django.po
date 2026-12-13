@@ -883,6 +883,15 @@ msgstr "%(code)s is your %(site_name)s password setup code"
 msgid "Mã xác minh tạo mật khẩu"
 msgstr "Password setup code"
 
+msgid "Nhà tuyển dụng mới đăng ký"
+msgstr "New employer registration"
+
+msgid "Ứng viên mới đăng ký"
+msgstr "New candidate registration"
+
+msgid "Mã tài khoản %(code)s"
+msgstr "Account ID %(code)s"
+
 msgid "Refresh token không thuộc cổng này."
 msgstr "This refresh token does not belong to this portal."
 
