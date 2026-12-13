@@ -351,8 +351,21 @@ test('employer social connections list one card per network responsively', { tag
     }]) })
   })
 
+  await page.route('**/api/employer/integrations/google/', async (route) => {
+    await route.fulfill({ contentType: 'application/json', body: JSON.stringify({
+      available: true,
+      connected: true,
+      status: 'connected',
+      email: 'tuyendung.congty.procv@gmail.com',
+      connected_at: '2026-12-13T03:00:00Z',
+    }) })
+  })
+
   await page.goto('/tuyendung/app/cai-dat/tich-hop')
 
+  const google = page.getByRole('region', { name: 'Google Meet' })
+  await expect(google.getByText(/tuyendung\.congty\.procv@gmail\.com/)).toBeVisible()
+  await expect(google.getByRole('button', { name: 'Ngắt kết nối' })).toBeVisible()
   const card = page.getByRole('region', { name: 'Fanpage Facebook' })
   await expect(card).toBeVisible()
   await expect(card.getByText('Giả lập, không đăng lên Facebook thật')).toBeVisible()

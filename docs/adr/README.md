@@ -43,6 +43,7 @@ viết ADR mới và cập nhật cột "Thay thế bởi" ở bảng dưới.
 | [0044](adr-0044-interview-schedule-export.md) | Xuất lịch phỏng vấn 1 trang tính chuẩn A4 (Excel & PDF kèm mã QR, tách bàn giao phỏng vấn và điều phối HR) | Thay thế một phần | Thay thế mục 7 của 0043; mục 2–3, 6 thay bởi 0045 |
 | [0045](adr-0045-one-hr-reviewers-by-email.md) | Một HR phụ trách mỗi tin, người chấm theo email (link cá nhân), trùng giờ cảnh báo toàn công ty, lịch công ty chỉ đọc, xuất theo người chấm | Chấp nhận | Thay thế một phần 0043, 0044 |
 | [0046](adr-0046-company-leave-and-unlink.md) | NTD rời công ty (duyệt bởi owner / tự hoàn tất sau 72h), bàn giao hoặc tự đóng tin mở, siết cô lập `company_id` | Chấp nhận | Thay thế một phần mục 6 của 0043 |
+| [0047](adr-0047-google-meet-link.md) | NTD kết nối Google để tạo link Google Meet (Meet REST API `spaces.create`, refresh token mã hóa) | Chấp nhận | |
 
 ## Vì sao không có 0001–0011
 

@@ -1,0 +1,29 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: procv\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Đang kết nối"
+msgstr "Connected"
+
+msgid "Hết hạn, cần kết nối lại"
+msgstr "Expired, reconnect needed"
+
+msgid "Hệ thống chưa cấu hình kết nối Google."
+msgstr "Google connection is not configured on this system."
+
+msgid "Bạn chưa kết nối tài khoản Google."
+msgstr "You have not connected a Google account."
+
+msgid "Kết nối Google đã hết hạn hoặc bị thu hồi. Hãy kết nối lại."
+msgstr "Your Google connection has expired or was revoked. Please reconnect."
+
+msgid "Google chưa cho phép tạo phòng Meet bằng tài khoản này. Hãy thử lại sau."
+msgstr "Google does not allow creating Meet rooms with this account yet. Please try again later."
+
+msgid "Không gọi được Google. Hãy thử lại sau."
+msgstr "Could not reach Google. Please try again later."
