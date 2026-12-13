@@ -8,6 +8,11 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-13
 
+#### Changed — Tuyết trang chủ rõ và đẹp hơn
+
+- Tuyết rơi liên tục ở màn hình đầu trang chủ với ba lớp: hạt tuyết mờ ở xa, bông tuyết nhỏ và bông tinh thể sáu cánh viền xanh băng. Bông tuyết đung đưa, xoay chậm, rơi đè lên khung tìm kiếm và thẻ việc làm nhưng không chặn thao tác bấm.
+- Tuyết mờ đi khi đang gõ ô tìm kiếm, giảm số bông trên di động, ngừng vẽ khi cuộn khỏi màn hình đầu và vẫn ẩn khi bật chế độ giảm chuyển động.
+
 #### Added — Thông báo Telegram khi có tài khoản đăng ký mới
 
 - Nhóm Telegram nhận góp ý cũng nhận thông báo khi tạo tài khoản ứng viên hoặc nhà tuyển dụng qua email hay đăng nhập mạng xã hội. Tin nhắn có mã tài khoản và liên kết đến cổng quản trị.
