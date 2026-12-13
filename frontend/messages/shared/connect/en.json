@@ -1,6 +1,13 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "connect_title": "ProCV Connect",
+  "connect_sound_settings": "Message sound settings",
+  "connect_sound_enabled": "Play a sound for new messages",
+  "connect_sound_dnd": "Do not disturb",
+  "connect_sound_dnd_description": "Mute message sounds. Messages and on-screen notifications still appear.",
+  "connect_sound_volume": "Volume",
+  "connect_sound_save": "Save settings",
+  "connect_sound_save_error": "Sound settings could not be saved. Please try again.",
   "connect_back_home": "Back to home",
   "connect_back_to_list": "Back to conversations",
   "connect_disabled": "ProCV Connect is paused for now. Please come back later.",

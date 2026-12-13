@@ -109,6 +109,21 @@ describe('realtime socket', () => {
     expect(FakeSocket.instances).toHaveLength(2)
   })
 
+  it('tracks the server subscription time and drops it when the socket disconnects', async () => {
+    const realtime = await loadSocket()
+    realtime.subscribeRealtime(() => {})
+    await flush()
+    const socket = FakeSocket.instances[0]
+    const subscribedAt = 123_000
+
+    expect(realtime.getRealtimeClock()).toBeNull()
+    socket.message({ type: 'ready', subscribed_at: subscribedAt })
+    expect(realtime.getRealtimeClock().subscribedAt).toBe(subscribedAt)
+    expect(realtime.getRealtimeClock().now).toBeGreaterThanOrEqual(subscribedAt)
+    socket.close()
+    expect(realtime.getRealtimeClock()).toBeNull()
+  })
+
   it('fetches a fresh ticket when the server refuses the old one', async () => {
     const realtime = await loadSocket()
     realtime.subscribeRealtime(() => {})

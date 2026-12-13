@@ -38,6 +38,9 @@ class SessionUserSerializer(serializers.ModelSerializer):
             'avatar_url',
             'email_verified',
             'preferred_language',
+            'message_sound_enabled',
+            'message_sound_volume',
+            'message_sound_do_not_disturb',
             'job_preferences_configured',
             'has_usable_password',
             'employer_onboarding_required',
@@ -139,7 +142,7 @@ class SessionUserSerializer(serializers.ModelSerializer):
 
 
 class ProfileUpdateSerializer(serializers.ModelSerializer):
-    """Cập nhật thông tin cá nhân: họ tên, số điện thoại và ngôn ngữ giao diện.
+    """Cập nhật thông tin cá nhân và tùy chọn tài khoản.
 
     Email KHÔNG đổi ở đây (đổi email đi qua luồng xác thực riêng
     `ChangeEmailSerializer`). Họ tên và SĐT sửa được nhiều lần.
@@ -170,7 +173,14 @@ class ProfileUpdateSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ['full_name', 'phone', 'preferred_language']
+        fields = [
+            'full_name',
+            'phone',
+            'preferred_language',
+            'message_sound_enabled',
+            'message_sound_volume',
+            'message_sound_do_not_disturb',
+        ]
 
     def validate_full_name(self, value):
         if len(value.strip()) < 2:

@@ -22,6 +22,11 @@ export async function getCurrentSessionUser() {
   return data
 }
 
+export async function updateMessageSoundPreferences(changes) {
+  const { data } = await api.patch('/auth/me/', changes)
+  return data
+}
+
 // Backend đọc refresh token từ HttpOnly cookie của đúng portal.
 export async function logoutCurrentPortal(portal = getCurrentPortal()) {
   await api.post('/auth/logout/', { portal }, { headers: { 'X-Auth-Portal': portal } })

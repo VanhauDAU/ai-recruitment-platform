@@ -5,6 +5,7 @@ import { useSession } from '@/entities/account/session'
 import { companyDetailPath } from '@/entities/company/company'
 import { useConnectUnreadCount } from '@/entities/messaging/conversation'
 import { BrandLogo, useSiteSettings } from '@/entities/system/site-settings'
+import { MessageSoundSettings } from '@/features/common/messaging/configure-message-sound'
 import { CandidateNotificationFeed, useCandidateNotifications } from '@/features/main/account/view-candidate-notifications'
 import { AppliedJobsPanel } from '@/features/main/messaging/browse-applied-jobs'
 import { InterviewResponse } from '@/features/main/interview/respond-interview'
@@ -23,7 +24,8 @@ export default function ConnectPage() {
   const [sharingCv, setSharingCv] = useState(null)
   const phone = !useMediaQuery('(min-width: 768px)')
   const { user, logout } = useSession()
-  const unreadChats = useConnectUnreadCount('candidate', { enabled: useSiteSettings().settings.connect_enabled === true })
+  const connectEnabled = useSiteSettings().settings.connect_enabled === true
+  const unreadChats = useConnectUnreadCount('candidate', { enabled: connectEnabled, user })
   const requested = searchParams.get('tab')
   const tab = CONNECT_TABS.some((item) => item.key === requested) ? requested : 'chats'
   const tabs = phone && !conversationId
@@ -37,6 +39,7 @@ export default function ConnectPage() {
         <BrandLogo variant="mark" to="/" imageClassName="h-8" />
         <strong className="connect-page__title">{title}</strong>
         <Link to="/" className="connect-page__home">{m.connect_back_home()}</Link>
+        {connectEnabled && <MessageSoundSettings />}
       </header>
       <main className={`connect-page__body${tabs ? ' connect-page__body--tabs' : ''}`}>
         {tabs && tab === 'jobs' && <div className="connect-page__pane"><AppliedJobsPanel /></div>}

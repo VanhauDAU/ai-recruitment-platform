@@ -35,7 +35,9 @@ class NotificationConsumerTests(SimpleTestCase):
             socket = communicator()
             connected, _ = await socket.connect()
             self.assertTrue(connected)
-            self.assertEqual(await socket.receive_json_from(), {'type': 'ready'})
+            ready = await socket.receive_json_from()
+            self.assertEqual(ready['type'], 'ready')
+            self.assertIsInstance(ready['subscribed_at'], int)
 
             layer = get_channel_layer()
             await layer.group_send(user_group(8), {'type': 'push.event', 'event': {'type': 'x'}})

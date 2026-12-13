@@ -47,11 +47,10 @@ export default function ToastSoundEffect() {
       if (playedToasts.has(toast)) return
       playedToasts.add(toast)
 
-      const audioContext = getAudioContext()
-      if (!audioContext) return
-
       const soundName = getToastSoundName(toast)
       if (!soundName || (getSoundEffect(soundName).followsMute && !isSoundOn())) return
+      const audioContext = getAudioContext()
+      if (!audioContext) return
       const ready = audioContext.state === 'running'
         ? Promise.resolve()
         : audioContext.resume().catch(() => {})

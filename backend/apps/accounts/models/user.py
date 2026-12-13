@@ -2,6 +2,7 @@ import uuid
 
 from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractUser
+from django.core.validators import MaxValueValidator
 from django.db import models
 from django.db.models.functions import Lower
 from django.utils import timezone, translation
@@ -129,6 +130,11 @@ class User(AbstractUser):
     preferred_language = models.CharField(
         max_length=8, choices=Language.choices, default=Language.VI
     )
+    message_sound_enabled = models.BooleanField(default=True)
+    message_sound_volume = models.PositiveSmallIntegerField(
+        default=50, validators=[MaxValueValidator(100)]
+    )
+    message_sound_do_not_disturb = models.BooleanField(default=False)
     # Monotonic security boundary for every issued session or pre-auth artifact.
     # Recovery actions bump this value so work already in flight cannot create a
     # usable token after the account identity has changed.

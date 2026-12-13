@@ -39,7 +39,8 @@ describe('sound effects registry', () => {
   })
 
   it('registers a lazy message sound for Connect', () => {
-    expect(getSoundEffect('message')).toMatchObject({ src: '/audio/effects/message.mp3', preload: false })
+    expect(getSoundEffect('message')).toMatchObject({ src: expect.stringContaining('procv-new-message'), preload: false })
+    expect(toastSoundOptions('message')).toEqual({})
   })
 
   it('reads the sound switch from storage', () => {

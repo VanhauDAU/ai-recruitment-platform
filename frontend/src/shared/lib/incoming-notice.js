@@ -68,7 +68,7 @@ function isInternalPath(path) {
 
 export async function announceNotice({ id, title, path, onOpen, sound = 'incoming' }) {
   if (!(await claimNotice(id))) return false
-  const soundOptions = isSoundOn() ? toastSoundOptions(sound) : { className: SILENT_TOAST_CLASS }
+  const soundOptions = sound && isSoundOn() ? toastSoundOptions(sound) : { className: SILENT_TOAST_CLASS }
   const action = onOpen && isInternalPath(path)
     ? { label: m.notification_open(), onClick: () => onOpen(path) }
     : undefined
