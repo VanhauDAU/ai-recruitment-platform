@@ -79,6 +79,42 @@ test('public smoke: home and jobs routes load', { tag: '@responsive' }, async ({
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
 
+test('home snow stays above search and job cards and respects reduced motion', { tag: '@responsive' }, async ({ page }, testInfo) => {
+  await mockPublicApi(page)
+  await page.route(/\/api\/public\/jobs\/best\/\?/, (route) => route.fulfill({ json: [{
+    public_id: 'job_1',
+    slug: 'ky-su-phan-mem',
+    title: 'Kỹ sư phần mềm',
+    company_name: 'Công ty Kim Cương',
+  }] }))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+
+  const snow = page.locator('#section-header .home-snow')
+  const flakes = snow.locator('span:visible')
+  await expect(snow).toHaveAttribute('aria-hidden', 'true')
+  await expect(snow).toHaveCSS('pointer-events', 'none')
+  await expect(flakes).toHaveCount(testInfo.project.name === 'mobile-chromium' ? 4 : 6)
+  await expect(flakes.first()).toHaveCSS('animation-name', 'home-snow-fall')
+  await expect(flakes.first()).toHaveCSS('animation-iteration-count', '1')
+
+  const search = page.locator('.home-search-stage')
+  const jobCard = page.locator('a.best-job-card[href="/viec-lam/ky-su-phan-mem"]')
+  await expect(search).toBeVisible()
+  await expect(jobCard).toBeVisible()
+  const [snowBox, searchBox, jobBox] = await Promise.all([snow.boundingBox(), search.boundingBox(), jobCard.boundingBox()])
+  expect(snowBox.y + snowBox.height).toBeLessThanOrEqual(Math.min(searchBox.y, jobBox.y))
+  await jobCard.click({ trial: true })
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(snow).toBeHidden()
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await search.getByPlaceholder('Vị trí tuyển dụng', { exact: true }).fill('React')
+  await search.getByRole('button', { name: 'Tìm kiếm', exact: true }).click()
+  await expect(page).toHaveURL(/\/viec-lam\?search=React$/)
+  await expect(snow).toHaveCount(0)
+})
+
 test('public smoke: company directory separates finite featured results from compact infinite search', { tag: '@responsive' }, async ({ page }, testInfo) => {
   await mockPublicApi(page)
   let featuredRequests = 0
