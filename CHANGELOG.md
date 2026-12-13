@@ -6,6 +6,13 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ## [Unreleased]
 
+### 2026-12-14
+
+#### Changed — Âm báo tin nhắn ProCV Connect
+
+- Chỉ phát cho người nhận tin nhắn mới qua realtime, mỗi tài khoản một lần trong cửa sổ 1,5 giây giữa các tab. Âm báo chỉ tải khi cần và phát sau khi trình duyệt cho phép âm thanh.
+- Thêm cài đặt bật/tắt, âm lượng và Không làm phiền trong Connect ở cả hai cổng. Tùy chọn được lưu theo tài khoản.
+
 ### 2026-12-13
 
 #### Changed — Tuyết trang chủ nhỏ, thưa và mờ hơn

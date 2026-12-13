@@ -55,6 +55,7 @@ class NotificationConsumer(AsyncWebsocketConsumer):
         if self.identity.company_id is not None:
             groups.append(company_group(self.identity.company_id))
         self.joined = tuple(groups)
+        subscribed_at = time.time_ns() // 1_000_000
         for group in self.joined:
             await self.channel_layer.group_add(group, self.channel_name)
         await database_sync_to_async(touch_presence)(
@@ -63,7 +64,7 @@ class NotificationConsumer(AsyncWebsocketConsumer):
             company_id=self.identity.company_id,
         )
         await self.accept()
-        await self.send(text_data=json.dumps({'type': 'ready'}))
+        await self.send(text_data=json.dumps({'type': 'ready', 'subscribed_at': subscribed_at}))
         self._watchdog = asyncio.ensure_future(self._revalidate_forever())
         record_metric('realtime_connection', status='opened')
 

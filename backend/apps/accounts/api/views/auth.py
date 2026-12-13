@@ -133,14 +133,14 @@ class LoginView(APIView):
 @extend_schema_view(
     get=extend_schema(summary='Thông tin tài khoản đang đăng nhập'),
     patch=extend_schema(
-        summary='Cập nhật họ tên và số điện thoại',
+        summary='Cập nhật hồ sơ và tùy chọn tài khoản',
         request=ProfileUpdateSerializer,
         responses={200: SessionUserSerializer},
     ),
 )
 @extend_schema(responses={200: SessionUserSerializer}, tags=['auth'])
 class MeView(generics.RetrieveUpdateAPIView):
-    """GET: thông tin tài khoản hiện tại. PATCH: cập nhật họ tên + SĐT.
+    """GET: thông tin tài khoản hiện tại. PATCH: cập nhật hồ sơ và tùy chọn.
 
     Chỉ nhận PATCH (không PUT) vì chỉ sửa một phần hồ sơ; email không đổi ở đây.
     """

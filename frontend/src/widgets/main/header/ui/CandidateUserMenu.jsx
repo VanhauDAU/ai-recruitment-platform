@@ -129,8 +129,8 @@ export function CandidateAccountPanel({ user, logout, onClose, className = '' })
   )
 }
 
-function ConnectShortcut() {
-  const unread = useConnectUnreadCount('candidate')
+function ConnectShortcut({ user }) {
+  const unread = useConnectUnreadCount('candidate', { user })
   return <ConnectButton to={connectPath('candidate')} unread={unread} tone="brand" />
 }
 
@@ -144,7 +144,7 @@ export default function CandidateUserMenu({ user, logout, compactMobile = false 
     <div className="flex items-center gap-0.5 md:gap-3">
       <CandidateNotificationBell />
 
-      {connectEnabled && <ConnectShortcut />}
+      {connectEnabled && <ConnectShortcut user={user} />}
 
       <Popover
         open={open}

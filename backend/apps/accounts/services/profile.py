@@ -1,4 +1,4 @@
-"""Account-owner profile edits: name/phone and avatar."""
+"""Account-owner profile, preferences and avatar edits."""
 
 from common.storage.media import delete_local_media_url, save_image_upload
 
@@ -8,9 +8,11 @@ AVATAR_MAX_DIMENSIONS = (1024, 1024)
 
 
 def update_own_profile(user, changes):
+    if not changes:
+        return user
     for field, value in changes.items():
         setattr(user, field, value)
-    user.save()
+    user.save(update_fields=[*changes, 'updated_at'])
     record_admin_self_action(user, 'self_profile_update', {'fields': sorted(changes)})
     return user
 

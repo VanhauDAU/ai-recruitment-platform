@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { changeLocale, m } from '@/shared/config/i18n'
 import { adminPath, employerAppPath, getCurrentPortal } from '@/shared/config/portals'
-import { getCurrentSessionUser, logoutAllDevices, logoutCurrentPortal } from '../api/session.api'
+import { getCurrentSessionUser, logoutAllDevices, logoutCurrentPortal, updateMessageSoundPreferences } from '../api/session.api'
 import { sessionKeys } from '../api/session.keys'
 import SessionContext from './session-context'
 import {
@@ -35,6 +35,32 @@ export default function SessionProvider({ children }) {
   const lastRefreshAt = useRef(0)
   const permissionDeniedAt = useRef(0)
   const loggedInRef = useRef(false)
+  const soundChannel = useRef(null)
+  const accountId = user?.public_id
+
+  const applyMessageSoundPreferences = useCallback((account, changes) => {
+    setUser((current) => current?.public_id === account ? { ...current, ...changes } : current)
+  }, [])
+
+  useEffect(() => {
+    if (!accountId || typeof BroadcastChannel === 'undefined') return undefined
+    const channel = new BroadcastChannel(`procv:message-sound:${accountId}`)
+    soundChannel.current = channel
+    channel.onmessage = ({ data }) => applyMessageSoundPreferences(accountId, data)
+    return () => {
+      soundChannel.current = null
+      channel.close()
+    }
+  }, [accountId, applyMessageSoundPreferences])
+
+  const saveMessageSoundPreferences = useCallback(async (changes) => {
+    const channel = soundChannel.current
+    const updated = await updateMessageSoundPreferences(changes)
+    if (updated.public_id !== accountId) return
+    const saved = Object.fromEntries(Object.keys(changes).map((key) => [key, updated[key]]))
+    applyMessageSoundPreferences(accountId, saved)
+    if (channel === soundChannel.current) channel?.postMessage(saved)
+  }, [accountId, applyMessageSoundPreferences])
 
   useEffect(() => {
     loggedInRef.current = Boolean(user)
@@ -178,6 +204,7 @@ export default function SessionProvider({ children }) {
       refreshSession,
       restoreSession,
       setCurrentUser: setUser,
+      saveMessageSoundPreferences,
       clearCurrentSession,
     }),
     [
@@ -188,6 +215,7 @@ export default function SessionProvider({ children }) {
       logoutAllPortalsOnThisBrowser,
       refreshSession,
       restoreSession,
+      saveMessageSoundPreferences,
       clearCurrentSession,
     ],
   )

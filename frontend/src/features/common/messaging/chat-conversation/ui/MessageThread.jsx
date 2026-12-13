@@ -11,7 +11,6 @@ import {
 import { m } from '@/shared/config/i18n'
 import { formatRelativeDay, localDayKey } from '@/shared/lib/date-time'
 import { useIntersection } from '@/shared/hooks/use-intersection'
-import { unlockSoundOnInteraction } from '@/shared/lib/sound-player'
 import { Button, Dialog, SkeletonText } from '@/shared/ui/core'
 import { useConversationThread } from '../model/use-conversation-thread'
 import { useMarkRead } from '../model/use-mark-read'
@@ -71,7 +70,6 @@ export default function MessageThread({
 
   useMarkRead(portal, conversationId, messages)
   useEffect(() => setActiveConversation(conversationId), [conversationId])
-  useEffect(unlockSoundOnInteraction, [])
   useEffect(() => () => window.clearTimeout(highlightTimerRef.current), [])
   useIntersection(topRef, thread.loadOlder, { rootRef: scrollRef, enabled: thread.hasMore && !thread.loadingOlder })
 

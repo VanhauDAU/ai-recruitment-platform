@@ -1,9 +1,11 @@
 import { CalendarIcon, FileTextIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { useSession } from '@/entities/account/session'
 import { EMPLOYER_CONNECT_WINDOW, useConnectUnreadCount } from '@/entities/messaging/conversation'
 import { interviewRoundLabel } from '@/entities/messaging/interview'
 import { BrandLogo, useSiteSettings } from '@/entities/system/site-settings'
+import { MessageSoundSettings } from '@/features/common/messaging/configure-message-sound'
 import { InviteReviewDialog } from '@/features/employer/candidate/share-application-review'
 import { InterviewActions, useInterviewDialog } from '@/features/employer/interview/manage-interview'
 import { RoundReviewActions } from '@/features/employer/interview/review-interview'
@@ -18,7 +20,9 @@ import '@/shared/ui/theme/workspace-utilities.css'
 
 export default function EmployerConnectPage() {
   const { conversationId } = useParams()
-  useConnectUnreadCount('employer', { enabled: useSiteSettings().settings.connect_enabled === true })
+  const { user } = useSession()
+  const connectEnabled = useSiteSettings().settings.connect_enabled === true
+  useConnectUnreadCount('employer', { enabled: connectEnabled, user })
   useEffect(() => {
     window.name = EMPLOYER_CONNECT_WINDOW
     return () => { window.name = '' }
@@ -40,6 +44,7 @@ export default function EmployerConnectPage() {
         <BrandLogo variant="mark" to={employerAppPath('/tong-quan')} imageClassName="h-8" />
         <strong className="connect-page__title">{m.connect_title()}</strong>
         <Link to={employerAppPath('/tong-quan')} className="connect-page__home">{m.connect_employer_back_workspace()}</Link>
+        {connectEnabled && <MessageSoundSettings />}
       </header>
       <main className="connect-page__body">
         <ConnectInbox

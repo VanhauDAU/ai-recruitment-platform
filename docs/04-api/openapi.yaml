@@ -9138,7 +9138,7 @@ paths:
     get:
       operationId: auth_me_retrieve
       description: |-
-        GET: thông tin tài khoản hiện tại. PATCH: cập nhật họ tên + SĐT.
+        GET: thông tin tài khoản hiện tại. PATCH: cập nhật hồ sơ và tùy chọn.
 
         Chỉ nhận PATCH (không PUT) vì chỉ sửa một phần hồ sơ; email không đổi ở đây.
       summary: Thông tin tài khoản đang đăng nhập
@@ -9156,10 +9156,10 @@ paths:
     patch:
       operationId: auth_me_partial_update
       description: |-
-        GET: thông tin tài khoản hiện tại. PATCH: cập nhật họ tên + SĐT.
+        GET: thông tin tài khoản hiện tại. PATCH: cập nhật hồ sơ và tùy chọn.
 
         Chỉ nhận PATCH (không PUT) vì chỉ sửa một phần hồ sơ; email không đổi ở đây.
-      summary: Cập nhật họ tên và số điện thoại
+      summary: Cập nhật hồ sơ và tùy chọn tài khoản
       tags:
       - auth
       requestBody:
@@ -41052,7 +41052,7 @@ components:
     PatchedProfileUpdateRequest:
       type: object
       description: |-
-        Cập nhật thông tin cá nhân: họ tên, số điện thoại và ngôn ngữ giao diện.
+        Cập nhật thông tin cá nhân và tùy chọn tài khoản.
 
         Email KHÔNG đổi ở đây (đổi email đi qua luồng xác thực riêng
         `ChangeEmailSerializer`). Họ tên và SĐT sửa được nhiều lần.
@@ -41070,6 +41070,14 @@ components:
             maxLength: 0
         preferred_language:
           $ref: '#/components/schemas/PreferredLanguageEnum'
+        message_sound_enabled:
+          type: boolean
+        message_sound_volume:
+          type: integer
+          maximum: 100
+          minimum: 0
+        message_sound_do_not_disturb:
+          type: boolean
     PatchedProxyReviewRequest:
       type: object
       description: 'HR nhập thay: thêm tên người đã nhận xét.'
@@ -44833,6 +44841,15 @@ components:
           allOf:
           - $ref: '#/components/schemas/PreferredLanguageEnum'
           readOnly: true
+        message_sound_enabled:
+          type: boolean
+          readOnly: true
+        message_sound_volume:
+          type: integer
+          readOnly: true
+        message_sound_do_not_disturb:
+          type: boolean
+          readOnly: true
         job_preferences_configured:
           type: boolean
           readOnly: true
@@ -44869,6 +44886,9 @@ components:
       - full_name
       - has_usable_password
       - job_preferences_configured
+      - message_sound_do_not_disturb
+      - message_sound_enabled
+      - message_sound_volume
       - phone
       - preferred_language
       - public_id

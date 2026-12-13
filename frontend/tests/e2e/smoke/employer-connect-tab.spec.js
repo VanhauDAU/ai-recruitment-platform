@@ -78,6 +78,7 @@ test('employer opens ProCV Connect in its own full-screen tab and reuses it', { 
   await expect(page).toHaveURL(/\/tuyendung\/app\/thong-bao$/)
 
   await expect(connectTab.getByRole('link', { name: 'Về trang quản lý' })).toBeVisible()
+  await expect(connectTab.getByRole('button', { name: 'Cài đặt âm báo tin nhắn' })).toBeVisible()
   await expect(connectTab.getByText('Nguyễn Bình').first()).toBeVisible()
   await expect(connectTab.getByTestId('employer-workspace')).toHaveCount(0)
   expect(await connectTab.evaluate(() => window.name)).toBe('procv-connect')
