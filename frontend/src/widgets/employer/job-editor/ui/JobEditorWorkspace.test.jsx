@@ -57,6 +57,7 @@ function renderEditor(initialEntry, props = {}) {
   render(
     <MemoryRouter initialEntries={[initialEntry]}>
       <JobEditorWorkspace
+        aiCreationEnabled
         initialValues={{ campaign: 'campaign_1' }}
         onPublish={vi.fn()}
         onSaveDraft={onSaveDraft}
@@ -81,6 +82,24 @@ describe('JobEditorWorkspace', () => {
     expect(screen.getByTestId('ai-panel')).toHaveTextContent('ai_brief')
     expect(screen.getByTestId('location')).toHaveTextContent('campaign=campaign_1')
     expect(screen.getByTestId('location')).toHaveTextContent('mode=ai_brief')
+  })
+
+  it.each(['', '&mode=ai_brief&generation=generation_old', '&mode=jd_text'])('opens the manual form when AI is disabled (%s)', (aiParams) => {
+    const pageBack = vi.fn()
+    const renderHeader = (onBack) => <button type="button" onClick={onBack || pageBack}>Quay lại</button>
+    const { onSaveDraft } = renderEditor(`/tuyendung/app/tin-tuyen-dung/tao-moi?campaign=campaign_1${aiParams}`, {
+      aiCreationEnabled: false,
+      renderHeader,
+    })
+
+    expect(screen.getByTestId('post-job-form')).toHaveAttribute('data-ai-key', '')
+    expect(screen.queryByTestId('ai-panel')).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Bạn muốn bắt đầu theo cách nào?' })).not.toBeInTheDocument()
+    expect(screen.getByTestId('location')).toHaveTextContent('campaign=campaign_1')
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu từ form' }))
+    expect(onSaveDraft).toHaveBeenCalledWith({ title: 'Bản nháp' }, null)
+    fireEvent.click(screen.getByRole('button', { name: 'Quay lại' }))
+    expect(pageBack).toHaveBeenCalledOnce()
   })
 
   it('sends the header back button to the chooser while a mode is open, and out of the page from the chooser', () => {

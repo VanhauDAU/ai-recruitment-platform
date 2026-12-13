@@ -6,7 +6,7 @@ export default function JobForm() {
   const { publicId } = useParams()
   return (
     <Page width="wide">
-      <EmployerJobEditor publicId={publicId} />
+      <EmployerJobEditor key={publicId} publicId={publicId} />
     </Page>
   )
 }

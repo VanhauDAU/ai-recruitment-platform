@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   getEmployerJob: vi.fn(),
   getJobCategories: vi.fn(),
   getJobPostingContext: vi.fn(),
+  getSiteSettings: vi.fn(),
   publishEmployerJob: vi.fn(),
   saveEmployerJob: vi.fn(),
   message: { error: vi.fn(), success: vi.fn() },
@@ -21,6 +22,9 @@ vi.mock('@/entities/campaign/campaign', () => ({
   getCampaignOptions: async () => [],
 }))
 vi.mock('@/entities/account/session', () => ({ useSession: () => ({ user: { email: 'hr@example.com', full_name: 'Nguyễn An', phone: '0901234567' } }) }))
+vi.mock('@/entities/system/site-settings', () => ({
+  siteSettingsQueries: { public: () => ({ queryKey: ['site-settings', 'public'], queryFn: mocks.getSiteSettings }) },
+}))
 vi.mock('@/shared/lib/toast', () => ({ toast: mocks.message }))
 vi.mock('./JobEditorWorkspace', () => ({
   default: ({ initialValues, notices, onPublish, onSaveDraft }) => (
@@ -56,6 +60,7 @@ describe('EmployerJobEditor', () => {
     Object.values(mocks).forEach((mock) => typeof mock === 'function' && mock.mockReset())
     mocks.getJobCategories.mockResolvedValue([])
     mocks.getJobPostingContext.mockResolvedValue({ default_deadline_days: 30, max_deadline_days: 90 })
+    mocks.getSiteSettings.mockResolvedValue({ ai_job_generation_enabled: true })
   })
 
   it('prefills the recipient, publishes with AI attribution and opens the job information tab', async () => {
