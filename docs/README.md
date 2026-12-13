@@ -87,6 +87,7 @@ ADR-0046.
 | --- | --- |
 | [go-live.md](06-deployment/go-live.md) | Checklist đưa procv.site lên VPS: tài khoản ngoài, ngày 2/12, việc sau go-live |
 | [huong-dan-deployment.md](06-deployment/huong-dan-deployment.md) | Runbook triển khai production (VPS + Compose + Cloudflare/R2), tách static, media, route SEO |
+| [chuyen-vps-oracle.md](06-deployment/chuyen-vps-oracle.md) | Chuyển production sang VPS Oracle ARM64 (13/12/2026): tường lửa Oracle, Security List, chuyển DB, đổi DNS |
 | [sao-luu-va-khoi-phuc.md](06-deployment/sao-luu-va-khoi-phuc.md) | Sao lưu DB/file/bí mật, khôi phục toàn phần, diễn tập hằng quý, kịch bản sự cố |
 | [van-hanh-va-kill-switch.md](06-deployment/van-hanh-va-kill-switch.md) | Cờ tính năng, giá trị an toàn, lệnh kiểm tra và rollback |
 | [docker-compose.md](06-deployment/docker-compose.md) | Chạy toàn bộ dự án local bằng Docker Compose |
