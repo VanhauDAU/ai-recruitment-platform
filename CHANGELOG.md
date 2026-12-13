@@ -8,6 +8,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-13
 
+#### Fixed — Mở thẳng form đăng tin khi tắt AI
+
+- Khi admin tắt **Bật AI tạo tin tuyển dụng**, nút **Đăng tin** và các liên kết tạo tin bằng AI mở biểu mẫu nhập thủ công, đồng thời giữ chiến dịch đã chọn.
+
 #### Fixed — Thông báo hết lượt AI viết bài chiến dịch
 
 - Cổng nhà tuyển dụng hiển thị thông báo riêng khi tài khoản đã hết lượt AI viết bài trong ngày và hướng dẫn tiếp tục tự soạn, đăng bài.
