@@ -7,6 +7,7 @@ the post's main link, ``{link:<job public_id>}`` the link of one job.
 """
 
 import re
+from http import HTTPStatus
 
 from django.conf import settings
 from django.utils import timezone, translation
@@ -17,6 +18,7 @@ from apps.ai_core.models import AiInvocation
 from apps.ai_core.services import AiGenerationError, generate_structured
 from apps.jobs.services import salary_text, sanitize_source_text
 from apps.sitecontent.selectors import get_bool_setting, get_int_setting
+from common.errors import DomainError
 
 from ..models import CampaignChannel
 from .channels import save_generated_content
@@ -58,8 +60,9 @@ CHANNEL_STYLE = {
 }
 
 
-class ContentQuotaExceeded(Exception):
-    pass
+class ContentQuotaExceeded(DomainError):
+    status_code = HTTPStatus.TOO_MANY_REQUESTS
+    code = 'campaign_ai_daily_quota_exhausted'
 
 
 def job_link_placeholder(job):
@@ -202,7 +205,11 @@ def generate_channel_content(*, channel, user):
             channel, template_content(channel, jobs), 'template'
         ), 'ai_disabled'
     if _quota_left(user) <= 0:
-        raise ContentQuotaExceeded
+        raise ContentQuotaExceeded(
+            _(
+                'Bạn đã hết lượt dùng AI viết bài chiến dịch hôm nay. Bạn vẫn có thể tự soạn và đăng bài.'
+            )
+        )
 
     language = output_language()
     try:

@@ -107,6 +107,29 @@ describe('campaign channels', () => {
     expect(await screen.findByRole('dialog', { name: 'Nhóm IT Hà Nội' })).toBeInTheDocument()
   })
 
+  it('shows the daily AI quota message and leaves the existing draft editable', async () => {
+    const user = userEvent.setup()
+    const draft = 'Ứng tuyển https://procv.vn/r/AbC123xy'
+    const drafted = { ...channel, content: { body: draft }, rendered_content: { body: draft } }
+    const detail = 'Bạn đã hết lượt dùng AI viết bài chiến dịch hôm nay. Bạn vẫn có thể tự soạn và đăng bài.'
+    mocks.getCampaignChannels.mockResolvedValue([drafted])
+    mocks.updateCampaignChannel.mockResolvedValue(drafted)
+    mocks.generateCampaignChannelContent.mockRejectedValue({
+      response: { status: 429, data: { code: 'campaign_ai_daily_quota_exhausted', detail } },
+    })
+    const showError = vi.spyOn(toast, 'error').mockImplementation(() => {})
+    renderWithClient(<CampaignChannelsList campaign={campaign} />)
+
+    const sheet = await openChannel(user)
+    await user.click(within(sheet).getByRole('button', { name: 'Sửa' }))
+    const composer = await screen.findByRole('dialog', { name: 'Soạn bài cho Nhóm IT Hà Nội' })
+    await user.click(within(composer).getByRole('button', { name: 'Soạn lại bằng AI' }))
+
+    await waitFor(() => expect(showError).toHaveBeenCalledWith(detail))
+    expect(within(composer).getByRole('textbox', { name: 'Nội dung' })).toHaveValue(draft)
+    expect(within(composer).getByRole('button', { name: /Lưu và sao chép/ })).toBeEnabled()
+  })
+
   it('writes a post: jobs, link type, an inserted link, then save and copy', async () => {
     const user = userEvent.setup()
     const drafted = { ...channel, content: { body: 'Ứng tuyển {link}' }, rendered_content: { body: 'Ứng tuyển https://procv.vn/r/AbC123xy' } }

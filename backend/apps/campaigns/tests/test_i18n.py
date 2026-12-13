@@ -26,6 +26,34 @@ AI_POST = {
 
 
 class CampaignChannelLanguageTests(ChannelTestMixin, TestCase):
+    @override_settings(AI_RUNTIME_ENABLED=True)
+    def test_daily_ai_quota_returns_a_localized_error(self):
+        channel = self.add_channel()
+        url = self.channel_url('employer-campaign-channel-content', channel)
+
+        with patch('apps.campaigns.services.content._quota_left', return_value=0):
+            vietnamese = self.client.post(url, HTTP_ACCEPT_LANGUAGE='vi')
+            english = self.client.post(url, **EN)
+
+        self.assertEqual(vietnamese.status_code, 429)
+        self.assertEqual(english.status_code, 429)
+        self.assertEqual(
+            vietnamese.data,
+            {
+                'code': 'campaign_ai_daily_quota_exhausted',
+                'detail': 'Bạn đã hết lượt dùng AI viết bài chiến dịch hôm nay. '
+                'Bạn vẫn có thể tự soạn và đăng bài.',
+            },
+        )
+        self.assertEqual(
+            english.data,
+            {
+                'code': 'campaign_ai_daily_quota_exhausted',
+                'detail': 'You have used all your AI campaign drafts for today. '
+                'You can still write and publish the post yourself.',
+            },
+        )
+
     def test_api_messages_and_labels_follow_accept_language(self):
         self.add_channel()
 
