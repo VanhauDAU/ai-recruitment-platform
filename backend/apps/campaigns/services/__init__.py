@@ -13,7 +13,7 @@ from .channels import (
     delete_channel_cost,
     update_channel,
 )
-from .content import ContentQuotaExceeded, generate_channel_content, render_content
+from .content import generate_channel_content, render_content
 from .health import campaign_health
 from .launch import (
     execute_launch,
@@ -91,7 +91,6 @@ __all__ = [
     'schedule_post',
     'select_account',
     'start_connection',
-    'ContentQuotaExceeded',
     'add_channel_cost',
     'campaign_launch_overview',
     'channel_link',

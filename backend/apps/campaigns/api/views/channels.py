@@ -1,9 +1,7 @@
 from django.shortcuts import get_object_or_404
-from django.utils.translation import gettext as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
-from rest_framework.exceptions import Throttled
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -19,7 +17,6 @@ from ...selectors import (
     owned_campaign_queryset,
 )
 from ...services import (
-    ContentQuotaExceeded,
     add_channel_cost,
     create_channel,
     delete_channel,
@@ -117,10 +114,7 @@ class CampaignChannelContentView(CampaignScopedView):
     throttle_scope = 'campaign_ai_content'
 
     def post(self, request, public_id, channel_id):
-        try:
-            channel, fallback = generate_channel_content(channel=self.channel(), user=request.user)
-        except ContentQuotaExceeded as error:
-            raise Throttled(detail=_('Đã dùng hết lượt soạn bằng AI hôm nay.')) from error
+        channel, fallback = generate_channel_content(channel=self.channel(), user=request.user)
         response = self.channel_response(channel)
         response.data['fallback_reason'] = fallback
         return response
