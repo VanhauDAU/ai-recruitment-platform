@@ -6,6 +6,7 @@ from apps.sitecontent.selectors import get_bool_setting
 
 from ..models import User
 from .exceptions import RegistrationClosed
+from .registration_telegram import queue_registration_notice
 from .verification_delivery import queue_verification_email
 
 REGISTRATION_SWITCHES = {
@@ -30,4 +31,5 @@ def register_account(*, email, password, role, **fields):
     ensure_registration_open(role)
     user = User.objects.create_user(email=email, password=password, role=role, **fields)
     queue_verification_email(user)
+    queue_registration_notice(user)
     return user

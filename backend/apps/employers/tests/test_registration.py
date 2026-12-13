@@ -104,6 +104,19 @@ class EmployerRegistrationTests(APITestCase):
         self.assertIn('terms_accepted', response.data)
         self.assertFalse(User.objects.filter(email='hr@acme.vn').exists())
 
+    @override_settings(TELEGRAM_BOT_TOKEN='test-token', TELEGRAM_FEEDBACK_CHAT_ID='-10042')
+    def test_email_registration_queues_a_telegram_notice(self):
+        with (
+            patch('apps.accounts.tasks.notify_registration_telegram.delay') as enqueue,
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            response = self.client.post(reverse('employer-register'), self.payload, format='json')
+            enqueue.assert_not_called()
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+        user = User.objects.get(email=self.payload['email'], role=User.Role.EMPLOYER)
+        enqueue.assert_called_once_with(user.pk)
+
     def test_a_failed_captcha_hides_whether_the_email_already_belongs_to_an_employer(self):
         """Captcha phải chặn TRƯỚC validator email, nếu không đây là oracle dò email.
 

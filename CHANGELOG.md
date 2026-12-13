@@ -8,6 +8,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-13
 
+#### Added — Thông báo Telegram khi có tài khoản đăng ký mới
+
+- Nhóm Telegram nhận góp ý cũng nhận thông báo khi tạo tài khoản ứng viên hoặc nhà tuyển dụng qua email hay đăng nhập mạng xã hội. Tin nhắn có mã tài khoản và liên kết đến cổng quản trị.
+
 #### Added — Hiệu ứng tuyết nhẹ trên trang chủ
 
 - Một lượt tuyết rơi nhẹ ở hai mép đầu trang khi mở trang chủ. Hiệu ứng nằm ngoài khung tìm kiếm và thẻ việc làm, tự kết thúc sau chưa đầy 5 giây và ẩn khi bật chế độ giảm chuyển động.

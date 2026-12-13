@@ -12,12 +12,14 @@ from .maintenance import (
     purge_ended_auth_sessions,
     purge_finished_auth_email_jobs,
 )
+from .registration_telegram import notify_registration_telegram
 
 __all__ = [
     'clear_expired_django_sessions',
     'deliver_auth_email_job',
     'dispatch_pending_auth_email_jobs',
     'flush_expired_jwt_tokens',
+    'notify_registration_telegram',
     'purge_ended_auth_sessions',
     'purge_finished_auth_email_jobs',
     'queue_auth_email',
