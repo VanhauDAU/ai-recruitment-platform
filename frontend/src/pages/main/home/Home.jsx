@@ -12,6 +12,7 @@ import { BEST_JOBS_PAGE_SIZE } from './lib/best-jobs-config'
 import HomeHeroMascot from './ui/HomeHeroMascot'
 import HeroTypingTitle from './ui/HeroTypingTitle'
 import HeroStarfield from './ui/HeroStarfield'
+import HomeSnow from './ui/HomeSnow'
 import { LocationFilter } from '@/entities/system/location'
 import HomeSection from './ui/HomeSection'
 import { SearchDropdown, saveHistory } from '@/features/main/job/search-jobs'
@@ -130,20 +131,13 @@ export default function Home() {
   return (
     <div className="home-motion pb-10">
       <div className="home-scroll-progress" aria-hidden="true" />
+      <HomeSnow />
       <section id="section-header" className="text-white">
         <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden">
           <div className="absolute left-1/2 top-0 h-64 w-[760px] -translate-x-1/2 rounded-full bg-white/10 blur-3xl" />
           <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.32)_1px,transparent_0)] bg-[length:30px_30px]" />
           <HeroStarfield />
           <div className="absolute bottom-[-120px] right-[18%] h-72 w-72 rounded-full home-hero-glow blur-3xl" />
-          <div className="home-snow" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-          </div>
         </div>
         <div className="relative z-10 max-w-6xl mx-auto px-4 pt-6 sm:pt-12 pb-16 text-center">
           <div data-enter="0" className="hidden sm:inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/12 px-4 py-1.5 text-sm font-semibold home-hero-muted shadow-sm backdrop-blur">
