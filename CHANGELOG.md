@@ -8,6 +8,14 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-18
 
+#### Changed — Mascot ProCV render lại từ mô hình 3D
+
+- 37 lớp mascot trên web (thân, đầu, mắt, miệng, tay theo từng pose, đạo cụ, cảnh) được render lại từ mô hình 3D Blender thay cho bộ vẽ tay. Tên file, kích thước 500×500 và cách ghép lớp giữ nguyên; tổng dung lượng giảm từ 472 KB còn 292 KB.
+- Tư thế che mắt được chỉnh để lòng bàn tay che kín mắt. Mắt và miệng ở trạng thái thành công/lỗi vẫn giữ xanh lá/đỏ; bóng đổ, huy hiệu và cà vạt giữ bản 2D vì mô hình không có.
+- Điểm xoay của tay, đầu và tay che mắt trong `mascot.css` (cùng tay cầm kính lúp ở `job-fit.css`) dời về đúng khớp vai, cổ của mô hình. Hiệu ứng tay che mắt nay vung vào từ phía ngoài.
+- Script build mặc định đọc `~/Downloads/procv-mascot-3d/web-layers`; quy trình render ghi ở `docs/08-frontend/mascot.md`.
+- Ẩn mascot trong popup đăng nhập: thân hộp thoại là vùng cuộn nên cắt mất robot ló lên trên, chỉ còn đôi tay bám mép lơ lửng đè lên tiêu đề (rõ nhất trên mobile). Trang `/dang-nhap` vẫn giữ mascot.
+
 #### Changed — Nâng sentry-sdk lên 3.1.0, giữ không gửi dữ liệu cá nhân
 
 - Thay #708 (bản 3.0.2). Bản 3.x gỡ `send_default_pii` và `before_send_transaction`; mặc định mới gửi user, IP, body request, cookie, query string, tham số SQL, tham số task Celery và biến cục bộ không lọc.

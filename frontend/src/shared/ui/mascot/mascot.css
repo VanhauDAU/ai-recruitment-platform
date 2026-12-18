@@ -40,7 +40,7 @@
 
 .procv-mascot__arm-wave {
   animation: procvMascotWave 0.45s ease-in-out 4 alternate;
-  transform-origin: 64% 62%;
+  transform-origin: 65% 60%;
 }
 
 .procv-mascot[data-gaze='down'] .procv-mascot__eyes-current {
@@ -49,12 +49,12 @@
 
 .procv-mascot__face-arm--right {
   animation: procvMascotCoverRight 0.46s cubic-bezier(0.2, 1.35, 0.38, 1) both;
-  transform-origin: 63% 65%;
+  transform-origin: 35% 60%;
 }
 
 .procv-mascot__face-arm--left {
   animation: procvMascotCoverLeft 0.46s 0.04s cubic-bezier(0.2, 1.35, 0.38, 1) both;
-  transform-origin: 37% 65%;
+  transform-origin: 65% 60%;
 }
 
 .procv-mascot__mouth-talk {
@@ -114,7 +114,7 @@
 .procv-mascot--alive .procv-mascot__head {
   animation: procvMascotHeadSway 3.2s ease-in-out 0.45s infinite alternate backwards;
   rotate: calc(var(--look-x, 0) * 6deg);
-  transform-origin: 50% 54%;
+  transform-origin: 50% 52%;
   transition: rotate 0.4s ease-out;
 }
 
@@ -137,12 +137,12 @@
 
 .procv-mascot--alive .procv-mascot__arm--right {
   --arm-from: 30deg;
-  transform-origin: 36% 57%;
+  transform-origin: 35% 60%;
 }
 
 .procv-mascot--alive .procv-mascot__arm--left {
   --arm-from: -35deg;
-  transform-origin: 64% 57%;
+  transform-origin: 65% 60%;
 }
 
 .procv-mascot--alive[data-pose='wave'] .procv-mascot__arm--left {
@@ -247,12 +247,12 @@
 }
 
 @keyframes procvMascotCoverRight {
-  from { opacity: 0; transform: translate(10px, 18px) rotate(24deg); }
+  from { opacity: 0; transform: translate(-6px, 18px) rotate(-24deg); }
   to { opacity: 1; transform: translate(0, 0) rotate(0); }
 }
 
 @keyframes procvMascotCoverLeft {
-  from { opacity: 0; transform: translate(-10px, 18px) rotate(-24deg); }
+  from { opacity: 0; transform: translate(6px, 18px) rotate(24deg); }
   to { opacity: 1; transform: translate(0, 0) rotate(0); }
 }
 
