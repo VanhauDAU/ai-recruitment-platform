@@ -1,4 +1,4 @@
-import { Share2Icon, UsersIcon } from 'lucide-react'
+import { Plus, Share2Icon, Unlink, UsersIcon } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
@@ -14,9 +14,9 @@ import {
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
-import { Alert, Avatar, Badge, Button, Dialog, EmptyState, QueryState, RadioGroup, SkeletonText } from '@/shared/ui/core'
+import { Alert, Avatar, Badge, Button, Dialog, EmptyState, IconButton, QueryState, RadioGroup, SkeletonText, StatusDot } from '@/shared/ui/core'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
-import BrandIcon from '@/shared/ui/icons/BrandIcon'
+import BrandTile from '@/shared/ui/icons/BrandTile'
 
 const CALLBACK_ERRORS = {
   denied: (network) => m.employer_account_social_error_denied({ network }),
@@ -25,15 +25,6 @@ const CALLBACK_ERRORS = {
 }
 const STATUS_TONES = { connected: 'success', expired: 'warning' }
 const BRAND_BY_KIND = { facebook_page: 'facebook', instagram: 'instagram', threads: 'threads', linkedin: 'linkedin', zalo: 'zalo', tiktok: 'tiktok' }
-
-function NetworkIcon({ kind }) {
-  const brand = BRAND_BY_KIND[kind]
-  return (
-    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-subtle text-lg text-fg">
-      {brand ? <BrandIcon brand={brand} /> : kind === 'facebook_group' ? <UsersIcon aria-hidden /> : <Share2Icon aria-hidden />}
-    </span>
-  )
-}
 
 function AccountPicker({ network, nonce, onDone }) {
   const queryClient = useQueryClient()
@@ -100,31 +91,42 @@ function AccountPicker({ network, nonce, onDone }) {
 function NetworkCard({ network, connections, connecting, onConnect, onDisconnect }) {
   const headingId = `sc-${network.key}`
   return (
-    <section className="flex min-w-0 flex-col gap-3 rounded-xl border border-line bg-surface p-4" aria-labelledby={headingId}>
-      <header className="flex flex-wrap items-center gap-2.5">
-        <NetworkIcon kind={network.channel_kind} />
-        <h3 id={headingId} className="text-sm font-semibold text-fg">{network.label}</h3>
-        {network.simulated && <Badge tone="warning">{m.employer_account_social_simulated({ network: network.platform })}</Badge>}
+    <section className="flex min-w-0 flex-col rounded-xl border border-line bg-surface" aria-labelledby={headingId}>
+      <header className="flex items-center gap-3 p-4">
+        <BrandTile brand={BRAND_BY_KIND[network.channel_kind]}>
+          {network.channel_kind === 'facebook_group' ? <UsersIcon aria-hidden className="size-5" /> : <Share2Icon aria-hidden className="size-5" />}
+        </BrandTile>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <h3 id={headingId} className="text-sm font-semibold text-fg">{network.label}</h3>
+          <span className="text-xs text-fg-subtle">
+            {connections.length ? m.employer_account_social_count({ count: connections.length }) : m.employer_account_social_empty()}
+          </span>
+        </span>
+        <Button size="sm" icon={<Plus aria-hidden />} loading={connecting} onClick={() => onConnect(network.key)}>
+          {connections.length ? m.employer_account_social_connect_more() : m.employer_account_social_connect()}
+        </Button>
       </header>
-      {connections.length === 0 ? (
-        <p className="text-sm text-fg-subtle">{m.employer_account_social_empty({ network: network.label })}</p>
-      ) : (
-        <ul className="flex flex-col gap-2">
+      {network.simulated && (
+        <div className="px-4 pb-3"><Badge tone="warning">{m.employer_account_social_simulated({ network: network.platform })}</Badge></div>
+      )}
+      {connections.length > 0 && (
+        <ul className="divide-y divide-line border-t border-line">
           {connections.map((connection) => (
-            <li key={connection.public_id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5">
-              <Avatar src={connection.account_picture_url || undefined} name={connection.account_name} />
-              <span className="flex min-w-0 flex-col items-start gap-0.5">
-                <span className="max-w-full truncate text-sm font-medium text-fg" title={connection.account_name}>{connection.account_name}</span>
-                <Badge tone={STATUS_TONES[connection.status] || 'neutral'}>{connection.status_label}</Badge>
-              </span>
-              <Button size="sm" variant="ghost" danger onClick={() => onDisconnect(connection)}>{m.employer_account_social_disconnect()}</Button>
+            <li key={connection.public_id} className="flex items-center gap-3 px-4 py-2.5">
+              <Avatar src={connection.account_picture_url || undefined} name={connection.account_name} size="sm" />
+              <span className="min-w-0 flex-1 truncate text-sm font-medium text-fg" title={connection.account_name}>{connection.account_name}</span>
+              <StatusDot tone={STATUS_TONES[connection.status] || 'neutral'} className="text-xs text-fg-muted">{connection.status_label}</StatusDot>
+              <IconButton
+                size="sm"
+                label={m.employer_account_social_disconnect_account({ name: connection.account_name })}
+                onClick={() => onDisconnect(connection)}
+              >
+                <Unlink aria-hidden />
+              </IconButton>
             </li>
           ))}
         </ul>
       )}
-      <Button loading={connecting} onClick={() => onConnect(network.key)} className="self-start">
-        {connections.length ? m.employer_account_social_connect_more() : m.employer_account_social_connect({ network: network.label })}
-      </Button>
     </section>
   )
 }
@@ -160,8 +162,11 @@ export default function SocialConnectionsPanel() {
   })
 
   return (
-    <div className="flex flex-col gap-4">
-      <p className="max-w-prose text-sm leading-6 text-fg-muted">{m.employer_account_social_intro()}</p>
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-0.5">
+        <h2 className="text-sm font-semibold text-fg">{m.employer_account_integrations_social()}</h2>
+        <p className="text-sm text-fg-muted">{m.employer_account_social_intro()}</p>
+      </div>
       {callbackError && <Alert tone="warning" title={callbackError} onClose={clearCallback} />}
       {networksQuery.isLoading || connectionsQuery.isLoading ? <SkeletonText lines={4} /> : (
         <div className="grid gap-3 md:grid-cols-2">

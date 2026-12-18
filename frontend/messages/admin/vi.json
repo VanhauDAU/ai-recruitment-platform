@@ -1897,5 +1897,22 @@
   "admin_email_col_status": "Trạng thái",
   "admin_email_col_domain": "Tên miền nhận",
   "admin_email_col_error": "Lý do / lỗi",
-  "admin_knowledge_category_audience_label": "Dành cho"
+  "admin_knowledge_category_audience_label": "Dành cho",
+  "admin_dash_funnel_title": "Phễu ứng tuyển",
+  "admin_dash_funnel_desc": "Hồ sơ nộp trong {days} ngày và giai đoạn xa nhất đã đến",
+  "admin_dash_funnel_empty": "Chưa có hồ sơ nào được nộp trong kỳ này.",
+  "admin_dash_funnel_submitted": "Nộp hồ sơ",
+  "admin_dash_funnel_viewed": "NTD đã xem",
+  "admin_dash_funnel_shortlisted": "Phù hợp",
+  "admin_dash_funnel_interviewed": "Phỏng vấn",
+  "admin_dash_funnel_accepted": "Trúng tuyển",
+  "admin_dash_funnel_outcome": "Ngoài phễu: {rejected} hồ sơ bị từ chối, {withdrawn} hồ sơ ứng viên đã rút.",
+  "admin_dash_jobs_title": "Tình trạng tin tuyển dụng",
+  "admin_dash_jobs_desc": "{count} tin trên nền tảng",
+  "admin_dash_jobs_aria": "Tỷ lệ tin theo tình trạng: {values}",
+  "admin_dash_job_state_active": "Đang tuyển",
+  "admin_dash_job_state_hidden": "Bị ẩn",
+  "admin_dash_job_state_expired": "Hết hạn",
+  "admin_dash_job_state_closed": "Ngừng tuyển",
+  "admin_dash_job_state_draft": "Nháp"
 }

@@ -83,6 +83,11 @@ const busy = {
     { weekday: 5, hour: 20, count: 2 },
   ],
   top_companies: [{ public_id: 'co_1', company_name: 'Công ty Alpha', logo_url: '', active_jobs: 4, applications: 30 }],
+  jobs: { ...payload.jobs, states: { draft: 2, active: 12, hidden: 1, expired: 4, closed: 1 } },
+  applications: {
+    ...payload.applications,
+    funnel: { submitted: 30, viewed: 24, shortlisted: 9, interviewed: 4, accepted: 1, rejected: 6, withdrawn: 2 },
+  },
 }
 
 function Dashboard() {
@@ -135,6 +140,24 @@ describe('AdminDashboardOverview', () => {
     expect(screen.getByText('Cao điểm: Thứ Ba, 9–10 giờ · Thứ Ba đông nhất tuần')).toBeInTheDocument()
     expect(screen.getByText(/80% nộp trong giờ hành chính/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Công ty Alpha/ })).toHaveAttribute('href', '/quan-tri/cong-ty/co_1')
+  })
+
+  it('draws the application funnel and the job status donut from the payload', async () => {
+    getAdminDashboard.mockResolvedValue(busy)
+    renderDashboard()
+
+    const funnel = await screen.findByRole('list', { name: 'Phễu ứng tuyển' })
+    expect(within(funnel).getAllByRole('listitem').map((item) => item.firstChild.textContent)).toEqual([
+      'Nộp hồ sơ: 30', 'NTD đã xem: 24', 'Phù hợp: 9', 'Phỏng vấn: 4', 'Trúng tuyển: 1',
+    ])
+    expect(within(funnel).getByText('80%')).toBeInTheDocument()
+    expect(screen.getByText('Ngoài phễu: 6 hồ sơ bị từ chối, 2 hồ sơ ứng viên đã rút.')).toBeInTheDocument()
+
+    const donut = screen.getByRole('img', { name: /^Tỷ lệ tin theo tình trạng/ })
+    expect(donut).toHaveAccessibleName('Tỷ lệ tin theo tình trạng: Đang tuyển 12, Hết hạn 4, Ngừng tuyển 1, Bị ẩn 1, Nháp 2')
+    expect(within(donut).getByText('20')).toBeInTheDocument()
+    expect(screen.getByText('20 tin trên nền tảng')).toBeInTheDocument()
+    expect(await screen.findByText('60%')).toBeInTheDocument()
   })
 
   it('offers a retry when the dashboard cannot load', async () => {
