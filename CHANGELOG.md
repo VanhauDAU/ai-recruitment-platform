@@ -6,6 +6,13 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ## [Unreleased]
 
+### 2026-12-18
+
+#### Changed — Trang Kết nối tài khoản gọn hơn
+
+- Chia hai nhóm Họp trực tuyến và Mạng xã hội. Mỗi dịch vụ có logo màu thương hiệu trên nền nhạt, số tài khoản và nút Kết nối có viền ở đầu thẻ.
+- Rút đoạn giới thiệu dài còn một dòng; mỗi tài khoản một dòng với chấm trạng thái và nút ngắt kết nối dạng biểu tượng. Trên di động nút xuống dòng để email và tên mạng không bị cắt.
+
 ### 2026-12-14
 
 #### Changed — Âm báo tin nhắn ProCV Connect
