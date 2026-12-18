@@ -8,6 +8,12 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-18
 
+#### Changed — Biểu đồ trên bảng điều khiển quản trị
+
+- Phễu ứng tuyển của quản trị đổi từ thanh tiến độ sang phễu 3D như cổng nhà tuyển dụng, kèm tỷ lệ so với số hồ sơ nộp và số hồ sơ bị từ chối hoặc đã rút.
+- Tình trạng tin tuyển dụng thành biểu đồ tròn rỗng có tổng ở giữa và chú giải số lượng, tỷ lệ từng trạng thái.
+- Phễu dùng chung chuyển xuống `shared/ui/funnel-chart`. Cổng nhà tuyển dụng dùng cùng component. Hai biểu đồ tải lười kèm Skeleton nên JS/CSS khởi tạo không tăng.
+
 #### Changed — Trang Kết nối tài khoản gọn hơn
 
 - Chia hai nhóm Họp trực tuyến và Mạng xã hội. Mỗi dịch vụ có logo màu thương hiệu trên nền nhạt, số tài khoản và nút Kết nối có viền ở đầu thẻ.
