@@ -34,6 +34,8 @@ function mockReducedMotion(matches) {
 
 describe('CampaignPerformanceChart', () => {
   beforeEach(() => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(760)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(300)
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
       width: 760,
       height: 300,

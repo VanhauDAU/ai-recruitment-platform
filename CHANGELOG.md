@@ -8,6 +8,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-18
 
+#### Changed — Cập nhật gói frontend (minor/patch)
+
+- Nâng 24 gói frontend, gồm recharts 3.11.3, vite 8.4.1, axios 1.22 và tiptap 3.35.2. recharts mới đo khung biểu đồ bằng `clientWidth`/`clientHeight` nên test biểu đồ chiến dịch giả lập thêm hai giá trị này.
+
 #### Changed — Biểu đồ trên bảng điều khiển quản trị
 
 - Phễu ứng tuyển của quản trị đổi từ thanh tiến độ sang phễu 3D như cổng nhà tuyển dụng, kèm tỷ lệ so với số hồ sơ nộp và số hồ sơ bị từ chối hoặc đã rút.
