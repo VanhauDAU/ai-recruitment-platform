@@ -56,6 +56,7 @@ describe('SocialConnectionsPanel', () => {
     const card = await screen.findByRole('region', { name: 'Fanpage Facebook' })
     expect(within(card).getByText('Fanpage ProCV')).toBeInTheDocument()
     expect(within(card).getByText('Giả lập, không đăng lên Facebook thật')).toBeInTheDocument()
+    expect(within(card).getByRole('button', { name: 'Ngắt kết nối Fanpage ProCV' })).toBeInTheDocument()
     await user.click(within(card).getByRole('button', { name: 'Kết nối thêm' }))
 
     await waitFor(() => expect(assign).toHaveBeenCalledWith('https://www.facebook.com/v21.0/dialog/oauth?state=x'))

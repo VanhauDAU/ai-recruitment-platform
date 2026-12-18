@@ -6,12 +6,27 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ## [Unreleased]
 
+### 2026-12-18
+
+#### Changed — Trang Kết nối tài khoản gọn hơn
+
+- Chia hai nhóm Họp trực tuyến và Mạng xã hội. Mỗi dịch vụ có logo màu thương hiệu trên nền nhạt, số tài khoản và nút Kết nối có viền ở đầu thẻ.
+- Rút đoạn giới thiệu dài còn một dòng; mỗi tài khoản một dòng với chấm trạng thái và nút ngắt kết nối dạng biểu tượng. Trên di động nút xuống dòng để email và tên mạng không bị cắt.
+
+#### Fixed — Cổng env CI thiếu khóa Google Meet
+
+- Khai báo `GOOGLE_INTEGRATION_HTTP_TIMEOUT_SECONDS` trong `backend/.env.example` để `check_env_sync` khớp với cấu hình backend.
+
 ### 2026-12-14
 
 #### Changed — Âm báo tin nhắn ProCV Connect
 
 - Chỉ phát cho người nhận tin nhắn mới qua realtime, mỗi tài khoản một lần trong cửa sổ 1,5 giây giữa các tab. Âm báo chỉ tải khi cần và phát sau khi trình duyệt cho phép âm thanh.
 - Thêm cài đặt bật/tắt, âm lượng và Không làm phiền trong Connect ở cả hai cổng. Tùy chọn được lưu theo tài khoản.
+
+#### Fixed — Kiểm thử backend khi triển khai Connect
+
+- Kiểm thử đổi mã tài khoản dùng model đúng với phiên bản schema đang được kiểm tra. Kiểm thử lọc báo cáo phỏng vấn dùng ngày theo giờ Việt Nam, kể cả lúc ngày UTC và ngày Việt Nam khác nhau.
 
 ### 2026-12-13
 
