@@ -1,26 +1,30 @@
 import { NetworkIcon, UserIcon, UsersIcon } from 'lucide-react'
+import { lazy, Suspense } from 'react'
 import { Link } from 'react-router'
-import { cx } from '@/shared/lib/cx'
+import { m } from '@/shared/config/i18n'
 import { formatNumber } from '@/shared/lib/format'
-import { Progress } from '@/shared/ui/core'
+import { Skeleton } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import { DASHBOARD_LINKS, formatPercent, ratio } from '../model/dashboard-model'
 import { Fact, Facts } from './Facts'
 
+const FunnelChart = lazy(() => import('@/shared/ui/funnel-chart/FunnelChart'))
+const DonutChart = lazy(() => import('./DonutChart'))
+
 const FUNNEL_STAGES = [
-  { key: 'submitted', label: 'Nộp hồ sơ' },
-  { key: 'viewed', label: 'NTD đã xem' },
-  { key: 'shortlisted', label: 'Phù hợp' },
-  { key: 'interviewed', label: 'Phỏng vấn' },
-  { key: 'accepted', label: 'Trúng tuyển' },
+  { key: 'submitted', label: m.admin_dash_funnel_submitted, tone: 'neutral' },
+  { key: 'viewed', label: m.admin_dash_funnel_viewed, tone: 'violet' },
+  { key: 'shortlisted', label: m.admin_dash_funnel_shortlisted, tone: 'warning' },
+  { key: 'interviewed', label: m.admin_dash_funnel_interviewed, tone: 'info' },
+  { key: 'accepted', label: m.admin_dash_funnel_accepted, tone: 'success' },
 ]
 
 const JOB_STATES = [
-  { key: 'active', label: 'Đang tuyển', color: 'bg-success' },
-  { key: 'hidden', label: 'Bị ẩn', color: 'bg-danger' },
-  { key: 'expired', label: 'Hết hạn', color: 'bg-warning' },
-  { key: 'closed', label: 'Ngừng tuyển', color: 'bg-fg-subtle' },
-  { key: 'draft', label: 'Nháp', color: 'bg-line-strong' },
+  { key: 'active', label: m.admin_dash_job_state_active, color: 'var(--ds-success)' },
+  { key: 'expired', label: m.admin_dash_job_state_expired, color: 'var(--ds-warning)' },
+  { key: 'closed', label: m.admin_dash_job_state_closed, color: 'var(--ds-fg-subtle)' },
+  { key: 'hidden', label: m.admin_dash_job_state_hidden, color: 'var(--ds-danger)' },
+  { key: 'draft', label: m.admin_dash_job_state_draft, color: 'var(--ds-line-strong)' },
 ]
 
 const warnIf = (condition) => (condition ? 'warning' : undefined)
@@ -60,27 +64,20 @@ export function PlatformTotals({ totals }) {
 
 export function ApplicationFunnel({ applications, days }) {
   const { funnel, avg_first_view_hours: avgHours, stale_unviewed: stale } = applications
-  const base = funnel.submitted
+  const stages = FUNNEL_STAGES.map(({ key, label, tone }) => ({ key, tone, label: label(), value: funnel[key] }))
   return (
-    <Panel title="Phễu ứng tuyển" description={`Hồ sơ nộp trong ${days} ngày và giai đoạn xa nhất đã đến`}>
-      {base === 0 ? (
-        <p className={EMPTY_NOTE}>Chưa có hồ sơ nào được nộp trong kỳ này.</p>
+    <Panel title={m.admin_dash_funnel_title()} description={m.admin_dash_funnel_desc({ days })}>
+      {funnel.submitted === 0 ? (
+        <p className={EMPTY_NOTE}>{m.admin_dash_funnel_empty()}</p>
       ) : (
-        <ol className="m-0 grid list-none gap-2.5 p-0">
-          {FUNNEL_STAGES.map((stage, index) => {
-            const share = ratio(funnel[stage.key], base)
-            return (
-              <li key={stage.key} className="grid grid-cols-[5.5rem_minmax(0,1fr)_4.5rem] items-center gap-2.5 text-[13px] sm:grid-cols-[6.5rem_minmax(0,1fr)_5rem]">
-                <span>{stage.label}</span>
-                <Progress value={Math.max(share * 100, 2)} tone="info" label={stage.label} />
-                <span className="flex justify-end gap-1.5 whitespace-nowrap text-fg-muted tabular-nums">
-                  <strong className="text-fg">{formatNumber(funnel[stage.key])}</strong>
-                  {index > 0 && <span>{formatPercent(share)}</span>}
-                </span>
-              </li>
-            )
-          })}
-        </ol>
+        <>
+          <Suspense fallback={<Skeleton height={300} radius={12} />}>
+            <FunnelChart stages={stages} label={m.admin_dash_funnel_title()} />
+          </Suspense>
+          <p className="adash-footnote">
+            {m.admin_dash_funnel_outcome({ rejected: formatNumber(funnel.rejected ?? 0), withdrawn: formatNumber(funnel.withdrawn ?? 0) })}
+          </p>
+        </>
       )}
       <Facts className="mt-3 border-t border-line">
         <Fact
@@ -100,26 +97,35 @@ export function ApplicationFunnel({ applications, days }) {
 }
 
 export function JobHealth({ jobs }) {
-  const total = JOB_STATES.reduce((sum, state) => sum + Number(jobs.states[state.key] || 0), 0)
+  const items = JOB_STATES.map(({ key, label, color }) => ({ key, color, label: label(), value: Number(jobs.states[key] || 0) }))
+  const total = items.reduce((sum, item) => sum + item.value, 0)
   return (
-    <Panel title="Tình trạng tin tuyển dụng" description={`${formatNumber(total)} tin trên nền tảng`}>
-      <div
-        className="flex h-3 gap-0.5 overflow-hidden rounded bg-subtle"
-        role="img"
-        aria-label={JOB_STATES.map((state) => `${state.label} ${jobs.states[state.key]}`).join(', ')}
-      >
-        {JOB_STATES.map((state) => jobs.states[state.key] > 0 && (
-          <span key={state.key} className={cx('min-w-[3px]', state.color)} style={{ flexGrow: jobs.states[state.key] }} />
-        ))}
+    <Panel title={m.admin_dash_jobs_title()} description={m.admin_dash_jobs_desc({ count: formatNumber(total) })}>
+      <div className="adash-donut">
+        <div
+          className="adash-donut__chart"
+          role="img"
+          aria-label={m.admin_dash_jobs_aria({ values: items.map((item) => `${item.label} ${formatNumber(item.value)}`).join(', ') })}
+        >
+          <Suspense fallback={<Skeleton height="100%" radius={999} />}>
+            <DonutChart items={items} total={total} />
+          </Suspense>
+          <span className="adash-donut__center" aria-hidden>
+            <strong>{formatNumber(total, total >= 100_000 ? { notation: 'compact', maximumFractionDigits: 1 } : {})}</strong>
+            {m.admin_dash_unit_jobs()}
+          </span>
+        </div>
+        <ul className="adash-donut__legend">
+          {items.map((item) => (
+            <li key={item.key}>
+              <span className="adash-swatch adash-swatch--dot" style={{ background: item.color }} aria-hidden />
+              <span className="adash-donut__label">{item.label}</span>
+              <strong>{formatNumber(item.value)}</strong>
+              <span className="adash-donut__share">{formatPercent(ratio(item.value, total))}</span>
+            </li>
+          ))}
+        </ul>
       </div>
-      <ul className="m-0 mt-2.5 flex list-none flex-wrap gap-x-3.5 gap-y-1.5 p-0 text-xs text-fg-muted">
-        {JOB_STATES.map((state) => (
-          <li key={state.key} className="inline-flex items-center gap-1.5">
-            <span className={cx('size-2 rounded-sm', state.color)} aria-hidden />
-            {state.label} <strong className="text-fg">{formatNumber(jobs.states[state.key])}</strong>
-          </li>
-        ))}
-      </ul>
       <Facts className="mt-3 border-t border-line">
         <Fact label="Đang tuyển, chưa có hồ sơ" value={formatNumber(jobs.without_applications)} note={`${formatPercent(ratio(jobs.without_applications, jobs.states.active))} số tin đang tuyển`} />
         <Fact label="Hết hạn trong 7 ngày" value={formatNumber(jobs.expiring_soon)} />

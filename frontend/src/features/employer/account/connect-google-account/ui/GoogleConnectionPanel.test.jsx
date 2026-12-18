@@ -24,7 +24,7 @@ describe('GoogleConnectionPanel', () => {
     renderPanel()
 
     const card = await screen.findByRole('region', { name: 'Google Meet' })
-    expect(within(card).getByRole('link', { name: 'Xem Chính sách bảo mật' })).toHaveAttribute('href', '/chinh-sach-bao-mat')
+    expect(within(card).getByRole('link', { name: 'Chính sách bảo mật' })).toHaveAttribute('href', '/chinh-sach-bao-mat')
     await user.click(within(card).getByRole('button', { name: 'Kết nối Google' }))
     await waitFor(() => expect(assign).toHaveBeenCalledWith('https://accounts.google.com/o/oauth2/v2/auth?state=x'))
     vi.unstubAllGlobals()
@@ -40,7 +40,7 @@ describe('GoogleConnectionPanel', () => {
 
     const card = await screen.findByRole('region', { name: 'Google Meet' })
     expect(within(card).getByText(/ntd@gmail\.com/)).toBeInTheDocument()
-    expect(within(card).getByText(/Đã kết nối Google/)).toBeInTheDocument()
+    expect(screen.getByText(/Đã kết nối Google/)).toBeInTheDocument()
     await user.click(within(card).getByRole('button', { name: 'Ngắt kết nối' }))
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Ngắt kết nối' }))
     await waitFor(() => expect(mocks.disconnectGoogle).toHaveBeenCalled())

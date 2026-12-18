@@ -6,6 +6,33 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ## [Unreleased]
 
+### 2026-12-18
+
+#### Changed — Nâng sentry-sdk lên 3.1.0, giữ không gửi dữ liệu cá nhân
+
+- Thay #708 (bản 3.0.2). Bản 3.x gỡ `send_default_pii` và `before_send_transaction`; mặc định mới gửi user, IP, body request, cookie, query string, tham số SQL, tham số task Celery và biến cục bộ không lọc.
+- `common/sentry.py` khai báo `data_collection` tắt từng nhóm đó, giữ header thường nhưng lọc header xác thực/CSRF/cookie/IP, lọc biến cục bộ theo denylist (thêm `request` vì repr của request chứa query string, cùng `otp`, `email`, `phone`). `before_send_span` lọc header, query string, `url.full` và thuộc tính user trên span; `max_request_body_size='never'` vẫn có tác dụng ở 3.x nên giữ làm lớp chặn thứ hai.
+- `common/tests/test_sentry.py` chạy một request lỗi thật qua `WSGIHandler` với SDK 3.x và khẳng định event lỗi lẫn span gửi đi không còn mật khẩu, OTP, email, token, cookie hay IP.
+
+#### Changed — Cập nhật gói frontend (minor/patch)
+
+- Nâng 24 gói frontend, gồm recharts 3.11.3, vite 8.4.1, axios 1.22 và tiptap 3.35.2. recharts mới đo khung biểu đồ bằng `clientWidth`/`clientHeight` nên test biểu đồ chiến dịch giả lập thêm hai giá trị này.
+
+#### Changed — Biểu đồ trên bảng điều khiển quản trị
+
+- Phễu ứng tuyển của quản trị đổi từ thanh tiến độ sang phễu 3D như cổng nhà tuyển dụng, kèm tỷ lệ so với số hồ sơ nộp và số hồ sơ bị từ chối hoặc đã rút.
+- Tình trạng tin tuyển dụng thành biểu đồ tròn rỗng có tổng ở giữa và chú giải số lượng, tỷ lệ từng trạng thái.
+- Phễu dùng chung chuyển xuống `shared/ui/funnel-chart`. Cổng nhà tuyển dụng dùng cùng component. Hai biểu đồ tải lười kèm Skeleton nên JS/CSS khởi tạo không tăng.
+
+#### Changed — Trang Kết nối tài khoản gọn hơn
+
+- Chia hai nhóm Họp trực tuyến và Mạng xã hội. Mỗi dịch vụ có logo màu thương hiệu trên nền nhạt, số tài khoản và nút Kết nối có viền ở đầu thẻ.
+- Rút đoạn giới thiệu dài còn một dòng; mỗi tài khoản một dòng với chấm trạng thái và nút ngắt kết nối dạng biểu tượng. Trên di động nút xuống dòng để email và tên mạng không bị cắt.
+
+#### Fixed — Cổng env CI thiếu khóa Google Meet
+
+- Khai báo `GOOGLE_INTEGRATION_HTTP_TIMEOUT_SECONDS` trong `backend/.env.example` để `check_env_sync` khớp với cấu hình backend.
+
 ### 2026-12-14
 
 #### Changed — Âm báo tin nhắn ProCV Connect
