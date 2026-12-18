@@ -8,6 +8,12 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-18
 
+#### Changed — Nâng sentry-sdk lên 3.1.0, giữ không gửi dữ liệu cá nhân
+
+- Thay #708 (bản 3.0.2). Bản 3.x gỡ `send_default_pii` và `before_send_transaction`; mặc định mới gửi user, IP, body request, cookie, query string, tham số SQL, tham số task Celery và biến cục bộ không lọc.
+- `common/sentry.py` khai báo `data_collection` tắt từng nhóm đó, giữ header thường nhưng lọc header xác thực/CSRF/cookie/IP, lọc biến cục bộ theo denylist (thêm `request` vì repr của request chứa query string, cùng `otp`, `email`, `phone`). `before_send_span` lọc header, query string, `url.full` và thuộc tính user trên span; `max_request_body_size='never'` vẫn có tác dụng ở 3.x nên giữ làm lớp chặn thứ hai.
+- `common/tests/test_sentry.py` chạy một request lỗi thật qua `WSGIHandler` với SDK 3.x và khẳng định event lỗi lẫn span gửi đi không còn mật khẩu, OTP, email, token, cookie hay IP.
+
 #### Changed — Cập nhật gói frontend (minor/patch)
 
 - Nâng 24 gói frontend, gồm recharts 3.11.3, vite 8.4.1, axios 1.22 và tiptap 3.35.2. recharts mới đo khung biểu đồ bằng `clientWidth`/`clientHeight` nên test biểu đồ chiến dịch giả lập thêm hai giá trị này.
