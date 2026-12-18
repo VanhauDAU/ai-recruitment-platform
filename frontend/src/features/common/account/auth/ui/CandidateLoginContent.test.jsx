@@ -25,8 +25,8 @@ describe('CandidateLoginContent', () => {
     expect(screen.getByTestId('login-form-mascot')).toHaveTextContent('visible')
   })
 
-  it('keeps the mascot in the inline login popup', () => {
+  it('hides the mascot in the inline login popup', () => {
     renderContent({ onSuccess: vi.fn() })
-    expect(screen.getByTestId('login-form-mascot')).toHaveTextContent('visible')
+    expect(screen.getByTestId('login-form-mascot')).toHaveTextContent('hidden')
   })
 })
