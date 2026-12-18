@@ -19,7 +19,7 @@ export default function CandidateLoginContent({ onSuccess }) {
       <SocialLoginButtons portal="main" action={m.account_social_action_login()} onSuccess={onSuccess} />
       <p className="auth-divider my-4">{m.account_auth_or_email()}</p>
 
-      <LoginForm portal="main" expectedRoles={['candidate']} onSuccess={onSuccess} withMascot />
+      <LoginForm portal="main" expectedRoles={['candidate']} onSuccess={onSuccess} withMascot={!onSuccess} />
 
       <p className="auth-note">
         {m.account_auth_no_account()}{' '}

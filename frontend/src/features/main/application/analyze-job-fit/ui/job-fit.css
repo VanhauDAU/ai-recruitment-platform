@@ -70,7 +70,7 @@
 .jf-scan__mascot { z-index: 2; width: 156px; height: 156px; margin-right: -46px; }
 .jf-scan .procv-mascot[data-pose='magnifier'] :is(.procv-mascot__arm--left, .procv-mascot__held-prop, .procv-mascot__hand-front) {
   --arm-from: -35deg;
-  transform-origin: 64% 57%;
+  transform-origin: 65% 60%;
   animation: procvMascotArmIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both, jf-sweep 1.5s ease-in-out 0.55s infinite alternate;
 }
 

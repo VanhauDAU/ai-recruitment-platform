@@ -7,7 +7,7 @@ import { homedir, tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 
 const CANVAS_SIZE = 500
-const DEFAULT_SOURCE = join(homedir(), 'Downloads', 'procv-robot')
+const DEFAULT_SOURCE = join(homedir(), 'Downloads', 'procv-mascot-3d', 'web-layers')
 const OUTPUT_ROOT = resolve(import.meta.dirname, '../public/images/mascot')
 const CWEBP = process.env.CWEBP || '/opt/homebrew/bin/cwebp'
 const WEBPINFO = process.env.WEBPINFO || '/opt/homebrew/bin/webpinfo'
