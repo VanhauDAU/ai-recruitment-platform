@@ -13,6 +13,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 - Chia hai nhóm Họp trực tuyến và Mạng xã hội. Mỗi dịch vụ có logo màu thương hiệu trên nền nhạt, số tài khoản và nút Kết nối có viền ở đầu thẻ.
 - Rút đoạn giới thiệu dài còn một dòng; mỗi tài khoản một dòng với chấm trạng thái và nút ngắt kết nối dạng biểu tượng. Trên di động nút xuống dòng để email và tên mạng không bị cắt.
 
+#### Fixed — Cổng env CI thiếu khóa Google Meet
+
+- Khai báo `GOOGLE_INTEGRATION_HTTP_TIMEOUT_SECONDS` trong `backend/.env.example` để `check_env_sync` khớp với cấu hình backend.
+
 ### 2026-12-14
 
 #### Changed — Âm báo tin nhắn ProCV Connect
