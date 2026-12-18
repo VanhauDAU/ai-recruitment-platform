@@ -6,6 +6,14 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ## [Unreleased]
 
+### 2026-12-18
+
+#### Changed — Biểu đồ trên bảng điều khiển quản trị
+
+- Phễu ứng tuyển của quản trị đổi từ thanh tiến độ sang phễu 3D như cổng nhà tuyển dụng, kèm tỷ lệ so với số hồ sơ nộp và số hồ sơ bị từ chối hoặc đã rút.
+- Tình trạng tin tuyển dụng thành biểu đồ tròn rỗng có tổng ở giữa và chú giải số lượng, tỷ lệ từng trạng thái.
+- Phễu dùng chung chuyển xuống `shared/ui/funnel-chart`. Cổng nhà tuyển dụng dùng cùng component. Hai biểu đồ tải lười kèm Skeleton nên JS/CSS khởi tạo không tăng.
+
 ### 2026-12-14
 
 #### Changed — Âm báo tin nhắn ProCV Connect

@@ -67,6 +67,8 @@ Tone dùng chung cho Badge, StatusDot, Alert, Progress: `neutral`, `brand`, `suc
 | Icon | `lucide-react` tên có hậu tố `Icon` (`SearchIcon`), logo mạng xã hội `BrandIcon` | `@ant-design/icons` |
 | Ngày giờ, số, tiền, chữ cái avatar | `shared/lib/date-time.js`, `shared/lib/format.js` | helper chép trong slice |
 | Số điện thoại VN | `shared/lib/phone.js` | regex riêng |
+| Biểu đồ phễu (giai đoạn nối tiếp) | `shared/ui/funnel-chart/FunnelChart` (`stages` có `tone`); trang tải lười bằng `lazy` + `Skeleton` | phễu SVG/Progress tự dựng từng cổng |
+| Biểu đồ đường, cột, tròn | `recharts` trong file riêng import bằng `lazy` (vd. `widgets/admin/dashboard/ui/TrendChart.jsx`) | thư viện chart khác |
 
 ## Skin cổng ứng viên
 
