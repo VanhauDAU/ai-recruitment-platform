@@ -94,11 +94,12 @@ class NumericPublicIdMigrationTests(MigrationTestCase):
         )
 
         apps = self.migrate(self.after)
+        MigratedUser = apps.get_model('accounts', 'User')
         Log = apps.get_model('accounts', 'AdminAccessAuditLog')
 
-        new_code = User.objects.get(pk=legacy.pk).public_id
+        new_code = MigratedUser.objects.get(pk=legacy.pk).public_id
         self.assertRegex(new_code, ACCOUNT_CODE_REGEX)
-        self.assertEqual(User.objects.get(pk=kept.pk).public_id, '34567890')
+        self.assertEqual(MigratedUser.objects.get(pk=kept.pk).public_id, '34567890')
         timeline = Log.objects.get(public_id='alog_1')
         self.assertEqual(timeline.target_public_id, new_code)
         self.assertEqual(timeline.payload, {'user_public_id': new_code, 'reason': 'Spam'})

@@ -371,6 +371,7 @@ test('employer social connections list one card per network responsively', { tag
   await expect(card.getByText('Giả lập, không đăng lên Facebook thật')).toBeVisible()
   await expect(card.getByText('Đang kết nối')).toBeVisible()
   await expect(card.getByRole('button', { name: 'Kết nối thêm' })).toBeVisible()
+  await expect(card.getByRole('button', { name: /^Ngắt kết nối Tuyển dụng Công ty ProCV/ })).toBeVisible()
   await expectNoHorizontalOverflow(page)
 })
 

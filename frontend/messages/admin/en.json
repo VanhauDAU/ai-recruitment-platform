@@ -1897,5 +1897,22 @@
   "admin_email_col_status": "Status",
   "admin_email_col_domain": "Recipient domain",
   "admin_email_col_error": "Reason / error",
-  "admin_knowledge_category_audience_label": "Audience"
+  "admin_knowledge_category_audience_label": "Audience",
+  "admin_dash_funnel_title": "Application funnel",
+  "admin_dash_funnel_desc": "Applications submitted in the last {days} days and the furthest stage reached",
+  "admin_dash_funnel_empty": "No applications were submitted in this period.",
+  "admin_dash_funnel_submitted": "Submitted",
+  "admin_dash_funnel_viewed": "Viewed by employer",
+  "admin_dash_funnel_shortlisted": "Shortlisted",
+  "admin_dash_funnel_interviewed": "Interviewed",
+  "admin_dash_funnel_accepted": "Hired",
+  "admin_dash_funnel_outcome": "Outside the funnel: {rejected} rejected, {withdrawn} withdrawn by candidates.",
+  "admin_dash_jobs_title": "Job post status",
+  "admin_dash_jobs_desc": "{count} job posts on the platform",
+  "admin_dash_jobs_aria": "Job posts by status: {values}",
+  "admin_dash_job_state_active": "Hiring",
+  "admin_dash_job_state_hidden": "Hidden",
+  "admin_dash_job_state_expired": "Expired",
+  "admin_dash_job_state_closed": "Closed",
+  "admin_dash_job_state_draft": "Draft"
 }

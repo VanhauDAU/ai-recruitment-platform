@@ -98,6 +98,32 @@
   .adash-tooltip p { margin: 0; }
   .adash-tooltip p + p { margin-top: 2px; }
   .adash-tooltip__muted { color: var(--ds-fg-subtle); font-size: 12px; }
+  .adash-swatch--dot { width: 8px; height: 8px; border-radius: 999px; }
+  .adash-donut { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; }
+  .adash-donut__chart { position: relative; flex: none; width: 136px; height: 136px; margin-inline: auto; }
+  .adash-donut__center {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    color: var(--ds-fg-subtle);
+    font-size: 12px;
+    line-height: 1.2;
+    text-align: center;
+    pointer-events: none;
+  }
+  .adash-donut__center strong { color: var(--ds-fg); font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .adash-donut__legend { display: grid; flex: 1 1 11rem; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+  .adash-donut__legend li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto 2.75rem;
+    align-items: center;
+    gap: 8px;
+  }
+  .adash-donut__legend .adash-swatch { margin: 0; }
+  .adash-donut__legend strong { font-variant-numeric: tabular-nums; }
+  .adash-donut__label { overflow: hidden; color: var(--ds-fg-muted); text-overflow: ellipsis; white-space: nowrap; }
+  .adash-donut__share { color: var(--ds-fg-faint); font-variant-numeric: tabular-nums; text-align: right; }
   .adash-chart { width: 100%; height: 240px; }
   .adash-chart--short { height: 200px; }
   .adash-empty { margin: 0; padding: 8px 0; color: var(--ds-fg-muted); font-size: 13px; }
