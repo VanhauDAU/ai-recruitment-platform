@@ -40,7 +40,7 @@ function Trigger({ label, placeholder, size, className, field, ref, ...props }) 
   )
 }
 
-export default function DatePicker({ value, onChange, min, max, disabledDates, placeholder = m.ui_pick_date(), allowClear = false, size = 'md', className, invalid, disabled, id, ...props }) {
+export default function DatePicker({ value, onChange, min, max, disabledDates, placeholder = m.ui_pick_date(), allowClear = false, quickNavigation = false, size = 'md', className, invalid, disabled, id, ...props }) {
   const field = useFieldControlProps({ id, invalid, disabled, ...props })
   const [open, setOpen] = useState(false)
   const selected = parseDateKey(value)
@@ -65,7 +65,14 @@ export default function DatePicker({ value, onChange, min, max, disabledDates, p
         <Calendar
           mode="single"
           selected={selected}
-          defaultMonth={selected ?? parseDateKey(min)}
+          defaultMonth={selected ?? (quickNavigation ? parseDateKey(max) ?? parseDateKey(min) : parseDateKey(min))}
+          {...(quickNavigation && {
+            captionLayout: 'dropdown',
+            navLayout: 'after',
+            reverseYears: true,
+            startMonth: parseDateKey(min),
+            endMonth: parseDateKey(max),
+          })}
           disabled={disabledDays(min, max, disabledDates)}
           onSelect={(date) => {
             onChange?.(toDateKey(date))
