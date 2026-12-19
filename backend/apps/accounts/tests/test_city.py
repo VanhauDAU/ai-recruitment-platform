@@ -6,7 +6,7 @@ from django.test import override_settings
 from django.urls import reverse
 from rest_framework.test import APITestCase
 
-from apps.accounts.services import oauth
+from apps.accounts.services import city, oauth
 
 from ..models import CityProfile
 from .factories import GOOGLE_PROFILE, oauth_state_for
@@ -67,3 +67,9 @@ class CityTests(APITestCase):
             {'state': state, 'error': 'access_denied'},
         )
         self.assertEqual(reply.url, 'https://game.test/#city_error=access_denied')
+
+    def test_challenge_accepts_new_and_legacy_game_paths(self):
+        binding = 'b' * 64
+        for prefix in ('/procv-city/', '/kham-pha/'):
+            self.assertEqual(city.challenge('google', 'main', f'{prefix}?city={binding}'), binding)
+        self.assertIsNone(city.challenge('google', 'main', f'/khac/?city={binding}'))

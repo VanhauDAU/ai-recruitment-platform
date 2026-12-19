@@ -6,6 +6,13 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ## [Unreleased]
 
+### 2026-12-20
+
+#### Changed — ProCV City ở /procv-city/
+
+- Nút ProCV City mở `/procv-city/` (đường dẫn cũ `/kham-pha/` chuyển hướng 308 ở nginx) và hiện cả trên mobile (icon + "City") lẫn tablet (icon), không chỉ màn hình từ 1280 px.
+- Đăng nhập Google từ City chấp nhận đường quay về `/procv-city/?city=…` bên cạnh `/kham-pha/?city=…` trong thời gian chuyển tiếp.
+
 ### 2026-12-19
 
 #### Changed — ProCV City

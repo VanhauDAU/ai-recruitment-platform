@@ -24,7 +24,7 @@ def challenge(provider, portal, path):
         return None
     if provider != 'google' or portal != 'main':
         return None
-    match = re.fullmatch(r'/kham-pha/\?city=([a-f0-9]{64})', path)
+    match = re.fullmatch(r'/(?:procv-city|kham-pha)/\?city=([a-f0-9]{64})', path)
     return match[1] if match else None
 
 
