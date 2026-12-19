@@ -4,6 +4,8 @@ import { ACCOUNT_ROOT } from '@/entities/account/account'
 import { blogCategoryPath } from '@/entities/content/blog'
 import { m } from '@/shared/config/i18n'
 
+export const PROCV_CITY_PATH = '/procv-city/'
+
 export const HEADER_NAVIGATION = [
   {
     key: 'jobs',

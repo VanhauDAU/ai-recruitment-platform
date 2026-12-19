@@ -18,6 +18,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from common.http.security import AuthCookieOriginMiddleware
 
+from ..api.views.oauth import OAuthCallbackView
 from ..models import AuthSession, User
 from ..services.refresh_cookies import cookie_name
 from ..services.tokens import issue_tokens
@@ -279,11 +280,16 @@ class AuthCookieOriginCoverageTests(APITestCase):
             discovered,
         )
 
+    # Middleware Origin chỉ chặn request ghi. Callback OAuth là điều hướng GET từ provider,
+    # chống CSRF bằng state dùng một lần gắn cookie trình duyệt (oauth.pop_state).
+    _STATE_BOUND_GET_VIEWS = {'OAuthCallbackView': OAuthCallbackView}
+
     def test_every_cookie_minting_endpoint_is_origin_protected(self):
         unprotected = [
             f'{name} -> {path}'
             for name, path in self._cookie_minting_routes()
             if path not in AuthCookieOriginMiddleware._PATHS
+            and name not in self._STATE_BOUND_GET_VIEWS
         ]
 
         self.assertEqual(
@@ -291,6 +297,11 @@ class AuthCookieOriginCoverageTests(APITestCase):
             [],
             'View phát cookie refresh nhưng thiếu trong AuthCookieOriginMiddleware._PATHS.',
         )
+
+    def test_state_bound_cookie_views_accept_only_get(self):
+        for name, view in self._STATE_BOUND_GET_VIEWS.items():
+            writes = [m for m in ('post', 'put', 'patch', 'delete') if hasattr(view, m)]
+            self.assertEqual(writes, [], f'{name} nhận request ghi thì phải vào _PATHS.')
 
 
 @override_settings(RECAPTCHA_SECRET_KEY='', DEBUG=True, CACHES=LOCMEM_CACHE)

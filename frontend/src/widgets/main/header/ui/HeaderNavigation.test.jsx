@@ -13,6 +13,14 @@ const MENUS = [{
 }]
 
 describe('DesktopNavigation', () => {
+  it('mở ProCV City trong tab mới', () => {
+    render(<DesktopNavigation menus={MENUS} pathname="/" onOpen={vi.fn()} />)
+
+    const discoveryLink = screen.getByRole('link', { name: 'ProCV City' })
+    expect(discoveryLink).toHaveAttribute('href', '/procv-city/')
+    expect(discoveryLink).toHaveAttribute('target', '_blank')
+  })
+
   it('mở submenu thay vì điều hướng khi chạm menu cấp cao có URL', () => {
     const onOpen = vi.fn()
     const onSelect = vi.fn()

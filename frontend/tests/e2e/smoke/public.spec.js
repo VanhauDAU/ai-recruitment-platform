@@ -1,6 +1,25 @@
 import { expect, test } from '@playwright/test'
 import { chooseSelectOption, mockPublicApi } from './helpers'
 
+test('Header opens ProCV City in a new tab on every viewport', { tag: '@responsive' }, async ({ page }) => {
+  await mockPublicApi(page)
+  await page.goto('/')
+
+  const header = page.locator('header').first()
+  await expect(header).toBeVisible()
+  const discoveryLink = header.getByRole('link', { name: 'ProCV City' })
+  await expect(discoveryLink).toBeVisible()
+  await expect(discoveryLink).toHaveAttribute('href', '/procv-city/')
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1)
+  await page.context().route('**/procv-city/', (route) => route.fulfill({
+    contentType: 'text/html; charset=utf-8',
+    body: '<h1>Hành trình ứng tuyển</h1>',
+  }))
+  const [discoveryPage] = await Promise.all([page.waitForEvent('popup'), discoveryLink.click()])
+  await expect(discoveryPage).toHaveURL(/\/procv-city\/$/)
+  await expect(discoveryPage.getByRole('heading', { name: 'Hành trình ứng tuyển' })).toBeVisible()
+})
+
 test('public privacy policy is linked from home and accessible without signing in', { tag: '@responsive' }, async ({ page }) => {
   await mockPublicApi(page)
   await page.goto('/')

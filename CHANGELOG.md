@@ -6,7 +6,34 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ## [Unreleased]
 
+### 2026-12-20
+
+#### Fixed — CI kiểm tra cookie đăng nhập
+
+- Bài kiểm tra "mọi view phát cookie refresh phải qua kiểm tra Origin" miễn trừ có lý do cho callback OAuth: đây là điều hướng GET từ Google, chống CSRF bằng state dùng một lần gắn cookie trình duyệt; thêm khẳng định view này chỉ nhận GET.
+
+#### Changed — ProCV City ở /procv-city/
+
+- Nút ProCV City mở `/procv-city/` (đường dẫn cũ `/kham-pha/` chuyển hướng 308 ở nginx) và hiện cả trên mobile (icon + "City") lẫn tablet (icon), không chỉ màn hình từ 1280 px.
+- Đăng nhập Google từ City chấp nhận đường quay về `/procv-city/?city=…` bên cạnh `/kham-pha/?city=…` trong thời gian chuyển tiếp.
+
 ### 2026-12-19
+
+#### Changed — ProCV City
+
+- Nút Khám phá ProCV trên thanh điều hướng cổng ứng viên đổi tên thành ProCV City, dùng icon đường chân trời thành phố nhiều màu; vẫn mở `/kham-pha/` trong tab mới.
+
+#### Added — Đồng bộ ProCV City
+
+- Đăng nhập Google từ thành phố dùng tài khoản ứng viên và mã chuyển tiếp dùng một lần. Hồ sơ City lưu tiến trình chơi riêng với CV, có khóa một-một đến người dùng. Tích hợp chỉ mở khi cấu hình máy chủ game.
+
+#### Changed — Khám phá ProCV
+
+- Nút Khám phá ProCV trên thanh điều hướng cổng ứng viên mở Hành trình ứng tuyển tại `/kham-pha/` trong tab mới.
+
+#### Added — Nút chơi game trên ProCV
+
+- Thanh điều hướng cổng ứng viên có nút Chơi game trên màn hình từ 1280 px dùng chuột hoặc trackpad, mở Săn Sao Trên Mây 3D trong tab mới.
 
 #### Fixed — Ổn định CI chọn ngày sinh
 

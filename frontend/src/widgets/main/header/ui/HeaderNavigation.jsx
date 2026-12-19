@@ -4,8 +4,9 @@ import { useState } from 'react'
 import { blogCategoryPath, blogPostPath, blogQueries } from '@/entities/content/blog'
 import { BrandLogo } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
-import { Sheet } from '@/shared/ui/core'
-import { flattenMenuItems, isMenuActive } from '../model/header-navigation-config'
+import { LinkButton, Sheet } from '@/shared/ui/core'
+import CityIcon from './CityIcon'
+import { flattenMenuItems, isMenuActive, PROCV_CITY_PATH } from '../model/header-navigation-config'
 
 const HANDBOOK_ICONS = [CompassIcon, LightbulbIcon, BadgeDollarSignIcon, BookOpenIcon, RocketIcon, ChartLineIcon]
 
@@ -73,6 +74,17 @@ export function DesktopNavigation({ menus, openKey, pathname, onOpen, onSelect }
           </div>
         )
       })}
+      <LinkButton
+        href={PROCV_CITY_PATH}
+        variant="outline"
+        size="sm"
+        shape="round"
+        icon={<CityIcon />}
+        className="hidden self-center xl:inline-flex"
+        onMouseEnter={() => onOpen(null)}
+      >
+        {m.candidate_header_discover_procv()}
+      </LinkButton>
     </nav>
   )
 }
