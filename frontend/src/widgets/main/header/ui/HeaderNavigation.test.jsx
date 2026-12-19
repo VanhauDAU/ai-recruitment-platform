@@ -13,12 +13,12 @@ const MENUS = [{
 }]
 
 describe('DesktopNavigation', () => {
-  it('mở trò chơi ProCV trong tab mới', () => {
+  it('mở Khám phá ProCV trong tab mới', () => {
     render(<DesktopNavigation menus={MENUS} pathname="/" onOpen={vi.fn()} />)
 
-    const gameLink = screen.getByRole('link', { name: 'Chơi game' })
-    expect(gameLink).toHaveAttribute('href', '/game/')
-    expect(gameLink).toHaveAttribute('target', '_blank')
+    const discoveryLink = screen.getByRole('link', { name: 'Khám phá ProCV' })
+    expect(discoveryLink).toHaveAttribute('href', '/kham-pha/')
+    expect(discoveryLink).toHaveAttribute('target', '_blank')
   })
 
   it('mở submenu thay vì điều hướng khi chạm menu cấp cao có URL', () => {

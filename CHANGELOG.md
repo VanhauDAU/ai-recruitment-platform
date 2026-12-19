@@ -8,6 +8,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-19
 
+#### Changed — Khám phá ProCV
+
+- Nút Khám phá ProCV trên thanh điều hướng cổng ứng viên mở Hành trình ứng tuyển tại `/kham-pha/` trong tab mới.
+
 #### Added — Nút chơi game trên ProCV
 
 - Thanh điều hướng cổng ứng viên có nút Chơi game trên màn hình từ 1280 px dùng chuột hoặc trackpad, mở Săn Sao Trên Mây 3D trong tab mới.
