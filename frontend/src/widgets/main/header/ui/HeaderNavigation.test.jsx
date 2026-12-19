@@ -17,7 +17,7 @@ describe('DesktopNavigation', () => {
     render(<DesktopNavigation menus={MENUS} pathname="/" onOpen={vi.fn()} />)
 
     const discoveryLink = screen.getByRole('link', { name: 'ProCV City' })
-    expect(discoveryLink).toHaveAttribute('href', '/kham-pha/')
+    expect(discoveryLink).toHaveAttribute('href', '/procv-city/')
     expect(discoveryLink).toHaveAttribute('target', '_blank')
   })
 

@@ -34,9 +34,11 @@ from ..views.admin_mfa import (
     AdminMfaStatusView,
     AdminMfaVerifyView,
 )
+from ..views.city import CityServiceView
 from ..views.tokens import AccountTokenRefreshView
 
 urlpatterns = [
+    path('city/<str:operation>/', CityServiceView.as_view(), name='auth-city-service'),
     path(
         'admin-invitations/validate/',
         AdminInvitationValidateView.as_view(),
