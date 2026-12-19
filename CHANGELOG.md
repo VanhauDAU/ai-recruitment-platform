@@ -6,6 +6,17 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ## [Unreleased]
 
+### 2026-12-19
+
+#### Added — Dữ liệu mô phỏng hoạt động hằng ngày (ADR-0048)
+
+- App `apps.showcase`: Celery beat chạy 10 phút một lần, chỉ làm việc 7h–22h và rải theo giờ. Mỗi ngày có công ty mới (lên lịch trước kèm tài khoản NTD), tin tuyển dụng nhân bản từ tin cùng ngành, ứng viên mới có CV đã xuất bản, hồ sơ ứng tuyển đi qua đã xem → chọn → nhắn tin → hẹn phỏng vấn → kết quả, ứng viên trả lời và hỏi thêm, bài cẩm nang mới. Mọi bước gọi service sẵn có nên lịch sử trạng thái và thông báo như người dùng thật.
+- Công ty mô phỏng có `Company.is_showcase`; tài khoản mô phỏng dùng hộp thư `@hopthu.procv.site`. Engine lọc cả hai, không đụng tới hồ sơ hay tin của người dùng thật. Miền hộp thư mô phỏng nằm trong `EMAIL_SUPPRESSED_DOMAINS` nên không gửi email và không tiêu hạn mức gửi.
+- Tin của công ty mô phỏng có `noindex, follow`, không có JobPosting JSON-LD và không vào sitemap.
+- 7 khóa cấu hình mới ở *Vận hành › Dữ liệu mô phỏng* (bật/tắt, số công ty mỗi tuần, tin/ứng viên/hồ sơ/lượt xử lý mỗi ngày, bài viết mỗi tuần); mặc định tắt.
+- Nội dung: họ tên và trường theo phân bố Việt Nam, thương hiệu tự đặt (chặn tên thương hiệu thật), kho mẫu câu chat và lời mời phỏng vấn có xưng hô theo giới và tuổi, 24 bài cẩm nang mới, 132 ảnh Pexels chọn tay theo nhóm ngành (repo chỉ giữ mã ảnh, ảnh tải về R2 ở lần dùng đầu), logo vẽ SVG.
+- Lệnh `showcase status|tick|naturalize|roster`. `naturalize` dọn seed cũ một lần: đổi công ty mang tên thương hiệu thật sang tên tự đặt (cả trong tiêu đề và mô tả tin), bỏ slug `-demo`, đổi email `@demo.local`/`*.invalid` sang hộp thư mô phỏng theo họ tên. `roster` ghi danh sách tài khoản NTD ra tệp, chỉ đặt lại mật khẩu tài khoản mô phỏng.
+
 ### 2026-12-18
 
 #### Changed — Mascot ProCV render lại từ mô hình 3D

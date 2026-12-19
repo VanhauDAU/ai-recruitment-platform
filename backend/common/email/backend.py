@@ -23,13 +23,15 @@ RESERVED_DOMAINS = frozenset({'example.com', 'example.net', 'example.org'})
 
 
 def is_undeliverable_address(email):
-    """True khi địa chỉ thuộc tên miền dành riêng: gửi tới chỉ tốn hạn mức và bị dội lại."""
+    """True khi địa chỉ thuộc tên miền dành riêng hoặc tên miền cấu hình chặn gửi
+    (``EMAIL_SUPPRESSED_DOMAINS``, vd hộp thư tài khoản mô phỏng): gửi tới chỉ tốn hạn mức."""
     domain = recipient_domain(email)
     if not domain:
         return False
     if domain.rpartition('.')[2] in RESERVED_TLDS:
         return True
-    return any(domain == item or domain.endswith(f'.{item}') for item in RESERVED_DOMAINS)
+    suppressed = (*RESERVED_DOMAINS, *getattr(settings, 'EMAIL_SUPPRESSED_DOMAINS', ()))
+    return any(domain == item or domain.endswith(f'.{item}') for item in suppressed)
 
 
 def recipient_domain(email):

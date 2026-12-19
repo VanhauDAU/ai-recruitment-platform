@@ -56,6 +56,9 @@ DEFAULT_FROM_EMAIL = (
 )
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 EMAIL_SKIP_RESERVED_DOMAINS = True
+# Hộp thư của tài khoản mô phỏng (apps.showcase): không có thật, không bao giờ gửi tới.
+SHOWCASE_EMAIL_DOMAIN = 'hopthu.procv.site'
+EMAIL_SUPPRESSED_DOMAINS = (SHOWCASE_EMAIL_DOMAIN,)
 
 FRONTEND_URL = config('FRONTEND_URL', default='http://localhost:5173')
 EMPLOYER_FRONTEND_URL = config('EMPLOYER_FRONTEND_URL', default=FRONTEND_URL)

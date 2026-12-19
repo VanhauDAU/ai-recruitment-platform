@@ -46,6 +46,7 @@ CELERY_WORKER_HIJACK_ROOT_LOGGER = False
 CELERY_WORKER_PROC_ALIVE_TIMEOUT = 120
 CELERY_TASK_DEFAULT_QUEUE = 'default'
 CELERY_TASK_ROUTES = {
+    'apps.showcase.tasks.*': {'queue': 'default'},
     'apps.accounts.tasks.auth_email.*': {'queue': 'auth-email'},
     'apps.employers.tasks.phone_sms.*': {'queue': 'auth-sms'},
     'apps.employers.tasks.phone_review.*': {'queue': 'auth-sms'},
@@ -112,6 +113,11 @@ def _daily(hour, minute):
 
 
 CELERY_BEAT_SCHEDULE = {
+    # Hoạt động mô phỏng cho bản demo; task tự bỏ qua khi admin chưa bật hoặc ngoài 7h–22h59.
+    'run-showcase-tick': {
+        'task': 'apps.showcase.tasks.run_showcase_tick',
+        **_every(600),
+    },
     'geocode-pending-job-locations': {
         'task': 'apps.jobs.tasks.geocoding.geocode_pending_job_locations',
         **_every(600),
