@@ -8,6 +8,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-19
 
+#### Changed — ProCV City
+
+- Nút Khám phá ProCV trên thanh điều hướng cổng ứng viên đổi tên thành ProCV City, dùng icon đường chân trời thành phố nhiều màu; vẫn mở `/kham-pha/` trong tab mới.
+
 #### Changed — Khám phá ProCV
 
 - Nút Khám phá ProCV trên thanh điều hướng cổng ứng viên mở Hành trình ứng tuyển tại `/kham-pha/` trong tab mới.
