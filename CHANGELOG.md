@@ -11,6 +11,9 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 #### Fixed — Chọn ngày sinh nhanh
 
 - Popup ngày sinh ở thông tin cá nhân cho phép chọn trực tiếp tháng và năm, mở tại ngày đã lưu hoặc tháng mới nhất hợp lệ; chỉ cho chọn ngày từ năm 1900 và giữ yêu cầu đủ 15 tuổi của backend.
+#### Fixed — E2E danh sách nhà tuyển dụng sau khi đổi avatar mascot
+
+- Smoke test quản trị công ty kiểm tra ảnh mascot mặc định tải thành công thay cho chữ cái đầu, giữ nguyên kiểm tra logo công ty, phân quyền, danh sách nhà tuyển dụng, trạng thái xác thực và responsive.
 
 #### Added — Dữ liệu mô phỏng hoạt động hằng ngày (ADR-0048)
 
