@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test'
 import { chooseSelectOption, mockPublicApi } from './helpers'
 
-test('Desktop navigation opens Khám phá ProCV in a new tab', { tag: '@responsive' }, async ({ page }, testInfo) => {
+test('Desktop navigation opens ProCV City in a new tab', { tag: '@responsive' }, async ({ page }, testInfo) => {
   await mockPublicApi(page)
   await page.goto('/')
 
   const header = page.locator('header').first()
   await expect(header).toBeVisible()
-  const discoveryLink = header.getByRole('link', { name: 'Khám phá ProCV' })
+  const discoveryLink = header.getByRole('link', { name: 'ProCV City' })
   if (testInfo.project.name !== 'desktop-chromium') {
     await expect(discoveryLink).toBeHidden()
     if (testInfo.project.name === 'tablet-chromium') {

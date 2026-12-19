@@ -13,10 +13,10 @@ const MENUS = [{
 }]
 
 describe('DesktopNavigation', () => {
-  it('mở Khám phá ProCV trong tab mới', () => {
+  it('mở ProCV City trong tab mới', () => {
     render(<DesktopNavigation menus={MENUS} pathname="/" onOpen={vi.fn()} />)
 
-    const discoveryLink = screen.getByRole('link', { name: 'Khám phá ProCV' })
+    const discoveryLink = screen.getByRole('link', { name: 'ProCV City' })
     expect(discoveryLink).toHaveAttribute('href', '/kham-pha/')
     expect(discoveryLink).toHaveAttribute('target', '_blank')
   })
