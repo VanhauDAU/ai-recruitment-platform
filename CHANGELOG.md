@@ -8,6 +8,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-19
 
+#### Fixed — Ổn định CI chọn ngày sinh
+
+- Unit test thông tin cá nhân tải trước Calendar thật và chờ ngày sinh đã lưu trước khi mở popup, tránh timeout do lazy import khi chạy coverage; vẫn kiểm tra chọn tháng/năm và payload ISO.
+
 #### Fixed — Chọn ngày sinh nhanh
 
 - Popup ngày sinh ở thông tin cá nhân cho phép chọn trực tiếp tháng và năm, mở tại ngày đã lưu hoặc tháng mới nhất hợp lệ; chỉ cho chọn ngày từ năm 1900 và giữ yêu cầu đủ 15 tuổi của backend.

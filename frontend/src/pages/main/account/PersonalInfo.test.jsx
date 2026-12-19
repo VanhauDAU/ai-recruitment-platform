@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import PersonalInfo from './PersonalInfo'
 
 const mocks = vi.hoisted(() => ({
@@ -36,6 +36,10 @@ function renderPage() {
 }
 
 describe('PersonalInfo', () => {
+  // Load the real lazy calendar before interacting with it so CI's coverage
+  // instrumentation cannot race Testing Library's async query timeout.
+  beforeAll(() => import('@/shared/ui/core/Calendar'))
+
   beforeEach(() => {
     vi.clearAllMocks()
     mocks.getCandidateProfile.mockResolvedValue({ gender: '', date_of_birth: '2002-05-14', bio: 'Backend dev' })
@@ -65,7 +69,8 @@ describe('PersonalInfo', () => {
     const user = userEvent.setup()
     renderPage()
 
-    await user.click(await screen.findByRole('button', { name: 'Ngày sinh' }))
+    expect(await screen.findByText('14/05/2002')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Ngày sinh' }))
     await user.selectOptions(await screen.findByRole('combobox', { name: 'Chọn năm' }), '1998')
     await user.selectOptions(screen.getByRole('combobox', { name: 'Chọn tháng' }), '4')
     await user.click(within(screen.getByRole('grid')).getByRole('button', { name: /ngày 20 tháng 05 năm 1998/i }))
