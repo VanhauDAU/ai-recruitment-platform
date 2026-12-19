@@ -24,6 +24,26 @@
 .ds-calendar .rdp-chevron { fill: var(--ds-fg-muted); }
 .ds-calendar .rdp-months { flex-wrap: nowrap; }
 
+/* Chọn nhanh tháng/năm: select native hỗ trợ bàn phím và trình chọn trên mobile. */
+.ds-calendar .rdp-dropdowns { gap: 4px; }
+.ds-calendar .rdp-dropdown_root {
+  border: 1px solid var(--ds-line-strong);
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface);
+}
+.ds-calendar .rdp-dropdown_root .rdp-caption_label {
+  min-height: 32px;
+  gap: 2px;
+  padding: 0 6px;
+}
+.ds-calendar .rdp-dropdown { cursor: pointer; }
+.ds-calendar .rdp-dropdown_root:hover { background: var(--ds-subtle); }
+.ds-calendar .rdp-dropdown:focus-visible ~ .rdp-caption_label {
+  outline: 2px solid var(--ds-brand-strong);
+  outline-offset: 1px;
+  border-radius: var(--ds-radius);
+}
+
 /* DateRangePicker: tô khoảng đã lưu và khoảng đang rê chuột (đầu/cuối đậm, giữa nhạt, dải liền). */
 .ds-calendar .ds-range-middle { background: var(--ds-brand-soft); }
 .ds-calendar .ds-range-middle .rdp-day_button { color: var(--ds-fg); }

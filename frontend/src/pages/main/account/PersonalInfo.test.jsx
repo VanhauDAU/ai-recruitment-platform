@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import PersonalInfo from './PersonalInfo'
@@ -59,6 +59,23 @@ describe('PersonalInfo', () => {
     }))
     expect(mocks.updateProfile).toHaveBeenCalledWith({ full_name: 'Nguyễn An', phone: '0912345678' })
     expect(mocks.setCurrentUser).toHaveBeenCalled()
+  })
+
+  it('changes the date of birth using the month and year dropdowns and saves the ISO date', async () => {
+    const user = userEvent.setup()
+    renderPage()
+
+    await user.click(await screen.findByRole('button', { name: 'Ngày sinh' }))
+    await user.selectOptions(await screen.findByRole('combobox', { name: 'Chọn năm' }), '1998')
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Chọn tháng' }), '4')
+    await user.click(within(screen.getByRole('grid')).getByRole('button', { name: /ngày 20 tháng 05 năm 1998/i }))
+    expect(screen.getByRole('button', { name: 'Ngày sinh' })).toHaveTextContent('20/05/1998')
+
+    await user.click(screen.getByText('Lưu thông tin').closest('button'))
+    await waitFor(() => expect(mocks.updateCandidateProfile).toHaveBeenCalledWith({
+      date_of_birth: '1998-05-20',
+      bio: 'Backend dev',
+    }))
   })
 
   it('hides the form when the profile cannot be loaded so saving cannot wipe it', async () => {
