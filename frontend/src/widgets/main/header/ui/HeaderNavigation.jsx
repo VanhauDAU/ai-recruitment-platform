@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { BadgeDollarSignIcon, BookIcon, BookOpenIcon, ChartLineIcon, ChevronDownIcon, ChevronRightIcon, CompassIcon, Gamepad2Icon, LightbulbIcon, RocketIcon } from 'lucide-react'
+import { BadgeDollarSignIcon, BookIcon, BookOpenIcon, ChartLineIcon, ChevronDownIcon, ChevronRightIcon, CompassIcon, LightbulbIcon, RocketIcon } from 'lucide-react'
 import { useState } from 'react'
 import { blogCategoryPath, blogPostPath, blogQueries } from '@/entities/content/blog'
 import { BrandLogo } from '@/entities/system/site-settings'
@@ -74,15 +74,15 @@ export function DesktopNavigation({ menus, openKey, pathname, onOpen, onSelect }
         )
       })}
       <LinkButton
-        href="/game/"
+        href="/kham-pha/"
         variant="outline"
         size="sm"
         shape="round"
-        icon={<Gamepad2Icon aria-hidden />}
+        icon={<CompassIcon aria-hidden />}
         className="hidden self-center xl:pointer-fine:inline-flex"
         onMouseEnter={() => onOpen(null)}
       >
-        {m.candidate_header_play_game()}
+        {m.candidate_header_discover_procv()}
       </LinkButton>
     </nav>
   )
