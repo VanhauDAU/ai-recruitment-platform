@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     'apps.realtime',
     'apps.messaging',
     'apps.security',
+    'apps.showcase',
 ]
 
 MIDDLEWARE = [

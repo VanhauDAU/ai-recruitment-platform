@@ -44,6 +44,7 @@ viết ADR mới và cập nhật cột "Thay thế bởi" ở bảng dưới.
 | [0045](adr-0045-one-hr-reviewers-by-email.md) | Một HR phụ trách mỗi tin, người chấm theo email (link cá nhân), trùng giờ cảnh báo toàn công ty, lịch công ty chỉ đọc, xuất theo người chấm | Chấp nhận | Thay thế một phần 0043, 0044 |
 | [0046](adr-0046-company-leave-and-unlink.md) | NTD rời công ty (duyệt bởi owner / tự hoàn tất sau 72h), bàn giao hoặc tự đóng tin mở, siết cô lập `company_id` | Chấp nhận | Thay thế một phần mục 6 của 0043 |
 | [0047](adr-0047-google-meet-link.md) | NTD kết nối Google để tạo link Google Meet (Meet REST API `spaces.create`, refresh token mã hóa) | Chấp nhận | |
+| [0048](adr-0048-showcase-activity.md) | Dữ liệu mô phỏng hoạt động hằng ngày trên production (`apps.showcase`, `Company.is_showcase`, hộp thư mô phỏng, tin mô phỏng không lên Google) | Chấp nhận | |
 
 ## Vì sao không có 0001–0011
 
@@ -57,6 +58,6 @@ CHANGELOG không trỏ nhầm sang quyết định khác.
 
 ## Viết ADR mới
 
-1. Lấy số kế tiếp (hiện là 0047). Tên file `adr-NNNN-<slug-ngắn>.md`.
+1. Lấy số kế tiếp (hiện là 0048). Tên file `adr-NNNN-<slug-ngắn>.md`.
 2. Bắt đầu bằng các dòng `**Trạng thái:**`, `**Ngày:**`, và `**Thay thế:**` nếu có.
 3. Thêm một dòng vào bảng trên và link từ đặc tả hoặc tài liệu kiến trúc liên quan.

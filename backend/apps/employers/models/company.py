@@ -105,6 +105,12 @@ class Company(models.Model):
         default=False,
         help_text='Bật trang thương hiệu — tin tuyển dụng hiển thị dưới URL /brand/... với header công ty',
     )
+    is_showcase = models.BooleanField(
+        default=False,
+        db_index=True,
+        help_text='Công ty mô phỏng cho bản demo (apps.showcase): tin của công ty không đưa lên '
+        'công cụ tìm kiếm (noindex, không vào sitemap, không có JSON-LD JobPosting).',
+    )
     content_policy_hold = models.BooleanField(default=False, db_index=True)
     content_review_required = models.BooleanField(default=False)
     follower_count = models.PositiveIntegerField(default=0)
