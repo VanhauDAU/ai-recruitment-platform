@@ -12,6 +12,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 - Nút Khám phá ProCV trên thanh điều hướng cổng ứng viên đổi tên thành ProCV City, dùng icon đường chân trời thành phố nhiều màu; vẫn mở `/kham-pha/` trong tab mới.
 
+#### Added — Đồng bộ ProCV City
+
+- Đăng nhập Google từ thành phố dùng tài khoản ứng viên và mã chuyển tiếp dùng một lần. Hồ sơ City lưu tiến trình chơi riêng với CV, có khóa một-một đến người dùng. Tích hợp chỉ mở khi cấu hình máy chủ game.
+
 #### Changed — Khám phá ProCV
 
 - Nút Khám phá ProCV trên thanh điều hướng cổng ứng viên mở Hành trình ứng tuyển tại `/kham-pha/` trong tab mới.

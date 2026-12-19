@@ -246,3 +246,7 @@ SECURITY_NEW_DEVICE_EMAIL_ENABLED = config(
     'SECURITY_NEW_DEVICE_EMAIL_ENABLED', default=True, cast=bool
 )
 SECURITY_AUTO_BLOCK_MINUTES = config('SECURITY_AUTO_BLOCK_MINUTES', default=60, cast=int)
+
+# Set both values to enable the ProCV City Google handoff. Never sent to web clients.
+CITY_SERVICE_TOKEN = config('CITY_SERVICE_TOKEN', default='')
+CITY_GAME_URL = config('CITY_GAME_URL', default='')

@@ -11,6 +11,7 @@ from rest_framework.views import APIView
 from apps.accounts.services import oauth
 from common.api.throttling import ClientIPScopedRateThrottle, with_account_write_cap
 
+from ...services import city
 from ...services.refresh_cookies import set_refresh_cookie
 from ...services.tokens import issue_tokens
 from ..serializers import SessionUserSerializer
@@ -93,17 +94,32 @@ class OAuthCallbackView(APIView):
 
         portal = state_data['portal']
         nonce = state_data.get('nonce', '')
+        binding = city.challenge(provider, portal, state_data.get('next', ''))
+
+        def failure(error):
+            if binding:
+                return redirect(f'{settings.CITY_GAME_URL}#city_error={error}')
+            return _oauth_error_redirect(portal, error, nonce)
+
         if request.query_params.get('error'):
-            return _oauth_error_redirect(portal, 'access_denied', nonce)
+            return failure('access_denied')
         code = request.query_params.get('code')
         if not code:
-            return _oauth_error_redirect(portal, 'invalid_state', nonce)
+            return failure('invalid_state')
 
         try:
             redirect_uri = request.build_absolute_uri(_callback_path(provider))
             one_time_code = oauth.complete_provider_login(provider, code, redirect_uri, portal)
         except oauth.OAuthError as exc:
-            return _oauth_error_redirect(portal, exc.code, nonce)
+            return failure(exc.code)
+
+        if binding:
+            user, provider = oauth.redeem_one_time_code(one_time_code)
+            tokens = issue_tokens(user, request, auth_method='oauth', oauth_provider=provider)
+            code = city.grant(user, binding)
+            response = redirect(f'{settings.CITY_GAME_URL}#city_code={code}')
+            response['Referrer-Policy'] = 'no-referrer'
+            return set_refresh_cookie(response, tokens['refresh'], user=user)
 
         params = {'code': one_time_code}
         if state_data.get('next'):
