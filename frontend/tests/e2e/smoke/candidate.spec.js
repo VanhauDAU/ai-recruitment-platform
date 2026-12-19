@@ -780,6 +780,39 @@ test('candidate smoke: applied jobs list every status and say when the employer 
   await expect(page.getByRole('button', { name: 'Ứng tuyển ngay' })).toHaveCount(0)
 })
 
+test('candidate smoke: date of birth jumps directly to an older year and month', { tag: '@responsive' }, async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 5, 15, 12))
+  await mockCandidatePersonalizationApi(page)
+  await page.route('**/api/candidate/profile/', async (route) => {
+    const profile = route.request().method() === 'PATCH'
+      ? route.request().postDataJSON()
+      : { date_of_birth: null, bio: '' }
+    await route.fulfill({ json: profile })
+  })
+
+  await page.goto('/tai-khoan/thong-tin-ca-nhan')
+  await page.getByRole('button', { name: 'Ngày sinh' }).click()
+  const year = page.getByRole('combobox', { name: 'Chọn năm' })
+  const month = page.getByRole('combobox', { name: 'Chọn tháng' })
+  await expect(year).toHaveValue('2011')
+  await expect(month).toHaveValue('5')
+  const popup = page.getByRole('dialog').filter({ has: year })
+  const box = await popup.boundingBox()
+  const viewport = page.viewportSize()
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  expect(box.x + box.width).toBeLessThanOrEqual(viewport.width)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+
+  await year.selectOption('1998')
+  await month.selectOption('4')
+  await page.getByRole('grid').getByRole('button', { name: /ngày 20 tháng 05 năm 1998/i }).click()
+  await expect(page.getByRole('button', { name: 'Ngày sinh' })).toHaveText('20/05/1998')
+  await expect(popup).toBeHidden()
+  const save = page.waitForRequest((request) => request.url().endsWith('/api/candidate/profile/') && request.method() === 'PATCH')
+  await page.getByRole('button', { name: 'Lưu thông tin' }).click()
+  expect((await save).postDataJSON().date_of_birth).toBe('1998-05-20')
+})
+
 test('candidate smoke: avatar editor crops a square image before uploading', { tag: '@responsive' }, async ({ page }) => {
   let uploadedContentType = ''
   await mockCandidatePersonalizationApi(page)

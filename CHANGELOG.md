@@ -8,6 +8,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-19
 
+#### Fixed — Chọn ngày sinh nhanh
+
+- Popup ngày sinh ở thông tin cá nhân cho phép chọn trực tiếp tháng và năm, mở tại ngày đã lưu hoặc tháng mới nhất hợp lệ; chỉ cho chọn ngày từ năm 1900 và giữ yêu cầu đủ 15 tuổi của backend.
+
 #### Added — Dữ liệu mô phỏng hoạt động hằng ngày (ADR-0048)
 
 - App `apps.showcase`: Celery beat chạy 10 phút một lần, chỉ làm việc 7h–22h và rải theo giờ. Mỗi ngày có công ty mới (lên lịch trước kèm tài khoản NTD), tin tuyển dụng nhân bản từ tin cùng ngành, ứng viên mới có CV đã xuất bản, hồ sơ ứng tuyển đi qua đã xem → chọn → nhắn tin → hẹn phỏng vấn → kết quả, ứng viên trả lời và hỏi thêm, bài cẩm nang mới. Mọi bước gọi service sẵn có nên lịch sử trạng thái và thông báo như người dùng thật.

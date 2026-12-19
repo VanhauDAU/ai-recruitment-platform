@@ -14,6 +14,7 @@ import { Avatar, Button, DatePicker, Field, FormField, Input, SkeletonBlock, Tex
 
 const PHONE_PATTERN = /^(0|\+84)\d{9,10}$/
 const MIN_AGE = 15
+const EARLIEST_BIRTH_DATE = '1900-01-01'
 const BIO_MAX_LENGTH = 1000
 const FIELD_NAMES = ['full_name', 'phone', 'date_of_birth', 'bio']
 
@@ -102,7 +103,7 @@ export default function PersonalInfo() {
             </FormField>
 
             <FormField name="date_of_birth" label={label(m.candidate_personal_info_dob())}>
-              <DatePicker className="w-full" placeholder="DD/MM/YYYY" max={latestBirthDate()} allowClear />
+              <DatePicker className="w-full" placeholder="DD/MM/YYYY" min={EARLIEST_BIRTH_DATE} max={latestBirthDate()} quickNavigation allowClear />
             </FormField>
 
             <FormField
