@@ -8,6 +8,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-19
 
+#### Added — Nút chơi game trên ProCV
+
+- Thanh điều hướng cổng ứng viên có nút Chơi game trên màn hình từ 1280 px dùng chuột hoặc trackpad, mở Săn Sao Trên Mây 3D trong tab mới.
+
 #### Fixed — Ổn định CI chọn ngày sinh
 
 - Unit test thông tin cá nhân tải trước Calendar thật và chờ ngày sinh đã lưu trước khi mở popup, tránh timeout do lazy import khi chạy coverage; vẫn kiểm tra chọn tháng/năm và payload ISO.
