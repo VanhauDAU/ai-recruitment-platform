@@ -31,7 +31,7 @@ export default function AppliedJobsPanel({ activeId }) {
       {items.map((item) => {
         const conversationId = item.conversation_public_id
         const companyName = item.company?.name || m.connect_counterpart_fallback()
-        const avatar = <Avatar src={item.company?.logo_url} name={item.company?.name} size={36} />
+        const avatar = <Avatar src={item.company?.logo_url} name={item.company?.name} size={36} fallback="initials" />
         return (
           <li key={item.application_public_id} className="pc-context__row">
             {item.company?.slug ? (

@@ -31,7 +31,7 @@ function SidebarAccount({ user, verification, level }) {
     return (
       <Tooltip content={name} side="right">
         <Link to={EMPLOYER_ACCOUNT_SETTINGS_URL} className="ew-account ew-account--rail" aria-label={m.employer_workspace_title_account_info()}>
-          <Avatar src={user?.avatar_url} name={name} size="sm" />
+          <Avatar src={user?.avatar_url} name={name} seed={user?.full_name || user?.email} size="sm" />
         </Link>
       </Tooltip>
     )
@@ -39,7 +39,7 @@ function SidebarAccount({ user, verification, level }) {
   return (
     <div className="ew-account">
       <Link to={EMPLOYER_ACCOUNT_SETTINGS_URL} className="ew-account__identity" aria-label={m.employer_workspace_title_account_info()}>
-        <Avatar src={user?.avatar_url} name={name} size="md" />
+        <Avatar src={user?.avatar_url} name={name} seed={user?.full_name || user?.email} size="md" />
         <span className="ew-account__text">
           <strong>{name}</strong>
           {user?.public_id && <span>{m.employer_workspace_employer_code({ code: user.public_id })}</span>}
@@ -109,7 +109,7 @@ export default function EmployerWorkspaceLayout() {
           <Menu
             trigger={(
               <button type="button" className="ew-topbar__account" aria-label={m.employer_workspace_open_account_menu()}>
-                <Avatar src={user?.avatar_url} name={name} size="sm" />
+                <Avatar src={user?.avatar_url} name={name} seed={user?.full_name || user?.email} size="sm" />
               </button>
             )}
             items={[

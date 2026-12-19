@@ -67,7 +67,7 @@ export default function PersonalInfo() {
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
       <div className="flex items-center gap-4">
-        <Avatar size={64} src={user?.avatar_url || undefined} icon={<UserIcon />} />
+        <Avatar size={64} src={user?.avatar_url || undefined} seed={user?.full_name || user?.email} icon={<UserIcon />} motion="loop" />
         <div className="min-w-0">
           <h1 className="text-lg font-bold text-slate-900 sm:text-xl">{m.candidate_personal_info_title()}</h1>
           <Button size="xs" variant="link" className="!px-0" icon={<CameraIcon />} onClick={() => setAvatarOpen(true)}>

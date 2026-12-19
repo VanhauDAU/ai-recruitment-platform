@@ -20,6 +20,9 @@
   .ds-avatar--square { border-radius: 8px; }
   .ds-avatar--logo { border: 1px solid var(--ds-line); background: var(--ds-surface); color: var(--ds-fg-subtle); }
   .ds-avatar__image { width: 100%; height: 100%; object-fit: cover; }
+  .ds-avatar--mascot { position: relative; background: #d8ebff; }
+  .ds-avatar__video { position: absolute; inset: 0; }
+  .ds-avatar--mascot-head .ds-avatar__image { transform: scale(1.3); transform-origin: 50% 18%; }
   .ds-avatar--logo .ds-avatar__image { object-fit: contain; padding: 2px; }
 
   .ds-tabs__list {

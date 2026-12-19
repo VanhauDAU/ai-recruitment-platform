@@ -30,7 +30,7 @@ export default function AdminProfilePanel() {
     <div className="grid gap-4">
       <Panel title="Ảnh đại diện">
         <div className="flex flex-wrap items-center gap-4">
-          <Avatar size={72} src={user?.avatar_url || undefined} name={user?.full_name} icon={<UserIcon aria-hidden />} />
+          <Avatar size={72} src={user?.avatar_url || undefined} name={user?.full_name} icon={<UserIcon aria-hidden />} fallback="initials" />
           <div className="grid gap-1">
             <Button icon={<CameraIcon aria-hidden />} onClick={() => setAvatarOpen(true)}>Đổi ảnh đại diện</Button>
             <p className="m-0 text-xs text-fg-muted">JPG, PNG hoặc WebP, tối đa 5 MB.</p>

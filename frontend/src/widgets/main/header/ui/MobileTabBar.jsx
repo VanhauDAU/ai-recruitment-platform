@@ -123,6 +123,8 @@ export default function MobileTabBar() {
                 <Avatar
                   size={22}
                   src={user?.avatar_url || undefined}
+                  seed={user?.full_name || user?.email}
+                  motion="none"
                   icon={<UserIcon />}
                   className={accountActive ? 'ring-2 ring-[var(--brand-primary)]' : ''}
                 />

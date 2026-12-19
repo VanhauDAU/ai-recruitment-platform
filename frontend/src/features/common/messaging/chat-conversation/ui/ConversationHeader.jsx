@@ -5,7 +5,7 @@ import { IconButton } from '@/shared/ui/core'
 import { counterpartPresenceText } from '../lib/presence-text'
 import CounterpartAvatar from './CounterpartAvatar'
 
-export default function ConversationHeader({ conversation, onBack, extra, counterpartAction }) {
+export default function ConversationHeader({ conversation, portal, onBack, extra, counterpartAction }) {
   const { counterpart = {}, job = {}, application } = conversation
   const name = counterpart.name || m.connect_counterpart_fallback()
   const presenceText = counterpartPresenceText(counterpart)
@@ -16,6 +16,7 @@ export default function ConversationHeader({ conversation, onBack, extra, counte
         src={counterpart.avatar_url}
         name={name}
         size={36}
+        portal={portal}
         online={Boolean(counterpart.online)}
         action={counterpartAction}
       />

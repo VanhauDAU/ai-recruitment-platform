@@ -17,7 +17,7 @@ export default function AccountProfileCard() {
     <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="flex items-center gap-3 px-3 py-3 sm:px-4">
         <div className="relative shrink-0">
-          <Avatar size={48} src={user?.avatar_url || undefined} icon={<CameraIcon />} />
+          <Avatar size={48} src={user?.avatar_url || undefined} seed={user?.full_name || user?.email} icon={<CameraIcon />} motion="loop" />
           <button
             type="button"
             aria-label="Đổi ảnh đại diện"
