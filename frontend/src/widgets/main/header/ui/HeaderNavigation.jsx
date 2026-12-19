@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import { BadgeDollarSignIcon, BookIcon, BookOpenIcon, ChartLineIcon, ChevronDownIcon, ChevronRightIcon, CompassIcon, LightbulbIcon, RocketIcon } from 'lucide-react'
+import { BadgeDollarSignIcon, BookIcon, BookOpenIcon, ChartLineIcon, ChevronDownIcon, ChevronRightIcon, CompassIcon, Gamepad2Icon, LightbulbIcon, RocketIcon } from 'lucide-react'
 import { useState } from 'react'
 import { blogCategoryPath, blogPostPath, blogQueries } from '@/entities/content/blog'
 import { BrandLogo } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
-import { Sheet } from '@/shared/ui/core'
+import { LinkButton, Sheet } from '@/shared/ui/core'
 import { flattenMenuItems, isMenuActive } from '../model/header-navigation-config'
 
 const HANDBOOK_ICONS = [CompassIcon, LightbulbIcon, BadgeDollarSignIcon, BookOpenIcon, RocketIcon, ChartLineIcon]
@@ -73,6 +73,17 @@ export function DesktopNavigation({ menus, openKey, pathname, onOpen, onSelect }
           </div>
         )
       })}
+      <LinkButton
+        href="/game/"
+        variant="outline"
+        size="sm"
+        shape="round"
+        icon={<Gamepad2Icon aria-hidden />}
+        className="hidden self-center xl:pointer-fine:inline-flex"
+        onMouseEnter={() => onOpen(null)}
+      >
+        {m.candidate_header_play_game()}
+      </LinkButton>
     </nav>
   )
 }
