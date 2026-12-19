@@ -14,9 +14,9 @@ describe('application entity UI', () => {
     expect(screen.getByText('mystery')).toBeInTheDocument()
   })
 
-  it('shows the candidate initials when there is no avatar', () => {
-    render(<CandidateCell name="Nguyễn Văn An" meta="an@example.com" />)
-    expect(screen.getByText('A')).toBeInTheDocument()
+  it('shows the default mascot avatar when the candidate has no photo', () => {
+    const { container } = render(<CandidateCell name="Nguyễn Văn An" meta="an@example.com" />)
+    expect(container.querySelector('.ds-avatar')).toHaveClass('ds-avatar--mascot')
     expect(screen.getByText('an@example.com')).toBeInTheDocument()
   })
 })

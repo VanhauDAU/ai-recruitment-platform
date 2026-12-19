@@ -75,7 +75,7 @@ function AccountPicker({ network, nonce, onDone }) {
                 value: account.id,
                 label: (
                   <span className="inline-flex items-center gap-2">
-                    <Avatar src={account.picture_url || undefined} name={account.name} size="sm" />
+                    <Avatar src={account.picture_url || undefined} name={account.name} size="sm" fallback="initials" />
                     {account.name}
                   </span>
                 ),
@@ -113,7 +113,7 @@ function NetworkCard({ network, connections, connecting, onConnect, onDisconnect
         <ul className="divide-y divide-line border-t border-line">
           {connections.map((connection) => (
             <li key={connection.public_id} className="flex items-center gap-3 px-4 py-2.5">
-              <Avatar src={connection.account_picture_url || undefined} name={connection.account_name} size="sm" />
+              <Avatar src={connection.account_picture_url || undefined} name={connection.account_name} size="sm" fallback="initials" />
               <span className="min-w-0 flex-1 truncate text-sm font-medium text-fg" title={connection.account_name}>{connection.account_name}</span>
               <StatusDot tone={STATUS_TONES[connection.status] || 'neutral'} className="text-xs text-fg-muted">{connection.status_label}</StatusDot>
               <IconButton

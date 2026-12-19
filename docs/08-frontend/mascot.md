@@ -70,6 +70,38 @@ Pipeline WebP dùng `cwebp` với quality 82, alpha quality 90 và method 6. M�
 tên file nguồn lỗi của bộ cũ (`web_place.py` ghi đúng các tên đó) và giữ fallback
 pad trong suốt cho bàn tay 415×491 cũ.
 
+## Avatar mặc định
+
+Người dùng chưa có ảnh đại diện hiện mascot 3D (`shared/ui/core/Avatar.jsx` +
+`mascot-avatar.js`). Bộ 16 biến thể nằm ở `public/images/mascot/avatars/`:
+`<chuyển động>-<1|2>.webp` (ảnh tĩnh ở tư thế đặc trưng) và `.mp4` (H.264,
+lặp vòng từ tư thế đặc trưng qua hết đoạn rồi đứng yên 2 giây). Nền màu nướng
+vào ảnh nên video không cần alpha. Biến thể chọn bằng băm FNV-1a của `seed`
+(mặc định là tên), nên phải truyền cùng một giá trị ở mọi màn hình: tên đầy đủ,
+không có thì email.
+
+- `motion="hover"` (mặc định): chỉ gắn `<video>` khi rê chuột, rời chuột thì gỡ.
+- `motion="loop"`: luôn phát, dùng cho avatar lớn của chính người dùng.
+- `fallback="initials"`: giữ chữ cái đầu cho thứ không phải người (Fanpage,
+  công ty không có logo) và tài khoản quản trị.
+
+Dựng lại bộ avatar:
+
+```bash
+# 1. Render khung hình 192×192, 20 khung/giây (~10 phút, EEVEE)
+cd ~/Downloads/procv-mascot-3d
+/Applications/Blender.app/Contents/MacOS/Blender -b procv-robot-final.blend \
+  --python tools/avatar_render.py -- all avatar/frames
+# 2. Ghép nền, xuất webp + mp4 (cần ffmpeg, cwebp)
+cd <repo>/frontend && npm run build:mascot-avatars
+```
+
+Đoạn `peek` render gộp `cover_eyes` + `peek` vì `peek` bắt đầu ở tư thế che
+mắt. Khung tư thế đặc trưng và màu nền khai báo trong
+`scripts/build-mascot-avatars.mjs`; thứ tự chuyển động phải khớp
+`mascot-avatar.js`. Đổi nội dung file thì tăng `VERSION` trong
+`mascot-avatar.js` vì `/images/*` không băm tên và bị Cloudflare giữ cache.
+
 ## Hướng phase tiếp theo
 
 Các mục sau được chủ động để ngoài phase 1:

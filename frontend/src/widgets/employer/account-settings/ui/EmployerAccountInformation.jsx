@@ -32,7 +32,7 @@ function ProfileSummary({ user, profile, onChangeAvatar, onExport }) {
     <Panel>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
         <div className="relative w-fit shrink-0">
-          <Avatar src={user?.avatar_url || undefined} name={user?.full_name || user?.email} size={80} />
+          <Avatar src={user?.avatar_url || undefined} name={user?.full_name || user?.email} size={80} motion="loop" />
           <button
             type="button"
             aria-label={m.employer_account_info_change_avatar()}

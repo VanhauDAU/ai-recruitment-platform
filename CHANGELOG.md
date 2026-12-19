@@ -17,6 +17,13 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 - Nội dung: họ tên và trường theo phân bố Việt Nam, thương hiệu tự đặt (chặn tên thương hiệu thật), kho mẫu câu chat và lời mời phỏng vấn có xưng hô theo giới và tuổi, 24 bài cẩm nang mới, 132 ảnh Pexels chọn tay theo nhóm ngành (repo chỉ giữ mã ảnh, ảnh tải về R2 ở lần dùng đầu), logo vẽ SVG.
 - Lệnh `showcase status|tick|naturalize|roster`. `naturalize` dọn seed cũ một lần: đổi công ty mang tên thương hiệu thật sang tên tự đặt (cả trong tiêu đề và mô tả tin), bỏ slug `-demo`, đổi email `@demo.local`/`*.invalid` sang hộp thư mô phỏng theo họ tên. `roster` ghi danh sách tài khoản NTD ra tệp, chỉ đặt lại mật khẩu tài khoản mô phỏng.
 
+#### Added — Avatar mặc định là mascot 3D chuyển động
+
+- Ứng viên và nhà tuyển dụng chưa có ảnh đại diện giờ hiện mascot ProCV 3D thay cho chữ cái đầu. Bộ gồm 16 biến thể: 8 chuyển động (chào, giơ ngón cái, suy nghĩ, ăn mừng, che mắt hé nhìn, cầm CV, cầm kính lúp, nói) × 2 nền màu. Biến thể chọn cố định theo tên (hoặc email) nên cùng một người luôn ra cùng một avatar ở mọi màn hình.
+- Mỗi biến thể có ảnh tĩnh ở tư thế đặc trưng (~4 KB) và video H.264 lặp vòng (15–28 KB) đã nướng sẵn nền màu nên không cần kênh alpha, chạy mọi trình duyệt. Video chỉ tải khi rê chuột lên avatar; ảnh đại diện lớn của chính người dùng (menu tài khoản, thẻ hồ sơ, trang thông tin cá nhân, cài đặt tài khoản NTD) luôn chuyển động. Tôn trọng `prefers-reduced-motion`. Avatar từ 32px trở xuống tự phóng vào phần đầu.
+- `Avatar` (shared/ui/core) thêm `seed`, `motion` (`hover`/`loop`/`none`) và `fallback` (`mascot`/`initials`). Logo công ty, Fanpage mạng xã hội, công ty trong tin nhắn của ứng viên và tài khoản quản trị vẫn giữ chữ cái đầu.
+- Khung hình render từ `procv-robot-final.blend` bằng `tools/avatar_render.py`, dựng file bằng `npm run build:mascot-avatars`; quy trình ở `docs/08-frontend/mascot.md`. Bundle khởi tạo không đổi (164,5 KiB JS gzip).
+
 ### 2026-12-18
 
 #### Changed — Mascot ProCV render lại từ mô hình 3D

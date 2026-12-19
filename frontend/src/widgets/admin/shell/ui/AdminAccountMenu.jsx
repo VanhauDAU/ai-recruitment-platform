@@ -24,7 +24,7 @@ export default function AdminAccountMenu({ user, onLogout }) {
         width={260}
         trigger={(
           <button type="button" className="admin-account" aria-label={m.admin_topbar_account_menu()}>
-            <Avatar src={user?.avatar_url} name={name} size="sm" />
+            <Avatar src={user?.avatar_url} name={name} size="sm" fallback="initials" />
             <span className="admin-account__text">
               <strong>{name}</strong>
               <span>{adminTierLabel(user?.admin_access)}</span>
