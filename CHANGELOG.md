@@ -8,6 +8,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-20
 
+#### Fixed — CI kiểm tra cookie đăng nhập
+
+- Bài kiểm tra "mọi view phát cookie refresh phải qua kiểm tra Origin" miễn trừ có lý do cho callback OAuth: đây là điều hướng GET từ Google, chống CSRF bằng state dùng một lần gắn cookie trình duyệt; thêm khẳng định view này chỉ nhận GET.
+
 #### Changed — ProCV City ở /procv-city/
 
 - Nút ProCV City mở `/procv-city/` (đường dẫn cũ `/kham-pha/` chuyển hướng 308 ở nginx) và hiện cả trên mobile (icon + "City") lẫn tablet (icon), không chỉ màn hình từ 1280 px.
