@@ -141,6 +141,7 @@ const MessageItem = memo(function MessageItem({
             src={counterpartAvatarUrl}
             name={counterpartName}
             size={32}
+            portal={portal}
             online={counterpartOnline}
             action={counterpartAction}
           />

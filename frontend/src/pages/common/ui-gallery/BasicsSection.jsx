@@ -3,7 +3,13 @@ import {
   Alert, Avatar, Badge, Button, CountBadge, DescriptionList, EmptyState, IconButton, LinkButton, Progress, ResultState, Skeleton,
   SkeletonText, Spinner, StatusDot, Timeline,
 } from '@/shared/ui/core'
+import { mascotAvatar } from '@/shared/ui/core/mascot-avatar'
 import GallerySection, { Row } from './GallerySection'
+
+// Một seed cho mỗi biến thể để xem trọn bộ 16 avatar.
+const MASCOT_SEEDS = Object.values(Object.fromEntries(
+  Array.from({ length: 200 }, (_, i) => `seed-${i}`).reverse().map((seed) => [mascotAvatar(seed).poster, seed]),
+)).sort((a, b) => mascotAvatar(a).poster.localeCompare(mascotAvatar(b).poster))
 
 export default function BasicsSection() {
   return (
@@ -74,6 +80,13 @@ export default function BasicsSection() {
           <Avatar name="Lê Hoàng" size="lg" />
           <Avatar name="Công ty ProCV" variant="logo" size="lg" src="/favicon-32.png" />
           <Avatar name="Phạm Minh" size="xl" />
+          <Avatar name="Fanpage ProCV" size="lg" fallback="initials" />
+        </Row>
+        <Row label="Avatar mascot mặc định (rê chuột để chuyển động)">
+          {MASCOT_SEEDS.map((seed) => <Avatar key={seed} seed={seed} size={64} />)}
+        </Row>
+        <Row label="Avatar mascot luôn chuyển động">
+          {MASCOT_SEEDS.slice(0, 4).map((seed) => <Avatar key={seed} seed={seed} size={80} motion="loop" />)}
         </Row>
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="rounded-xl border border-line"><EmptyState compact title="Chưa có hồ sơ nào" description="Hồ sơ ứng tuyển vào tin này sẽ hiện ở đây." /></div>

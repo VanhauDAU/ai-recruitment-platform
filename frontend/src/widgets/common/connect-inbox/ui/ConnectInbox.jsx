@@ -45,7 +45,7 @@ function ThreadPane({
   const counterpartAction = getCounterpartAction?.(conversation) || null
   return (
     <>
-      <ConversationHeader conversation={conversation} onBack={onBack} extra={contextButton} counterpartAction={counterpartAction} />
+      <ConversationHeader conversation={conversation} portal={portal} onBack={onBack} extra={contextButton} counterpartAction={counterpartAction} />
       <PinnedBar
         pinnedMessages={conversation.pinned_messages || []}
         counterpartName={conversation.counterpart?.name}

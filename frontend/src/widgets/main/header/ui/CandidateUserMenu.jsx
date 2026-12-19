@@ -87,7 +87,7 @@ export function CandidateAccountPanel({ user, logout, onClose, className = '' })
   return (
     <div className={`flex flex-col overflow-hidden bg-white ${className}`}>
       <div className="flex shrink-0 items-center gap-3 px-4 py-3">
-        <Avatar size={48} src={user?.avatar_url || undefined} icon={<IdCardIcon />} />
+        <Avatar size={48} src={user?.avatar_url || undefined} seed={user?.full_name || user?.email} icon={<IdCardIcon />} motion="loop" />
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-gray-900">{user?.full_name || 'Ứng viên'}</p>
           {verified ? (
@@ -155,7 +155,7 @@ export default function CandidateUserMenu({ user, logout, compactMobile = false 
         bare
         trigger={(
           <button type="button" aria-label="Mở menu tài khoản" className={`${desktopOnly} cursor-pointer items-center gap-1`}>
-            <Avatar size={38} src={user?.avatar_url || undefined} icon={<IdCardIcon />} />
+            <Avatar size={38} src={user?.avatar_url || undefined} seed={user?.full_name || user?.email} icon={<IdCardIcon />} />
             <PlayIcon aria-hidden fill="currentColor" strokeWidth={0} className={`text-[10px] transition-transform duration-300 ${open ? '-rotate-90' : 'rotate-90'}`} />
           </button>
         )}

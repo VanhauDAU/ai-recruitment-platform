@@ -44,7 +44,7 @@ const ConversationRow = memo(function ConversationRow({ portal, conversation, ac
         className={`pc-conv${active ? ' pc-conv--active' : ''}${unread ? ' pc-conv--unread' : ''}`}
       >
         <span className="pc-avatar-presence">
-          <Avatar src={counterpart.avatar_url} name={name} size={40} />
+          <Avatar src={counterpart.avatar_url} name={name} size={40} fallback={portal === 'employer' ? 'mascot' : 'initials'} />
           {counterpart.online && <span className="pc-presence-dot" aria-label={m.connect_presence_online()} />}
         </span>
         <span className="pc-conv__body">

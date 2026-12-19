@@ -19,7 +19,7 @@ import MessageItem from './MessageItem'
 
 const STICK_THRESHOLD_PX = 120
 
-function Welcome({ conversation, counterpartAction }) {
+function Welcome({ conversation, portal, counterpartAction }) {
   const { counterpart = {}, job = {} } = conversation
   return (
     <div className="pc-welcome">
@@ -27,6 +27,7 @@ function Welcome({ conversation, counterpartAction }) {
         src={counterpart.avatar_url}
         name={counterpart.name}
         size={56}
+        portal={portal}
         online={Boolean(counterpart.online)}
         action={counterpartAction}
       />
@@ -147,7 +148,7 @@ export default function MessageThread({
           </div>
         )}
         {thread.isSuccess && !messages.some((message) => message.kind !== 'system') && (
-          <Welcome conversation={conversation} counterpartAction={counterpartAction} />
+          <Welcome conversation={conversation} portal={portal} counterpartAction={counterpartAction} />
         )}
         <div className="pc-thread__list">
           {messages.map((message, index) => {
