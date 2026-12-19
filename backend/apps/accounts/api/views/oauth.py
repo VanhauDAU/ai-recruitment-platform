@@ -116,8 +116,8 @@ class OAuthCallbackView(APIView):
         if binding:
             user, provider = oauth.redeem_one_time_code(one_time_code)
             tokens = issue_tokens(user, request, auth_method='oauth', oauth_provider=provider)
-            code = city.grant(user, binding)
-            response = redirect(f'{settings.CITY_GAME_URL}#city_code={code}')
+            city_code = city.grant(user, binding)
+            response = redirect(f'{settings.CITY_GAME_URL}#city_code={city_code}')
             response['Referrer-Policy'] = 'no-referrer'
             return set_refresh_cookie(response, tokens['refresh'], user=user)
 
