@@ -10,8 +10,9 @@ import { BrandLogo, useSiteSettings } from '@/entities/system/site-settings'
 import { Button, buttonClass, LinkButton } from '@/shared/ui/core'
 import LineIcon from '@/shared/ui/icons/LineIcon'
 import CandidateUserMenu from './CandidateUserMenu'
+import CityIcon from './CityIcon'
 import { DesktopNavigation, MobileNavigation } from './HeaderNavigation'
-import { HEADER_NAVIGATION, navigationForCapabilities } from '../model/header-navigation-config'
+import { HEADER_NAVIGATION, navigationForCapabilities, PROCV_CITY_PATH } from '../model/header-navigation-config'
 import { detailBackFallback } from '../model/detail-back'
 import { useHeaderNavigationSources } from '../model/use-header-navigation-sources'
 import { m } from '@/shared/config/i18n'
@@ -159,6 +160,16 @@ export default function Header({ editorMode = false }) {
           onSelect={handleItem}
         />
         <div className="ml-auto flex items-center gap-1 md:gap-4">
+          {!editorMode && <a
+            href={PROCV_CITY_PATH}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={m.candidate_header_discover_procv()}
+            title={m.candidate_header_discover_procv()}
+            className="flex h-8 shrink-0 items-center gap-1 rounded-full !bg-[var(--brand-primary-soft)] px-2.5 text-[13px] font-semibold !text-[var(--brand-primary-hover)] transition active:scale-95 xl:hidden"
+          >
+            <CityIcon /><span className="md:hidden">City</span>
+          </a>}
           {!editorMode && <button
             type="button"
             aria-label={m.candidate_header_search_jobs()}

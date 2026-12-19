@@ -1,31 +1,22 @@
 import { expect, test } from '@playwright/test'
 import { chooseSelectOption, mockPublicApi } from './helpers'
 
-test('Desktop navigation opens ProCV City in a new tab', { tag: '@responsive' }, async ({ page }, testInfo) => {
+test('Header opens ProCV City in a new tab on every viewport', { tag: '@responsive' }, async ({ page }) => {
   await mockPublicApi(page)
   await page.goto('/')
 
   const header = page.locator('header').first()
   await expect(header).toBeVisible()
   const discoveryLink = header.getByRole('link', { name: 'ProCV City' })
-  if (testInfo.project.name !== 'desktop-chromium') {
-    await expect(discoveryLink).toBeHidden()
-    if (testInfo.project.name === 'tablet-chromium') {
-      await page.setViewportSize({ width: 1366, height: 1024 })
-      await expect(discoveryLink).toBeHidden()
-    }
-    return
-  }
-
   await expect(discoveryLink).toBeVisible()
-  await expect(discoveryLink).toHaveAttribute('href', '/kham-pha/')
+  await expect(discoveryLink).toHaveAttribute('href', '/procv-city/')
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1)
-  await page.context().route('**/kham-pha/', (route) => route.fulfill({
+  await page.context().route('**/procv-city/', (route) => route.fulfill({
     contentType: 'text/html; charset=utf-8',
     body: '<h1>Hành trình ứng tuyển</h1>',
   }))
   const [discoveryPage] = await Promise.all([page.waitForEvent('popup'), discoveryLink.click()])
-  await expect(discoveryPage).toHaveURL(/\/kham-pha\/$/)
+  await expect(discoveryPage).toHaveURL(/\/procv-city\/$/)
   await expect(discoveryPage.getByRole('heading', { name: 'Hành trình ứng tuyển' })).toBeVisible()
 })
 
