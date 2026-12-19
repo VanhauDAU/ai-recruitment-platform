@@ -41,6 +41,7 @@ containers = [
     "apps.jobs", "apps.locations", "apps.matching", "apps.privacy",
     "apps.sitecontent", "apps.skills", "apps.knowledgebase", "apps.uploads",
     "apps.realtime", "apps.messaging", "apps.security", "apps.integrations",
+    "apps.showcase",
 ]
 layers = [
     "(api)",

@@ -19,8 +19,10 @@ def seo_location_by_slug(slug):
 
 
 def job_sitemap_rows():
+    """Tin đang tuyển cho sitemap; bỏ tin của công ty mô phỏng (không đưa lên Google)."""
     return (
         active_jobs_queryset()
+        .filter(company__is_showcase=False)
         .order_by('-updated_at')
         .values_list(
             'slug',

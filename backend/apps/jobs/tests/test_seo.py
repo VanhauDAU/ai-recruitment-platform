@@ -68,6 +68,32 @@ class JobSeoTests(TestCase):
         self.assertIn('"minValue":20000000.0', html)
         self.assertNotIn('& an toàn', html)
 
+    def test_simulated_company_job_is_noindex_without_job_posting_or_sitemap(self):
+        showcase = User.objects.create_user(
+            email='ntd@hopthu.procv.site', password='x', role=User.Role.EMPLOYER
+        )
+        company = Company.objects.create(
+            company_name='Công ty Mô phỏng', created_by=showcase, is_showcase=True
+        )
+        make_employer_ready(showcase, company=company, candidate_data=True)
+        job = Job.objects.create(
+            posted_by=showcase,
+            company=company,
+            title='Nhân viên kinh doanh',
+            description='Mô tả',
+            status=Job.Status.ACTIVE,
+            **open_visibility_window(),
+        )
+
+        html = self.client.get(reverse('seo-job-detail', args=[job.slug])).content.decode()
+        sitemap = self.client.get(reverse('seo-sitemap-jobs'))
+
+        self.assertIn('content="noindex, follow"', html)
+        self.assertNotIn('JobPosting', html)
+        self.assertIn('BreadcrumbList', html)
+        self.assertNotContains(sitemap, job.slug)
+        self.assertContains(sitemap, self.job.slug)
+
     def test_brand_alias_points_to_regular_job_canonical(self):
         response = self.client.get(
             reverse('seo-job-detail-brand', args=[self.company.slug, self.job.slug])

@@ -2807,5 +2807,127 @@
       "depends_on": "maintenance_mode",
       "max_length": 500
     }
+  },
+  {
+    "key": "showcase_activity_enabled",
+    "label": "Bật hoạt động mô phỏng",
+    "group": "operations",
+    "section": "Dữ liệu mô phỏng",
+    "value_type": "boolean",
+    "value": false,
+    "is_public": false,
+    "description": "Mỗi 10 phút (7h–22h59) tạo thêm công ty, tin, ứng viên, hồ sơ ứng tuyển, tin nhắn, lịch phỏng vấn và bài viết mô phỏng.",
+    "help": "Chỉ tài khoản mô phỏng (hộp thư @hopthu.procv.site hoặc tên miền dành riêng) được tạo và điều khiển; người dùng thật không bị đụng tới. Tin của công ty mô phỏng không đưa lên Google. Lệnh vận hành: python manage.py showcase status.",
+    "options": {
+      "risky": "on"
+    }
+  },
+  {
+    "key": "showcase_weekly_companies",
+    "label": "Công ty mới mỗi tuần",
+    "group": "operations",
+    "section": "Dữ liệu mô phỏng",
+    "value_type": "number",
+    "value": 3,
+    "is_public": false,
+    "description": "Số công ty mô phỏng mới trung bình mỗi tuần khi không có lịch lên sẵn.",
+    "help": "Công ty đã lên lịch bằng lệnh showcase roster --plan-days luôn được tạo đúng giờ, không theo con số này.",
+    "options": {
+      "integer": true,
+      "min": 0,
+      "max": 21,
+      "step": 1,
+      "depends_on": "showcase_activity_enabled"
+    }
+  },
+  {
+    "key": "showcase_daily_jobs",
+    "label": "Tin tuyển dụng mới mỗi ngày",
+    "group": "operations",
+    "section": "Dữ liệu mô phỏng",
+    "value_type": "number",
+    "value": 8,
+    "is_public": false,
+    "description": "Số tin mô phỏng đăng mới trung bình mỗi ngày làm việc.",
+    "help": "Cuối tuần nhà tuyển dụng gần như không đăng tin.",
+    "options": {
+      "integer": true,
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "depends_on": "showcase_activity_enabled"
+    }
+  },
+  {
+    "key": "showcase_daily_candidates",
+    "label": "Ứng viên mới mỗi ngày",
+    "group": "operations",
+    "section": "Dữ liệu mô phỏng",
+    "value_type": "number",
+    "value": 18,
+    "is_public": false,
+    "description": "Số ứng viên mô phỏng đăng ký mới (kèm CV đã xuất bản) mỗi ngày.",
+    "help": "Mỗi CV mới được dựng ảnh thu nhỏ bằng hàng đợi xuất CV.",
+    "options": {
+      "integer": true,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "depends_on": "showcase_activity_enabled"
+    }
+  },
+  {
+    "key": "showcase_daily_applications",
+    "label": "Hồ sơ ứng tuyển mỗi ngày",
+    "group": "operations",
+    "section": "Dữ liệu mô phỏng",
+    "value_type": "number",
+    "value": 40,
+    "is_public": false,
+    "description": "Số lượt ứng viên mô phỏng nộp hồ sơ vào tin mô phỏng mỗi ngày.",
+    "help": "Khoảng một nửa hồ sơ cho phép AI phân tích nên có điểm phù hợp.",
+    "options": {
+      "integer": true,
+      "min": 0,
+      "max": 200,
+      "step": 1,
+      "depends_on": "showcase_activity_enabled"
+    }
+  },
+  {
+    "key": "showcase_daily_recruiter_actions",
+    "label": "Lượt xử lý hồ sơ của NTD mỗi ngày",
+    "group": "operations",
+    "section": "Dữ liệu mô phỏng",
+    "value_type": "number",
+    "value": 90,
+    "is_public": false,
+    "description": "Số lượt nhà tuyển dụng mô phỏng xem, chọn, loại, nhắn tin, hẹn phỏng vấn, báo kết quả mỗi ngày.",
+    "help": "Phân bổ nhiều vào giờ hành chính, rất ít vào cuối tuần.",
+    "options": {
+      "integer": true,
+      "min": 0,
+      "max": 300,
+      "step": 1,
+      "depends_on": "showcase_activity_enabled"
+    }
+  },
+  {
+    "key": "showcase_weekly_blog_posts",
+    "label": "Bài viết mỗi tuần",
+    "group": "operations",
+    "section": "Dữ liệu mô phỏng",
+    "value_type": "number",
+    "value": 4,
+    "is_public": false,
+    "description": "Số bài cẩm nang đăng mỗi tuần từ kho bài viết sẵn (buổi sáng ngày thường).",
+    "help": "Hết kho bài thì dừng đăng; xem số bài còn lại bằng lệnh showcase status.",
+    "options": {
+      "integer": true,
+      "min": 0,
+      "max": 14,
+      "step": 1,
+      "depends_on": "showcase_activity_enabled"
+    }
   }
 ]

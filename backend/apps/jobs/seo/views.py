@@ -259,8 +259,11 @@ class JobDetailSeoShellView(View):
             f'Tuyển {job.title} tại {job.company.company_name}. {plain_description}'
         )
         logo = media_url_from_value(job.company.logo_url, request=request)
+        # Tin của công ty mô phỏng (apps.showcase) không đưa lên Google for Jobs: không có
+        # JSON-LD JobPosting và noindex, để người tìm việc thật không nộp vào tin không có thật.
+        simulated = job.company.is_showcase
         structured_data = (
-            _job_posting(request, job, canonical_url),
+            *(() if simulated else (_job_posting(request, job, canonical_url),)),
             _breadcrumb(request, job, canonical_url),
         )
         return render_seo_shell(
@@ -272,6 +275,7 @@ class JobDetailSeoShellView(View):
                 canonical_path=canonical_path,
                 image=logo,
                 structured_data=structured_data,
+                robots='noindex, follow' if simulated else None,
             ),
         )
 
