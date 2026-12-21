@@ -8,7 +8,7 @@ from rest_framework.test import APITestCase
 
 from apps.accounts.services import city, oauth
 
-from ..models import CityProfile
+from ..models import CityProfile, User
 from .factories import GOOGLE_PROFILE, oauth_state_for
 
 TOKEN = 'test-service-key-only-0000000000000000'
@@ -44,9 +44,40 @@ class CityTests(APITestCase):
         self.assertEqual(self.client.post(endpoint, data).status_code, 403)
         record = CityProfile.objects.get(player_id=result.data['player'])
         self.assertEqual(record.user.email, GOOGLE_PROFILE['email'])
+        admin = reverse('auth-city-service', args=['admin'])
+        who = {'player': result.data['player'], 'revision': result.data['revision']}
+        account = reverse('auth-city-service', args=['account'])
+        self.assertEqual(
+            self.client.post(account, who, format='json').data['email'], GOOGLE_PROFILE['email']
+        )
+        google_photo = 'https://lh3.googleusercontent.com/a/portrait=s96-c'
+        oauth.resolve_user('google', {**GOOGLE_PROFILE, 'avatar': google_photo}, 'main')
+        identity = self.client.post(account, who, format='json').data
+        self.assertEqual(identity['googlePhoto'], google_photo.replace('s96', 's256'))
+        self.assertNotIn('googlePhoto', result.data)
+        self.assertNotIn('picture', record.progress)
+        self.assertEqual(
+            self.client.post(
+                account, {**who, 'revision': who['revision'] + 1}, format='json'
+            ).status_code,
+            403,
+        )
+        oauth.resolve_user(
+            'google', {**GOOGLE_PROFILE, 'avatar': 'https://other.test/avatar'}, 'main'
+        )
+        self.assertEqual(self.client.post(account, who, format='json').data['googlePhoto'], '')
+        with override_settings(CITY_ADMIN_EMAIL='different@example.com'):
+            self.assertFalse(self.client.post(admin, who, format='json').data['admin'])
+        # ProCV keeps the admin and Google candidate accounts in separate portals.
+        supervisor = User.objects.create_superuser(email=GOOGLE_PROFILE['email'])
+        self.assertNotEqual(supervisor.pk, record.user_id)
+        with override_settings(CITY_ADMIN_EMAIL=GOOGLE_PROFILE['email'].upper()):
+            self.assertTrue(self.client.post(admin, who, format='json').data['admin'])
+            invalid = {**who, 'revision': who['revision'] + 1}
+            self.assertFalse(self.client.post(admin, invalid, format='json').data['admin'])
         payload = {
             **result.data,
-            'progress': {'xp': 112, 'coins': 42, 'cv': 'no'},
+            'progress': {'xp': 112, 'coins': 42, 'rod': 2, 'stock': {'17': 4}, 'cv': 'no'},
             'version': result.data['version'] + 1,
         }
         save = reverse('auth-city-service', args=['save'])
@@ -54,7 +85,7 @@ class CityTests(APITestCase):
         payload['progress'] = {'coins': 999}
         self.client.post(save, payload, format='json')
         record.refresh_from_db()
-        self.assertEqual(record.progress, {'xp': 112, 'coins': 42})
+        self.assertEqual(record.progress, {'xp': 112, 'coins': 42, 'rod': 2, 'stock': {'17': 4}})
         user = record.user
         user.is_active = False
         user.save(update_fields=['is_active'])

@@ -3,6 +3,7 @@
 import re
 import secrets
 from hashlib import sha256
+from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.core.cache import cache
@@ -15,7 +16,7 @@ from .token_cache import atomic_pop
 
 _PREFIX = 'city:grant:'
 _FIELDS = frozenset(
-    'avatar gender tint detail fishing records name xp skin best wins album day games hits combo paid claimed coins shirt hat owned decor style work guild eventDay tasks'.split()
+    'avatar gender tint detail fishing records name xp skin best wins album day games hits combo paid claimed coins shirt hat owned decor style work guild eventDay tasks stock streakDays lastCatchDay rod lure shoes hair gradeRecords autoName'.split()
 )
 
 
@@ -54,6 +55,48 @@ def exchange(code, verifier):
         'progress': profile.progress,
         'revision': user.auth_revision,
     }
+
+
+def account_identity(player, revision):
+    profile = CityProfile.objects.select_related('user').filter(player_id=player).first()
+    if (
+        not profile
+        or not profile.user.email_verified
+        or profile.user.auth_revision != revision
+        or not is_account_accessible(profile.user)
+    ):
+        raise PermissionDenied()
+    social = profile.user.social_accounts.filter(provider=User.Provider.GOOGLE).first()
+    raw = social.raw_profile if social else {}
+    url = raw.get('picture') if isinstance(raw, dict) else None
+    picture = ''
+    if isinstance(url, str) and len(url) <= 2048:
+        try:
+            parts = urlsplit(url)
+            if parts.scheme == 'https' and re.fullmatch(
+                r'lh[0-9]+[.]googleusercontent[.]com', parts.netloc
+            ):
+                picture = re.sub(r'=s[0-9]+(-c)?$', '=s256-c', url)
+        except ValueError:
+            pass
+    return {'email': profile.user.email, 'googlePhoto': picture}
+
+
+def admin_access(player, revision):
+    """Resolve the role from the Google-authenticated City identity, never a browser email."""
+    profile = CityProfile.objects.select_related('user').filter(player_id=player).first()
+    if not profile:
+        return False
+    user = profile.user
+    expected = settings.CITY_ADMIN_EMAIL.strip().casefold()
+    return bool(
+        expected
+        and user.email_verified
+        and user.role == User.Role.CANDIDATE
+        and user.auth_revision == revision
+        and is_account_accessible(user)
+        and user.email.casefold() == expected
+    )
 
 
 @transaction.atomic

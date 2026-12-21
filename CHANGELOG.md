@@ -8,6 +8,11 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-20
 
+#### ProCV City
+
+- Trả email và ảnh Google cho chủ tài khoản City đã xác thực. Cập nhật liên kết ảnh khi đăng nhập lại, giữ nguyên ảnh hồ sơ ứng tuyển.
+- Xác minh quyền quản trị City bằng tài khoản Google qua dịch vụ nội bộ và đồng bộ tiến độ câu cá, trang phục, tên tự động.
+
 #### Fixed — CI kiểm tra cookie đăng nhập
 
 - Bài kiểm tra "mọi view phát cookie refresh phải qua kiểm tra Origin" miễn trừ có lý do cho callback OAuth: đây là điều hướng GET từ Google, chống CSRF bằng state dùng một lần gắn cookie trình duyệt; thêm khẳng định view này chỉ nhận GET.
