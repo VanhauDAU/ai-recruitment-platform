@@ -365,6 +365,13 @@ def resolve_user(provider, profile, portal, *, include_created=False):
             user = account.user
             if not is_account_accessible(user):
                 raise OAuthError('inactive')
+            # Keep the linked Google portrait current without replacing a custom ProCV photo.
+            if provider == User.Provider.GOOGLE and role == User.Role.CANDIDATE:
+                picture = profile.get('avatar')
+                raw = account.raw_profile if isinstance(account.raw_profile, dict) else {}
+                if isinstance(picture, str) and picture != raw.get('picture', ''):
+                    account.raw_profile = {**raw, 'picture': picture}
+                    account.save(update_fields=['raw_profile', 'updated_at'])
             return result(user, False)
 
         user = User.objects.select_for_update().filter(email__iexact=email, role=role).first()

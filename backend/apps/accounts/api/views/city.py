@@ -17,9 +17,12 @@ class CityExchangeSerializer(serializers.Serializer):
     verifier = serializers.RegexField(r'^[a-f0-9]{64}$')
 
 
-class CitySaveSerializer(serializers.Serializer):
+class CityIdentitySerializer(serializers.Serializer):
     player = serializers.UUIDField()
     revision = serializers.IntegerField(min_value=0)
+
+
+class CitySaveSerializer(CityIdentitySerializer):
     version = serializers.IntegerField(min_value=1, max_value=9007199254740991)
     progress = serializers.DictField()
 
@@ -39,6 +42,14 @@ class CityServiceView(APIView):
             fields = CityExchangeSerializer(data=request.data)
             fields.is_valid(raise_exception=True)
             data = city.exchange(**fields.validated_data)
+        elif operation == 'account':
+            fields = CityIdentitySerializer(data=request.data)
+            fields.is_valid(raise_exception=True)
+            data = city.account_identity(**fields.validated_data)
+        elif operation == 'admin':
+            fields = CityIdentitySerializer(data=request.data)
+            fields.is_valid(raise_exception=True)
+            data = {'admin': city.admin_access(**fields.validated_data)}
         elif operation == 'save':
             fields = CitySaveSerializer(data=request.data)
             fields.is_valid(raise_exception=True)
