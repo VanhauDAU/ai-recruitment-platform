@@ -70,7 +70,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^4.1.11",
     "dependency-cruiser": "^17.4.3",
-    "jsdom": "^29.1.1",
+    "jsdom": "^31.3.0",
     "oxlint": "^1.97.0",
     "rollup-plugin-visualizer": "^7.3.0",
     "tailwindcss": "^4.3.2",
