@@ -16,7 +16,7 @@ from .token_cache import atomic_pop
 
 _PREFIX = 'city:grant:'
 _FIELDS = frozenset(
-    'avatar gender tint detail fishing records name xp skin best wins album day games hits combo paid claimed coins shirt hat owned decor style work guild eventDay tasks stock streakDays lastCatchDay rod lure shoes hair gradeRecords autoName'.split()
+    'avatar gender tint detail fishing records name xp skin best wins album day games hits combo paid claimed coins shirt hat owned decor style work guild eventDay tasks stock streakDays lastCatchDay rod lure rodDurability lureCounts chairs shoes hair neck outfits shirtRecall1 gradeRecords autoName lastRenameAt nextRenameAt'.split()
 )
 
 

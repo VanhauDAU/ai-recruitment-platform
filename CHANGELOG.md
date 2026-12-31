@@ -6,6 +6,12 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ## [Unreleased]
 
+### 2026-12-31
+
+#### Fixed — Đồng bộ trang phục ProCV City
+
+- Giữ trạng thái thu hồi trang phục miễn phí `shirtRecall1`, bộ đồ từng mascot và các trường trang phục, dụng cụ liên quan khi lưu hồ sơ City. Bộ đã mua lại không bị thu hồi khi khôi phục từ ProCV.
+
 ### 2026-12-20
 
 #### ProCV City
