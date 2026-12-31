@@ -75,9 +75,21 @@ class CityTests(APITestCase):
             self.assertTrue(self.client.post(admin, who, format='json').data['admin'])
             invalid = {**who, 'revision': who['revision'] + 1}
             self.assertFalse(self.client.post(admin, invalid, format='json').data['admin'])
+        progress = {
+            'xp': 112,
+            'coins': 42,
+            'rod': 2,
+            'stock': {'17': 4},
+            'rodDurability': [30, 0, 56, 0],
+            'lureCounts': [0, 0, 0, 0],
+            'chairs': [1, 0, 0, 0],
+            'neck': 2,
+            'outfits': {'8': {'shirt': 6, 'hat': 10}},
+            'shirtRecall1': True,
+        }
         payload = {
             **result.data,
-            'progress': {'xp': 112, 'coins': 42, 'rod': 2, 'stock': {'17': 4}, 'cv': 'no'},
+            'progress': {**progress, 'cv': 'no'},
             'version': result.data['version'] + 1,
         }
         save = reverse('auth-city-service', args=['save'])
@@ -85,7 +97,7 @@ class CityTests(APITestCase):
         payload['progress'] = {'coins': 999}
         self.client.post(save, payload, format='json')
         record.refresh_from_db()
-        self.assertEqual(record.progress, {'xp': 112, 'coins': 42, 'rod': 2, 'stock': {'17': 4}})
+        self.assertEqual(record.progress, progress)
         user = record.user
         user.is_active = False
         user.save(update_fields=['is_active'])
